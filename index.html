@@ -9,6 +9,30 @@
 :root{color-scheme:dark;--bg:#f3f2eb;--ink:#20362e;--muted:#50665c;--panel:#ffffff;--line:#cbd5c7;--accent:#315b48}
 :root{--bg:#14221d;--ink:#e7eee4;--muted:#b3c5b7;--panel:#1d3027;--line:#40574a;--accent:#b7d8bc}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}main,footer{max-width:1100px;margin:auto;padding:2rem 1.25rem}header{padding:3rem 0 2rem;border-bottom:1px solid var(--line)}h1,h2,h3{line-height:1.2}h1{font-family:Georgia,serif;font-size:clamp(2.6rem,8vw,5rem);letter-spacing:-.045em;margin:.3em 0}h2{font-size:1.7rem;margin-top:2.5rem}h3{font-size:1.15rem;margin:0 0 .5rem}p{max-width:68ch}a{color:var(--accent)}.eyebrow{letter-spacing:.15em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}.intro{font-size:1.2rem}.secondary{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}.section{background:var(--panel);border:1px solid var(--line);padding:1.2rem;border-radius:.6rem}.section p{margin:0}.notice{padding:1rem 1.2rem;border-left:3px solid var(--accent);background:var(--panel)}footer{border-top:1px solid var(--line);font-size:.9rem}
+header{position:relative;isolation:isolate}
+header::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url('logo.png') no-repeat right center;
+  background-size:contain;
+  filter:brightness(0) invert(1);
+  opacity:0.10;
+  pointer-events:none;
+  z-index:-1;
+}
+header{position:relative;isolation:isolate}
+header::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url('logo.png') no-repeat right center;
+  background-size:contain;
+  filter:brightness(0) invert(1);
+  opacity:0.10;
+  pointer-events:none;
+  z-index:-1;
+}
 </style>
 </head>
 <body><main><header>
@@ -39,3 +63,5 @@
 </div></section>
 <section><h2>Privacy &amp; science / <span lang="de">Datenschutz &amp; Wissenschaft</span></h2><p>Public observations describe the Adirondacks region. Precise observation locations and identifying metadata are kept private. Published findings will distinguish observations from interpretations and document uncertainty where applicable.</p><p lang="de">Öffentliche Beobachtungen beziehen sich auf die Adirondacks. Genaue Standorte und identifizierende Metadaten bleiben vertraulich. Veröffentlichte Ergebnisse unterscheiden Beobachtungen von Interpretationen und dokumentieren gegebenenfalls Unsicherheiten.</p></section>
 </main><footer>ADK Augenblick · Adirondacks, New York · Website in development / Website im Aufbau</footer></body></html>
+
+
