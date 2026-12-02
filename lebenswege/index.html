@@ -13,7 +13,26 @@
 <script src="routes-v2-3.js"></script>
 <script src="routes-v2-4.js"></script>
 <script src="routes-v2-5.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-const R=window.LEBENSWEGE_DATA, $=id=>document.getElementById(id);if(R.length!==290){$('notice').style.display='block';$('notice').textContent='The combined route archive did not load completely. Reload the page to try again.';throw Error('Incomplete route archive');}const first=new Map(); R.forEach((r,i)=>{if(r.segments.length&&!first.has(r.region))first.set(r.region,{r,i})}); const region=$('region'),activity=$('activity'),slider=$('slider');const DAY=86400000, dayOf=d=>Math.round(Date.parse(d+'T00:00:00Z')/DAY), dayText=d=>new Date(d*DAY).toISOString().slice(0,10);const firstDay=dayOf(R[0].date),lastDay=dayOf(R.at(-1).date),dates=R.map(r=>dayOf(r.date));if(dates.some((d,i)=>i>0&&d<dates[i-1]))throw Error('Archive not chronological');slider.min=0;slider.max=lastDay-firstDay+1;slider.value=slider.max;const currentDay=()=>firstDay+Number(slider.value)-1;function indexAt(day){let lo=0,hi=dates.length;while(lo<hi){const mid=(lo+hi)>>1;if(dates[mid]<=day)lo=mid+1;else hi=mid}return lo}function setDay(day){slider.value=Math.max(0,Math.min(Number(slider.max),day-firstDay+1))}for(const name of [...new Set(R.map(r=>r.region))].sort()){const o=new Option(name,name);region.add(o)}
+const R=window.LEBENSWEGE_DATA, $=id=>document.getElementById(id);if(R.length!==290){$('notice').style.display='block';$('notice').textContent='The combined route archive did not load completely. Reload the page to try again.';throw Error('Incomplete route archive');}// Refine only the original combined NYC/Long Island group using the observed route clusters.
+function localNYRegion(r){
+  if(r.region!=='Long Island & New York City, New York')return r.region;
+  const boxes=[
+    ['Staten Island, New York',40.595,40.609,-74.07,-74.05],
+    ['Brooklyn, New York',40.60,40.65,-74.05,-74.02],
+    ['Manhattan, New York',40.76,40.81,-73.99,-73.94],
+    ['Suffolk County, New York',40.90,40.96,-73.50,-73.43],
+    ['Nassau County, New York',40.57,40.78,-73.65,-73.48]
+  ];
+  const counts=boxes.map(()=>0);let total=0;
+  for(const segment of r.segments)for(const [lat,lon] of segment){
+    total++;const i=boxes.findIndex(([,south,north,west,east])=>lat>=south&&lat<=north&&lon>=west&&lon<=east);
+    if(i>=0)counts[i]++;
+  }
+  const best=counts.indexOf(Math.max(...counts));
+  return counts[best]>total/2?boxes[best][0]:r.region;
+}
+for(const r of R)r.region=localNYRegion(r);
+const first=new Map(); R.forEach((r,i)=>{if(r.segments.length&&!first.has(r.region))first.set(r.region,{r,i})}); const region=$('region'),activity=$('activity'),slider=$('slider');const DAY=86400000, dayOf=d=>Math.round(Date.parse(d+'T00:00:00Z')/DAY), dayText=d=>new Date(d*DAY).toISOString().slice(0,10);const firstDay=dayOf(R[0].date),lastDay=dayOf(R.at(-1).date),dates=R.map(r=>dayOf(r.date));if(dates.some((d,i)=>i>0&&d<dates[i-1]))throw Error('Archive not chronological');slider.min=0;slider.max=lastDay-firstDay+1;slider.value=slider.max;const currentDay=()=>firstDay+Number(slider.value)-1;function indexAt(day){let lo=0,hi=dates.length;while(lo<hi){const mid=(lo+hi)>>1;if(dates[mid]<=day)lo=mid+1;else hi=mid}return lo}function setDay(day){slider.value=Math.max(0,Math.min(Number(slider.max),day-firstDay+1))}for(const name of [...new Set(R.map(r=>r.region))].sort()){const o=new Option(name,name);region.add(o)}
 let map,layer,markers,highlight,drawn=0,oldFilter='',timer=null,lastFollowRegion='',highlighted=null,playbackIndex=null,overview=false;const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false; const nf=(v,n=0)=>v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});const matches=r=>(!region.value||r.region===region.value)&&(!activity.value||r.type===activity.value)&&(!$('source').value||r.source===$('source').value);const currentCount=()=>playbackIndex===null?indexAt(currentDay()):playbackIndex+1;const visible=()=>R.slice(0,currentCount()).filter(matches);const dateText=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
 if(window.L){map=L.map('map',{worldCopyJump:true,minZoom:2,preferCanvas:false}).setView([25,-20],2); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19}).addTo(map);map.createPane('routePane').style.zIndex=410;map.createPane('activeRoutePane').style.zIndex=450;map.createPane('arrivalPane').style.zIndex=460;const milePane=map.createPane('milePane');milePane.style.zIndex=470;milePane.style.pointerEvents='none';layer=L.featureGroup().addTo(map);markers=L.featureGroup().addTo(map);highlight=L.featureGroup().addTo(map)}else{$('notice').style.display='block';$('map').style.display='none'}
 function add(r,i){if(!map||!r.segments.length||first.get(r.region)?.i!==i||(region.value&&region.value!==r.region))return;L.circleMarker(r.segments[0][0],{pane:'arrivalPane',radius:5,color:'#161616',weight:2,fillColor:'#e5bf80',fillOpacity:1}).addTo(markers).bindPopup('<b>First recorded arrival</b><br>'+r.region+'<br>'+dateText(r.date))}
