@@ -1,0 +1,177 @@
+package org.adkaugenblick.wetterfrosch
+
+import android.app.Activity
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.widget.*
+import androidx.work.*
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
+
+private const val BASE = "https://raw.githubusercontent.com/AdkAugenblick/adkaugenblick.github.io/main/wetterfrosch/data/"
+private const val SITE = "https://adkaugenblick.github.io/wetterfrosch/"
+private val zone = ZoneId.of("America/New_York")
+private val clock = DateTimeFormatter.ofPattern("MMM d, h:mm a z", Locale.US)
+private fun prefs(c: Context) = c.getSharedPreferences("weather", Context.MODE_PRIVATE)
+private fun metric(c: Context) = prefs(c).getBoolean("metric", false)
+private fun german(c: Context) = prefs(c).getBoolean("german", false)
+private fun tr(c: Context, en: String, de: String) = if (german(c)) de else en
+private fun read(c: Context, file: String): JSONObject? = try { JSONObject(prefs(c).getString(file, "") ?: "") } catch (_: Exception) { null }
+private fun fetch(c: Context, file: String): JSONObject {
+    val conn = URL(BASE + file + "?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
+    conn.connectTimeout = 10000; conn.readTimeout = 10000; conn.useCaches = false
+    conn.setRequestProperty("Cache-Control", "no-cache")
+    try {
+        if (conn.responseCode != 200) throw IllegalStateException("HTTP " + conn.responseCode)
+        val result = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+        if (file == "latest.json") {
+            val incoming = OffsetDateTime.parse(result.getString("observed_at")).toInstant()
+            val prior = read(c, file)?.optString("observed_at")?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
+            if (prior != null && incoming.isBefore(prior)) return read(c, file) ?: result
+        }
+        prefs(c).edit().putString(file, result.toString()).apply()
+        return result
+    } finally { conn.disconnect() }
+}
+private fun num(j: JSONObject?, key: String): Double? = j?.optDouble(key)?.takeIf { it.isFinite() }
+private fun fmt(n: Double?, digits: Int, unit: String) = n?.let { String.format(Locale.US, "%."+digits+"f", it) + unit } ?: "—"
+private fun temp(c: Context, n: Double?) = if(metric(c)) fmt(n?.let{(it-32)*5/9},1,"°C") else fmt(n,1,"°F")
+private fun wind(c: Context,n:Double?)=if(metric(c))fmt(n?.times(1.609344),1," km/h")else fmt(n,1," mph")
+private fun pressure(c:Context,n:Double?)=if(metric(c))fmt(n?.times(33.86389),1," hPa")else fmt(n,3," inHg")
+private fun rain(c:Context,n:Double?)=if(metric(c))fmt(n?.times(25.4),1," mm")else fmt(n,2," in")
+private fun local(s:String?)=try{OffsetDateTime.parse(s).atZoneSameInstant(zone).format(clock)}catch(_:Exception){"—"}
+private fun status(c:Context,j:JSONObject?):String{
+    if(j==null)return tr(c,"Waiting for data","Warte auf Daten")
+    val t=j.optString("observed_at")
+    val age=runCatching{java.time.Duration.between(OffsetDateTime.parse(t).toInstant(),java.time.Instant.now()).toMinutes()}.getOrDefault(9999)
+    return (if(age>35)tr(c,"Delayed · ","Verzögert · ")else "")+local(t)+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
+}
+private fun direction(n:Double?):String = n?.let{ listOf("N","NE","E","SE","S","SW","W","NW")[(((it%360+360)%360)/45).roundToInt()%8] } ?: "—"
+
+class MainActivity: Activity(){
+    private val handler=Handler(Looper.getMainLooper())
+    private val executor=java.util.concurrent.Executors.newSingleThreadExecutor()
+    private lateinit var body: LinearLayout
+    private lateinit var refreshButton: Button
+    private lateinit var check: TextView
+    private lateinit var reading: LinearLayout
+    private lateinit var forecast: LinearLayout
+    private lateinit var scores: LinearLayout
+    private var refreshing=false
+    private var active=false
+    private val poll=object:Runnable{ override fun run(){ refresh(); if(active)handler.postDelayed(this,120000) } }
+    private fun dp(x:Int)=(x*resources.displayMetrics.density).roundToInt()
+    private fun label(s:String,size:Float=16f,color:Int=Color.WHITE)=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(0,dp(4),0,dp(4))}
+    private fun section(s:String)=label(s,21f,Color.rgb(157,220,137))
+    private fun column()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
+    private fun button(s:String,action:()->Unit)=Button(this).apply{text=s;setOnClickListener{action()}}
+    private fun external(url:String){startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))}
+    override fun onCreate(b:Bundle?){super.onCreate(b);build();schedule(this)}
+    private fun build(){
+        val scroll=ScrollView(this);body=column();body.setPadding(dp(20),dp(16),dp(20),dp(24));body.setBackgroundColor(Color.rgb(15,30,26));scroll.addView(body)
+        scroll.setOnApplyWindowInsetsListener{v,i->v.setPadding(0,i.systemWindowInsetTop,0,i.systemWindowInsetBottom);i}
+        setContentView(scroll)
+        body.addView(label("🐸 Wetterfrosch",30f,Color.rgb(157,220,137)))
+        body.addView(label("Adirondack Augenblick · Adirondacks, New York",14f))
+        val controls=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+        controls.addView(button(if(metric(this))"°C / SI" else "°F / US"){prefs(this).edit().putBoolean("metric",!metric(this)).apply();build();updateWidgets(this)})
+        controls.addView(button(if(german(this))"DE / EN" else "EN / DE"){prefs(this).edit().putBoolean("german",!german(this)).apply();build();updateWidgets(this)})
+        refreshButton=button(tr(this,"Refresh","Aktualisieren")){refresh()}
+        controls.addView(refreshButton);body.addView(controls)
+        check=label("",12f,Color.LTGRAY);body.addView(check)
+        reading=column();forecast=column();scores=column()
+        body.addView(section(tr(this,"Station observations","Stationsmessungen")));body.addView(reading)
+        body.addView(section(tr(this,"Hourly forecast · NWS","Stündliche Prognose · NWS")));body.addView(forecast)
+        body.addView(section(tr(this,"Forecast verification","Prognoseprüfung")));body.addView(scores)
+        body.addView(button(tr(this,"Open research archive","Forschungsarchiv öffnen")){external(SITE)})
+        body.addView(button("Adirondack Augenblick"){external("https://adkaugenblick.github.io/")})
+        render();refreshButton.isEnabled=!refreshing
+    }
+    private fun render(){
+        val j=read(this,"latest.json")
+        reading.removeAllViews()
+        reading.addView(label(temp(this,num(j,"temperature_f")),52f))
+        reading.addView(label(status(this,j),13f,Color.LTGRAY))
+        val rows=listOf(
+            tr(this,"Humidity","Luftfeuchte") to fmt(num(j,"humidity_pct"),1,"%"),
+            tr(this,"Dew point","Taupunkt") to temp(this,num(j,"dew_point_f")),
+            "Wind" to (direction(num(j,"wind_direction_deg"))+" "+wind(this,num(j,"wind_mph"))),
+            tr(this,"Pressure","Luftdruck") to pressure(this,num(j,"pressure_inhg")),
+            tr(this,"Daily rain","Tagesregen") to rain(this,num(j,"rain_daily_in"))
+        )
+        rows.forEach{(k,v)->reading.addView(label(k+"   ·   "+v,18f))}
+        forecast.removeAllViews()
+        val f=read(this,"forecast.json")
+        forecast.addView(label(tr(this,"Regional forecast · Retrieved ","Regionale Prognose · Abruf ")+local(f?.optString("retrieved_at")),12f,Color.LTGRAY))
+        val arr=f?.optJSONArray("periods")
+        if(arr!=null){var shown=0; for(i in 0 until arr.length()){val p=arr.optJSONObject(i)?:continue
+            if(runCatching{OffsetDateTime.parse(p.optString("end")).toInstant().isBefore(java.time.Instant.now())}.getOrDefault(true))continue
+            if(shown++>=24)break
+            val raw=num(p,"temperature");val value=if(p.optString("unit")=="C")raw?.let{it*9/5+32}else raw
+            forecast.addView(label(local(p.optString("start"))+"   "+temp(this,value)+"   "+fmt(num(p,"precipitation_pct"),0,"%")+"  "+p.optString("summary"),14f))
+        }} else forecast.addView(label("—"))
+        scores.removeAllViews()
+        val a=read(this,"accuracy.json")
+        val group=if(java.time.LocalDate.now(zone).isBefore(java.time.LocalDate.of(2027,1,1)))"commissioning" else "formal"
+        scores.addView(label(if(group=="commissioning")tr(this,"December commissioning","Dezember Testbetrieb")else tr(this,"Formal research archive","Formales Forschungsarchiv"),13f,Color.LTGRAY))
+        val g=a?.optJSONObject("groups")?.optJSONObject(group)
+        for(h in listOf("1","6","12","24")){val s=g?.optJSONObject(h);val e=num(s,"mae_f");val v=if(metric(this))fmt(e?.times(5.0/9),1,"°C")else fmt(e,1,"°F");scores.addView(label(h+"h · MAE "+v+" · n="+(s?.optInt("n")?.toString()?:"—"),15f))}
+    }
+    private fun refresh(){
+        if(refreshing)return;refreshing=true;refreshButton.isEnabled=false;check.text=tr(this,"Checking for readings…","Messungen werden geprüft…")
+        executor.execute{
+            val errors=mutableListOf<String>()
+            for(file in listOf("latest.json","forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}}
+            handler.post{if(isDestroyed)return@post;refreshing=false;refreshButton.isEnabled=true;render();updateWidgets(this);check.text=if(errors.isEmpty())tr(this,"Last checked ","Zuletzt geprüft ")+java.time.ZonedDateTime.now(zone).format(clock)else tr(this,"Connection issue · showing saved data where available","Verbindungsproblem · gespeicherte Daten, falls vorhanden")}
+        }
+    }
+    override fun onResume(){super.onResume();active=true;handler.removeCallbacks(poll);handler.post(poll)}
+    override fun onPause(){active=false;handler.removeCallbacks(poll);super.onPause()}
+    override fun onDestroy(){handler.removeCallbacksAndMessages(null);executor.shutdownNow();super.onDestroy()}
+}
+private fun updateWidgets(c:Context){
+    val manager=AppWidgetManager.getInstance(c)
+    val j=read(c,"latest.json")
+    for(compact in listOf(false,true)){
+        val cls=if(compact)CompactWidget::class.java else WeatherWidget::class.java
+        val ids=manager.getAppWidgetIds(ComponentName(c,cls))
+        val v=RemoteViews(c.packageName,if(compact)R.layout.compact_widget else R.layout.weather_widget)
+        v.setTextViewText(R.id.temperature,temp(c,num(j,"temperature_f")))
+        v.setTextViewText(R.id.status,status(c,j))
+        if(!compact)v.setTextViewText(R.id.details,tr(c,"Humidity ","Feuchte ")+fmt(num(j,"humidity_pct"),0,"%")+"  ·  "+direction(num(j,"wind_direction_deg"))+" "+wind(c,num(j,"wind_mph"))+"\n"+pressure(c,num(j,"pressure_inhg"))+"  ·  "+rain(c,num(j,"rain_daily_in")))
+        v.setOnClickPendingIntent(R.id.root,PendingIntent.getActivity(c,0,Intent(c,MainActivity::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        if(ids.isNotEmpty())manager.updateAppWidget(ids,v)
+    }
+}
+private fun constraints()=Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+private fun schedule(c:Context){
+    val wm=WorkManager.getInstance(c)
+    wm.enqueueUniquePeriodicWork("weather-periodic",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<WeatherWorker>(15,TimeUnit.MINUTES).setConstraints(constraints()).build())
+}
+private fun quick(c:Context){
+    WorkManager.getInstance(c).enqueueUniqueWork("weather-now",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(constraints()).build())
+}
+class WeatherWorker(c:Context,p:WorkerParameters):Worker(c,p){
+    override fun doWork():Result=try{fetch(applicationContext,"latest.json");updateWidgets(applicationContext);Result.success()}catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
+}
+open class WeatherWidget:AppWidgetProvider(){
+    override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){updateWidgets(c);schedule(c);quick(c)}
+}
+class CompactWidget:WeatherWidget()
