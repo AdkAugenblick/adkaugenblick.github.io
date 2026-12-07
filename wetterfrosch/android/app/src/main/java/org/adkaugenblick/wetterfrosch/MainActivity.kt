@@ -26,6 +26,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 private const val BASE = "https://raw.githubusercontent.com/AdkAugenblick/adkaugenblick.github.io/main/wetterfrosch/data/"
+private const val YOUTUBE = "https://www.youtube.com/@AdkAugenblick"
 private const val SITE = "https://adkaugenblick.github.io/wetterfrosch/"
 private val zone = ZoneId.of("America/New_York")
 private val clock = DateTimeFormatter.ofPattern("MMM d, h:mm a z", Locale.US)
@@ -88,8 +89,11 @@ class MainActivity: Activity(){
         val scroll=ScrollView(this);body=column();body.setPadding(dp(20),dp(16),dp(20),dp(24));body.setBackgroundColor(Color.rgb(15,30,26));scroll.addView(body)
         scroll.setOnApplyWindowInsetsListener{v,i->v.setPadding(0,i.systemWindowInsetTop,0,i.systemWindowInsetBottom);i}
         setContentView(scroll)
-        body.addView(label("🐸 Wetterfrosch",30f,Color.rgb(157,220,137)))
-        body.addView(label("Adirondack Augenblick · Adirondacks, New York",14f))
+        body.addView(label("Adirondack Augenblick",30f,Color.rgb(157,220,137)))
+        body.addView(label(tr(this,"Nature observatory. Meditation in your pocket.","Naturobservatorium. Meditation für die Hosentasche."),16f))
+        body.addView(label(tr(this,"Where natural science meets stillness.","Wo Naturwissenschaft auf Stille trifft."),14f,Color.LTGRAY))
+        body.addView(button(tr(this,"▶ Watch nature on YouTube","▶ Natur auf YouTube erleben")){external(YOUTUBE)})
+        body.addView(section("🐸 Wetterfrosch · Adirondacks, New York"))
         val controls=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
         controls.addView(button(if(metric(this))"°C / SI" else "°F / US"){prefs(this).edit().putBoolean("metric",!metric(this)).apply();build();updateWidgets(this)})
         controls.addView(button(if(german(this))"DE / EN" else "EN / DE"){prefs(this).edit().putBoolean("german",!german(this)).apply();build();updateWidgets(this)})
@@ -175,3 +179,14 @@ open class WeatherWidget:AppWidgetProvider(){
     override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){updateWidgets(c);schedule(c);quick(c)}
 }
 class CompactWidget:WeatherWidget()
+
+class ObservatoryWidget:AppWidgetProvider(){
+    override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){
+        for(id in ids){
+            val v=RemoteViews(c.packageName,R.layout.observatory_widget)
+            val intent=Intent(Intent.ACTION_VIEW,Uri.parse(YOUTUBE))
+            v.setOnClickPendingIntent(R.id.observatory_root,PendingIntent.getActivity(c,100,intent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            m.updateAppWidget(id,v)
+        }
+    }
+}
