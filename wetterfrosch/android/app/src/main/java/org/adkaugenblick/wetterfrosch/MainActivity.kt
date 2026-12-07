@@ -179,14 +179,6 @@ class MainActivity: Activity(){
             forecast.addView(label(icon(rain)+" "+temp(this,temps.minOrNull())+" / "+temp(this,temps.maxOrNull()),20f))
             forecast.addView(label(chance(rain)+(if(i>0 && day.size<23)tr(this," · partial day"," · Teiltag")else ""),13f,Color.LTGRAY))
         }
-        forecast.addView(section(tr(this,"🕒 Next 24 hours","🕒 Nächste 24 Stunden")))
-        if(periods.isEmpty())forecast.addView(label(tr(this,"Awaiting local forecast","Warte auf lokale Prognose")))
-        for(p in periods.take(24)){
-            val rain=peak(p)
-            forecast.addView(label(local(p.optString("start")),14f,Color.LTGRAY))
-            forecast.addView(label(icon(rain)+" "+temp(this,num(p,"temperature")),19f))
-            forecast.addView(label(if(rain==null)tr(this,"Precipitation unavailable","Niederschlag nicht verfügbar")else fmt(rain,0,"%")+" "+tr(this,"precipitation chance","Niederschlagschance"),13f,Color.LTGRAY))
-        }
         scores.removeAllViews()
         val a=read(this,"accuracy.json")
         val group=if(java.time.LocalDate.now(zone).isBefore(java.time.LocalDate.of(2027,1,1)))"commissioning" else "formal"
