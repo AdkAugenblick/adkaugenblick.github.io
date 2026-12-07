@@ -1,6 +1,12 @@
 name: Wetterfrosch collector
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/wetterfrosch.yml'
+      - 'wetterfrosch/collect.py'
+      - 'wetterfrosch/score.py'
   schedule:
     - cron: '7,22,37,52 * * * *'
 permissions:
