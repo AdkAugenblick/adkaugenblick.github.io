@@ -1,1 +1,2 @@
-Wetterfrosch recovery trigger. Updated only by the independent watchdog when observations are overdue.
+Recovery trigger verification, 2026-12-07.
+Latest station observation: 2026-12-07T10:00:00+00:00
