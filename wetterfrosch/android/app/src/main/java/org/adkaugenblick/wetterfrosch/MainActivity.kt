@@ -92,7 +92,7 @@ private fun status(c:Context,j:JSONObject?):String{
     val t=j.optString("observed_at")
     val seconds=runCatching{java.time.Duration.between(OffsetDateTime.parse(t).toInstant(),java.time.Instant.now()).seconds}.getOrDefault(599940L)
     val age=seconds/60
-    return (if(seconds>3600)tr(c,"🔴 Stale · ","🔴 Veraltet · ")else if(seconds>1200)tr(c,"🟡 Delayed · ","🟡 Verzögert · ")else "🟢 ")+local(t)+" · "+age.coerceAtLeast(0)+" min"+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
+    return (if(seconds>=1800)tr(c,"🔴 Stale · ","🔴 Veraltet · ")else if(seconds>=1200)tr(c,"🟡 Delayed · ","🟡 Verzögert · ")else "🟢 ")+local(t)+" · "+age.coerceAtLeast(0)+" min"+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
 }
 private fun direction(n:Double?):String = n?.let{ listOf("N","NE","E","SE","S","SW","W","NW")[(((it%360+360)%360)/45).roundToInt()%8] } ?: "—"
 
@@ -266,7 +266,13 @@ private fun quick(c:Context){
     WorkManager.getInstance(c).enqueueUniqueWork("weather-now",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(constraints()).build())
 }
 class WeatherWorker(c:Context,p:WorkerParameters):Worker(c,p){
-    override fun doWork():Result=try{fetch(applicationContext,"latest.json");updateWidgets(applicationContext);Result.success()}catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
+    override fun doWork():Result=try{
+        val latest=fetch(applicationContext,"latest.json")
+        updateWidgets(applicationContext)
+        val observed=stamp("latest.json",latest)
+        val age=observed?.let { java.time.Duration.between(it,java.time.Instant.now()).seconds }
+        if(age==null || age>=1200 || age < -300) Result.retry() else Result.success()
+    }catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
 }
 open class WeatherWidget:AppWidgetProvider(){
     override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){updateWidgets(c);schedule(c);quick(c)}
