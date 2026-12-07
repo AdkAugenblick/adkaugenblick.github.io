@@ -83,8 +83,9 @@
     "dew_point_f": 32.5,
     "wind_mph": 0,
     "wind_direction_deg": 200,
-    "rain_daily_in": null,
+    "rain_daily_in": 0.16,
     "pressure_inhg": 29.82,
-    "quality": "commissioning"
+    "quality": "commissioning",
+    "rain_rate_in_hr": 0.13
   }
 ]
