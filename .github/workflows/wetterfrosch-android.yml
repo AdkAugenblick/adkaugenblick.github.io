@@ -1,4 +1,4 @@
-name: Wetterfrosch Android test build
+name: Wetterfrosch Android signed preview
 on:
   push:
     branches: [wetterfrosch-android]
@@ -8,11 +8,25 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: wetterfrosch-android-signed-preview
+  cancel-in-progress: false
 jobs:
   build:
+    if: github.ref == 'refs/heads/wetterfrosch-android'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Require persistent signing key
+        env:
+          SIGNING_SECRET: ${{ secrets.WETTERFROSCH_SIGNING }}
+        run: |
+          if [ -z "$SIGNING_SECRET" ]; then
+            echo "::error::Configure the WETTERFROSCH_SIGNING repository secret first."
+            exit 1
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,11 +34,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build and lint
+      - name: Build and lint release
         working-directory: wetterfrosch/android
-        run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+        run: gradle --no-daemon :app:assembleRelease :app:lintRelease
+      - name: Sign and verify APK
+        env:
+          SIGNING_SECRET: ${{ secrets.WETTERFROSCH_SIGNING }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          keyfile="$(mktemp "$RUNNER_TEMP/wetterfrosch.XXXXXX")"
+          trap 'rm -f "$keyfile"' EXIT
+          export KEYFILE="$keyfile"
+          export SIGNING_PASSWORD="$(python3 -c 'import json,os,base64,pathlib; s=json.loads(os.environ["SIGNING_SECRET"]); pathlib.Path(os.environ["KEYFILE"]).write_bytes(base64.b64decode(s["keystore"],validate=True)); print(s["password"])')"
+          echo "::add-mask::$SIGNING_PASSWORD"
+          unset SIGNING_SECRET
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          mkdir -p dist
+          "$apksigner" sign --ks "$keyfile" --ks-key-alias wetterfrosch --ks-pass env:SIGNING_PASSWORD --key-pass env:SIGNING_PASSWORD --out dist/Wetterfrosch.apk wetterfrosch/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$apksigner" verify --verbose --print-certs dist/Wetterfrosch.apk | tee "$RUNNER_TEMP/wetterfrosch-signature.txt"
+          grep -Fi 'Signer #1 certificate SHA-256 digest: 226e339c813b996ff5c2b54d42bbfad68ba706906ccdba0dbb8ac1ea28221e64' "$RUNNER_TEMP/wetterfrosch-signature.txt"
+          unset SIGNING_PASSWORD
       - uses: actions/upload-artifact@v4
         with:
-          name: wetterfrosch-android-debug
-          path: wetterfrosch/android/app/build/outputs/apk/debug/app-debug.apk
+          name: wetterfrosch-android-signed
+          path: dist/Wetterfrosch.apk
           if-no-files-found: error
+      - name: Publish verified signed preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=wetterfrosch-android-preview
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "Wetterfrosch Android preview" --notes "Persistent signing key; preview APK, not yet device-certified."
+          fi
+          gh release upload "$tag" dist/Wetterfrosch.apk --clobber
