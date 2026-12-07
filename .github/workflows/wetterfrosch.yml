@@ -7,6 +7,7 @@ on:
       - '.github/workflows/wetterfrosch.yml'
       - 'wetterfrosch/collect.py'
       - 'wetterfrosch/score.py'
+      - 'wetterfrosch/watchdog.txt'
   schedule:
     # Re-register the scheduler and avoid the top of the hour.
     # GitHub's hosted schedule is best-effort, not a real-time guarantee.
