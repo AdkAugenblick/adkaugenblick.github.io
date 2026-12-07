@@ -54,7 +54,7 @@ def summarize(rows):
 # Local-only experimental model: frozen prospective predictions, no NWS inputs.
 from zoneinfo import ZoneInfo
 LOCAL = ZoneInfo("America/New_York")
-MODEL = "local-trend-diurnal-rain-v2"
+MODEL = "local-trend-diurnal-rain-v3"
 def local_hour(t):
     d=dt.datetime.fromtimestamp(t,LOCAL)
     return d.hour+d.minute/60
@@ -130,7 +130,7 @@ def local_predictions(obs, forecasts, now):
     folder=ROOT/"local_forecasts"
     folder.mkdir(parents=True,exist_ok=True)
     bucket=now.strftime("%Y-%m-%d-%H")
-    path=folder/(bucket+"-v2.json")
+    path=folder/(bucket+"-v3.json")
     issue=now.timestamp()
     values={stamp(r["observed_at"]):r["temperature_f"] for r in obs
             if valid(r.get("temperature_f")) and issue-60*86400<=stamp(r["observed_at"])<=issue}
@@ -161,7 +161,7 @@ def local_predictions(obs, forecasts, now):
             f=rain_features(rain_rows,rain_times,t)
             if f is not None: analogs.append((t,f))
         periods=[]
-        for target in range(first,first+48*3600,3600):
+        for target in range(first,first+144*3600,3600):
             lead=(target-last)/3600
             daily={}
             for t in times:
