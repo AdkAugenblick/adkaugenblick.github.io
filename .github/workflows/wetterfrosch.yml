@@ -8,7 +8,8 @@ on:
       - 'wetterfrosch/collect.py'
       - 'wetterfrosch/score.py'
   schedule:
-    - cron: '2-59/5 * * * *'
+    # Offset from the top of the hour; GitHub schedules are best-effort.
+    - cron: '4,9,14,19,24,29,34,39,44,49,54,59 * * * *'
 permissions:
   contents: write
 concurrency:
@@ -46,6 +47,10 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+      - name: Report observation freshness
+        if: always()
+        run: |
+          python3 -c 'import datetime as d,json; r=json.load(open("wetterfrosch/data/latest.json")); age=(d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(r["observed_at"])).total_seconds()/60; print(f"Station observation age: {age:.1f} minutes")' >> "$GITHUB_STEP_SUMMARY"
       - name: Flag incomplete collection
         if: steps.collect.outcome == 'failure' || steps.score.outcome == 'failure'
         run: exit 1
