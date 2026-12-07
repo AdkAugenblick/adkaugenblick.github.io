@@ -127,7 +127,7 @@ class MainActivity: Activity(){
         reading=column();forecast=column();scores=column()
         body.addView(section(tr(this,"Station observations","Stationsmessungen")));body.addView(reading)
         body.addView(button(tr(this,"▶ Watch nature on YouTube","▶ Natur auf YouTube erleben")){external(YOUTUBE)})
-        body.addView(section(tr(this,"🐸 Wetterfrosch vs. NWS","🐸 Wetterfrosch gegen NWS")));body.addView(forecast)
+        body.addView(section(tr(this,"🐸 Wetterfrosch forecast","🐸 Wetterfrosch Prognose")));body.addView(forecast)
         body.addView(section(tr(this,"🏆 Head-to-head accuracy","🏆 Prognosevergleich")));body.addView(scores)
         body.addView(button(tr(this,"Open research archive","Forschungsarchiv öffnen")){external(SITE+"forecast/")})
         body.addView(button("Adirondack Augenblick"){external("https://adkaugenblick.github.io/")})
@@ -150,28 +150,43 @@ class MainActivity: Activity(){
         )
         rows.forEach{(k,v)->reading.addView(label(k+"   ·   "+v,18f))}
         forecast.removeAllViews()
-        val f=read(this,"forecast.json")
-        forecast.addView(label(tr(this,"Regional forecast · Retrieved ","Regionale Prognose · Abruf ")+local(f?.optString("retrieved_at")),12f,Color.LTGRAY))
         val lf=read(this,"local_forecast.json")
         forecast.addView(label(tr(this,"Experimental local model · ","Experimentelles Lokalmodell · ")+local(lf?.optString("retrieved_at"))+" · n="+(lf?.optInt("training_observations")?.toString()?:"—"),13f,Color.LTGRAY))
         val localPeriods=lf?.optJSONArray("periods")
-        val localTemps=mutableMapOf<java.time.Instant,Double>()
+        val now=java.time.Instant.now()
+        val periods=mutableListOf<JSONObject>()
         if(localPeriods!=null) for(i in 0 until localPeriods.length()){
             val p=localPeriods.optJSONObject(i)?:continue
-            val t=runCatching{OffsetDateTime.parse(p.optString("start")).toInstant()}.getOrNull()?:continue
-            val v=num(p,"temperature")?:continue
-            localTemps[t]=v
+            val end=runCatching{OffsetDateTime.parse(p.optString("end")).toInstant()}.getOrNull()?:continue
+            if(end.isAfter(now))periods.add(p)
         }
-        val arr=f?.optJSONArray("periods")
-        if(arr!=null){var shown=0; for(i in 0 until arr.length()){val p=arr.optJSONObject(i)?:continue
-            if(runCatching{OffsetDateTime.parse(p.optString("end")).toInstant().isBefore(java.time.Instant.now())}.getOrDefault(true))continue
-            if(shown++>=24)break
-            val raw=num(p,"temperature");val value=if(p.optString("unit")=="C")raw?.let{it*9/5+32}else raw
-            val target=runCatching{OffsetDateTime.parse(p.optString("start")).toInstant()}.getOrNull()
+        val today=java.time.LocalDate.now(zone)
+        val locale=if(german(this))Locale.GERMANY else Locale.US
+        val dayFormat=DateTimeFormatter.ofPattern("EEE, MMM d",locale)
+        fun peak(p:JSONObject)=num(p,"precipitation_pct")
+        fun icon(p:Double?)=when{p==null->"🐸";p>=60->"🌧️";p>=30->"☔";else->"🌂"}
+        fun chance(p:Double?)=if(p==null)tr(this,"Precipitation unavailable","Niederschlag nicht verfügbar")else fmt(p,0,"%")+" "+tr(this,"peak hourly chance","höchste stündliche Chance")
+        forecast.addView(section(tr(this,"📅 5-day outlook","📅 5-Tage-Prognose")))
+        forecast.addView(label(tr(this,"Low / high · peak hourly precipitation chance, not a daily probability","Tiefst- / Höchstwert · höchste stündliche Niederschlagschance, keine Tageswahrscheinlichkeit"),13f,Color.LTGRAY))
+        for(i in 0L..4L){
+            val date=today.plusDays(i)
+            val day=periods.filter{p->runCatching{OffsetDateTime.parse(p.optString("start")).atZoneSameInstant(zone).toLocalDate()==date}.getOrDefault(false)}
+            val title=when(i){0L->tr(this,"Today · remaining hours","Heute · verbleibende Stunden");1L->tr(this,"Tomorrow","Morgen");else->date.format(dayFormat)}
+            val temps=day.mapNotNull{num(it,"temperature")}
+            val rain=day.mapNotNull{peak(it)}.maxOrNull()
+            forecast.addView(label(title,15f,Color.LTGRAY))
+            if(temps.isEmpty()){forecast.addView(label(tr(this,"Awaiting forecast","Warte auf Prognose")));continue}
+            forecast.addView(label(icon(rain)+" "+temp(this,temps.minOrNull())+" / "+temp(this,temps.maxOrNull()),20f))
+            forecast.addView(label(chance(rain)+(if(i>0 && day.size<23)tr(this," · partial day"," · Teiltag")else ""),13f,Color.LTGRAY))
+        }
+        forecast.addView(section(tr(this,"🕒 Next 24 hours","🕒 Nächste 24 Stunden")))
+        if(periods.isEmpty())forecast.addView(label(tr(this,"Awaiting local forecast","Warte auf lokale Prognose")))
+        for(p in periods.take(24)){
+            val rain=peak(p)
             forecast.addView(label(local(p.optString("start")),14f,Color.LTGRAY))
-            forecast.addView(label("🐸 "+temp(this,target?.let{localTemps[it]})+"   |   NWS "+temp(this,value),19f))
-            forecast.addView(label("NWS · "+fmt(num(p,"precipitation_pct"),0,"%")+"  "+p.optString("summary"),13f,Color.LTGRAY))
-        }} else forecast.addView(label("—"))
+            forecast.addView(label(icon(rain)+" "+temp(this,num(p,"temperature")),19f))
+            forecast.addView(label(if(rain==null)tr(this,"Precipitation unavailable","Niederschlag nicht verfügbar")else fmt(rain,0,"%")+" "+tr(this,"precipitation chance","Niederschlagschance"),13f,Color.LTGRAY))
+        }
         scores.removeAllViews()
         val a=read(this,"accuracy.json")
         val group=if(java.time.LocalDate.now(zone).isBefore(java.time.LocalDate.of(2027,1,1)))"commissioning" else "formal"
@@ -191,7 +206,7 @@ class MainActivity: Activity(){
         if(refreshing)return;refreshing=true;refreshButton.isEnabled=false;check.text=tr(this,"Checking for readings…","Messungen werden geprüft…")
         executor.execute{
             val errors=mutableListOf<String>()
-            for(file in listOf("latest.json","forecast.json","local_forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}}
+            for(file in listOf("latest.json","local_forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}}
             handler.post{if(isDestroyed)return@post;refreshing=false;refreshButton.isEnabled=true;render();updateWidgets(this);check.text=if(errors.isEmpty())tr(this,"Last checked ","Zuletzt geprüft ")+java.time.ZonedDateTime.now(zone).format(clock)else tr(this,"Connection issue · showing saved data where available","Verbindungsproblem · gespeicherte Daten, falls vorhanden")}
         }
     }
@@ -233,7 +248,7 @@ private fun quick(c:Context){
     WorkManager.getInstance(c).enqueueUniqueWork("weather-now",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(constraints()).build())
 }
 class WeatherWorker(c:Context,p:WorkerParameters):Worker(c,p){
-    override fun doWork():Result=try{fetch(applicationContext,"latest.json");runCatching{fetch(applicationContext,"forecast.json")};updateWidgets(applicationContext);Result.success()}catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
+    override fun doWork():Result=try{fetch(applicationContext,"latest.json");runCatching{fetch(applicationContext,"local_forecast.json")};updateWidgets(applicationContext);Result.success()}catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
 }
 open class WeatherWidget:AppWidgetProvider(){
     override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){updateWidgets(c);schedule(c);quick(c)}
