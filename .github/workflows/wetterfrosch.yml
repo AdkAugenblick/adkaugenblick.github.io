@@ -24,6 +24,10 @@ jobs:
           WEATHERLINK_API_SECRET: ${{ secrets.WEATHERLINK_API_SECRET }}
           WEATHERLINK_STATION_ID: ${{ secrets.WEATHERLINK_STATION_ID }}
         run: python3 wetterfrosch/collect.py
+      - name: Calculate forecast accuracy
+        id: score
+        continue-on-error: true
+        run: python3 wetterfrosch/score.py
       - name: Save sanitized data only
         run: |
           git config user.name "Wetterfrosch collector"
@@ -37,5 +41,5 @@ jobs:
             git push origin HEAD:main
           fi
       - name: Flag incomplete collection
-        if: steps.collect.outcome == 'failure'
+        if: steps.collect.outcome == 'failure' || steps.score.outcome == 'failure'
         run: exit 1
