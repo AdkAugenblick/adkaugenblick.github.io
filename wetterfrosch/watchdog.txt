@@ -1,0 +1,1 @@
+Wetterfrosch recovery trigger. Updated only by the independent watchdog when observations are overdue.
