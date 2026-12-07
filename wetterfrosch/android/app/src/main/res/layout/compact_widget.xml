@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:orientation="vertical" android:padding="8dp" android:background="@drawable/widget_bg" android:gravity="center" android:layout_width="match_parent" android:layout_height="match_parent">
+<TextView android:id="@+id/temperature" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold"/>
+<TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🐸 Wetterfrosch" android:textColor="#9DDC89" android:textSize="10sp"/>
+</LinearLayout>
