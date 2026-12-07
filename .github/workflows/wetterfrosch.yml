@@ -8,8 +8,9 @@ on:
       - 'wetterfrosch/collect.py'
       - 'wetterfrosch/score.py'
   schedule:
-    # Offset from the top of the hour; GitHub schedules are best-effort.
-    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+    # Re-register the scheduler and avoid the top of the hour.
+    # GitHub's hosted schedule is best-effort, not a real-time guarantee.
+    - cron: '4-59/5 * * * *'
 permissions:
   contents: write
 concurrency:
