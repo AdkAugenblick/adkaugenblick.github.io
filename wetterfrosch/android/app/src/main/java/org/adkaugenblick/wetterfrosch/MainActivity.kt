@@ -100,6 +100,7 @@ class MainActivity: Activity(){
     private lateinit var reading: LinearLayout
     private lateinit var forecast: LinearLayout
     private lateinit var scores: LinearLayout
+    private var hourlyForecast=false
     private var refreshing=false
     private var active=false
     private val poll=object:Runnable{ override fun run(){ refresh(); if(active)handler.postDelayed(this,60000) } }
@@ -166,6 +167,11 @@ class MainActivity: Activity(){
         fun peak(p:JSONObject)=num(p,"precipitation_pct")
         fun icon(p:Double?)=when{p==null->"🐸";p>=60->"🌧️";p>=30->"☔";else->"🌂"}
         fun chance(p:Double?)=if(p==null)tr(this,"Precipitation unavailable","Niederschlag nicht verfügbar")else fmt(p,0,"%")+" "+tr(this,"peak hourly chance","höchste stündliche Chance")
+        val rangeControls=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+        rangeControls.addView(button(tr(this,"📅 5 days","📅 5 Tage")){hourlyForecast=false;render()}.apply{isEnabled=hourlyForecast},LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f))
+        rangeControls.addView(button(tr(this,"🕒 48 hours","🕒 48 Stunden")){hourlyForecast=true;render()}.apply{isEnabled=!hourlyForecast},LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f))
+        forecast.addView(rangeControls)
+        if(!hourlyForecast){
         forecast.addView(section(tr(this,"📅 5-day outlook","📅 5-Tage-Prognose")))
         forecast.addView(label(tr(this,"Low / high · peak hourly precipitation chance, not a daily probability","Tiefst- / Höchstwert · höchste stündliche Niederschlagschance, keine Tageswahrscheinlichkeit"),13f,Color.LTGRAY))
         for(i in 0L..4L){
@@ -178,6 +184,16 @@ class MainActivity: Activity(){
             if(temps.isEmpty()){forecast.addView(label(tr(this,"Awaiting forecast","Warte auf Prognose")));continue}
             forecast.addView(label(icon(rain)+" "+temp(this,temps.minOrNull())+" / "+temp(this,temps.maxOrNull()),20f))
             forecast.addView(label(chance(rain)+(if(i>0 && day.size<23)tr(this," · partial day"," · Teiltag")else ""),13f,Color.LTGRAY))
+        }
+        } else {
+            forecast.addView(section(tr(this,"🕒 Next 48 hours","🕒 Nächste 48 Stunden")))
+            if(periods.isEmpty())forecast.addView(label(tr(this,"Awaiting local forecast","Warte auf lokale Prognose")))
+            for(p in periods.take(48)){
+                val rain=peak(p)
+                forecast.addView(label(local(p.optString("start")),14f,Color.LTGRAY))
+                forecast.addView(label(icon(rain)+" "+temp(this,num(p,"temperature")),19f))
+                forecast.addView(label(if(rain==null)tr(this,"Precipitation unavailable","Niederschlag nicht verfügbar")else fmt(rain,0,"%")+" "+tr(this,"precipitation chance","Niederschlagschance"),13f,Color.LTGRAY))
+            }
         }
         scores.removeAllViews()
         val a=read(this,"accuracy.json")
