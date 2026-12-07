@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-07T04:14:16.423826+00:00",
-  "observation_count": 5,
+  "updated_at": "2026-12-07T04:24:30.007095+00:00",
+  "observation_count": 6,
   "forecast_snapshot_count": 5,
   "source": "National Weather Service",
   "groups": {
     "commissioning": {
       "1": {
-        "n": 1,
-        "mae_f": 2.7,
-        "bias_f": -2.7,
-        "rmse_f": 2.7,
-        "within_2f_pct": 0.0,
+        "n": 2,
+        "mae_f": 1.75,
+        "bias_f": -1.75,
+        "rmse_f": 1.99,
+        "within_2f_pct": 50.0,
         "recent": [
           {
             "target": "2026-12-07T02:00:00+00:00",
@@ -20,6 +20,15 @@
             "forecast_f": 37,
             "actual_f": 39.7,
             "error_f": -2.7
+          },
+          {
+            "target": "2026-12-07T04:00:00+00:00",
+            "observed_at": "2026-12-07T04:00:00+00:00",
+            "forecast_retrieved_at": "2026-12-07T02:12:34.129963+00:00",
+            "lead_hours": 1.79,
+            "forecast_f": 36,
+            "actual_f": 36.8,
+            "error_f": -0.8
           }
         ]
       },
