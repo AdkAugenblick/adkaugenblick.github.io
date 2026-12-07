@@ -92,7 +92,6 @@ class MainActivity: Activity(){
         body.addView(label("Adirondack Augenblick",30f,Color.rgb(157,220,137)))
         body.addView(label(tr(this,"Nature observatory. Meditation in your pocket.","Naturobservatorium. Meditation für die Hosentasche."),16f))
         body.addView(label(tr(this,"Where natural science meets stillness.","Wo Naturwissenschaft auf Stille trifft."),14f,Color.LTGRAY))
-        body.addView(button(tr(this,"▶ Watch nature on YouTube","▶ Natur auf YouTube erleben")){external(YOUTUBE)})
         body.addView(section("🐸 Wetterfrosch · Adirondacks, New York"))
         val controls=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
         controls.addView(button(if(metric(this))"°C / SI" else "°F / US"){prefs(this).edit().putBoolean("metric",!metric(this)).apply();build();updateWidgets(this)})
@@ -102,6 +101,7 @@ class MainActivity: Activity(){
         check=label("",12f,Color.LTGRAY);body.addView(check)
         reading=column();forecast=column();scores=column()
         body.addView(section(tr(this,"Station observations","Stationsmessungen")));body.addView(reading)
+        body.addView(button(tr(this,"▶ Watch nature on YouTube","▶ Natur auf YouTube erleben")){external(YOUTUBE)})
         body.addView(section(tr(this,"Hourly forecast · NWS","Stündliche Prognose · NWS")));body.addView(forecast)
         body.addView(section(tr(this,"Forecast verification","Prognoseprüfung")));body.addView(scores)
         body.addView(button(tr(this,"Open research archive","Forschungsarchiv öffnen")){external(SITE)})
@@ -111,7 +111,8 @@ class MainActivity: Activity(){
     private fun render(){
         val j=read(this,"latest.json")
         reading.removeAllViews()
-        reading.addView(label(temp(this,num(j,"temperature_f")),52f))
+        reading.addView(label("🌡️ "+temp(this,num(j,"temperature_f")),52f).apply{gravity=android.view.Gravity.CENTER})
+        reading.addView(label(currentForecast(this),20f).apply{gravity=android.view.Gravity.CENTER})
         reading.addView(label(status(this,j),13f,Color.LTGRAY))
         val rows=listOf(
             tr(this,"Humidity","Luftfeuchte") to fmt(num(j,"humidity_pct"),1,"%"),
@@ -150,6 +151,31 @@ class MainActivity: Activity(){
     override fun onPause(){active=false;handler.removeCallbacks(poll);super.onPause()}
     override fun onDestroy(){handler.removeCallbacksAndMessages(null);executor.shutdownNow();super.onDestroy()}
 }
+private fun currentForecast(c: Context): String {
+    val periods=read(c,"forecast.json")?.optJSONArray("periods") ?: return tr(c,"NWS forecast unavailable","NWS-Prognose fehlt")
+    val now=java.time.Instant.now()
+    for(i in 0 until periods.length()){
+        val p=periods.optJSONObject(i)?:continue
+        val start=runCatching{OffsetDateTime.parse(p.optString("start")).toInstant()}.getOrNull()?:continue
+        val end=runCatching{OffsetDateTime.parse(p.optString("end")).toInstant()}.getOrNull()?:continue
+        if(now.isBefore(start)||!now.isBefore(end))continue
+        val summary=p.optString("summary").trim()
+        if(summary.isEmpty())break
+        val lower=summary.lowercase(Locale.US)
+        val emoji=when{
+            "thunder" in lower -> "⛈️"
+            "snow" in lower || "sleet" in lower || "freezing" in lower -> "🌨️"
+            "rain" in lower || "shower" in lower || "drizzle" in lower -> "🌧️"
+            "fog" in lower || "haze" in lower -> "🌫️"
+            "partly" in lower || "mostly sunny" in lower -> "⛅"
+            "cloud" in lower || "overcast" in lower -> "☁️"
+            "clear" in lower || "sunny" in lower -> if(java.time.ZonedDateTime.now(zone).hour in 7..17) "☀️" else "🌙"
+            else -> "🌤️"
+        }
+        return "$emoji $summary · NWS"
+    }
+    return tr(c,"NWS forecast unavailable","NWS-Prognose fehlt")
+}
 private fun updateWidgets(c:Context){
     val manager=AppWidgetManager.getInstance(c)
     val j=read(c,"latest.json")
@@ -160,6 +186,7 @@ private fun updateWidgets(c:Context){
         v.setTextViewText(R.id.temperature,"🌡️ "+temp(c,num(j,"temperature_f")))
         v.setTextViewText(R.id.status,"🕒 "+status(c,j))
         if(!compact){
+            v.setTextViewText(R.id.current_condition,currentForecast(c))
             v.setTextViewText(R.id.humidity,"💧 "+tr(c,"Humidity ","Feuchte ")+fmt(num(j,"humidity_pct"),0,"%"))
             v.setTextViewText(R.id.dewpoint,"🌫️ "+tr(c,"Dew ","Tau ")+temp(c,num(j,"dew_point_f")))
             v.setTextViewText(R.id.windspeed,"💨 Wind "+wind(c,num(j,"wind_mph")))
@@ -180,7 +207,7 @@ private fun quick(c:Context){
     WorkManager.getInstance(c).enqueueUniqueWork("weather-now",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(constraints()).build())
 }
 class WeatherWorker(c:Context,p:WorkerParameters):Worker(c,p){
-    override fun doWork():Result=try{fetch(applicationContext,"latest.json");updateWidgets(applicationContext);Result.success()}catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
+    override fun doWork():Result=try{fetch(applicationContext,"latest.json");runCatching{fetch(applicationContext,"forecast.json")};updateWidgets(applicationContext);Result.success()}catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
 }
 open class WeatherWidget:AppWidgetProvider(){
     override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){updateWidgets(c);schedule(c);quick(c)}
