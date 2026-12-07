@@ -1,14 +1,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET"/>
-  <application android:label="Wetterfrosch" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:icon="@drawable/frog">
+  <application android:label="Adirondack Augenblick" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:icon="@drawable/frog">
     <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
-    <receiver android:name=".WeatherWidget" android:exported="false">
+    <receiver android:name=".WeatherWidget" android:label="Wetterfrosch station" android:exported="false">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/weather_widget"/>
     </receiver>
-    <receiver android:name=".CompactWidget" android:exported="false">
+    <receiver android:name=".CompactWidget" android:label="Wetterfrosch temperature" android:exported="false">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/compact_widget"/>
+    </receiver>
+    <receiver android:name=".ObservatoryWidget" android:label="ADK Nature streams" android:exported="false">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/observatory_widget"/>
     </receiver>
   </application>
 </manifest>
