@@ -8,7 +8,7 @@ on:
       - 'wetterfrosch/collect.py'
       - 'wetterfrosch/score.py'
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '2-59/5 * * * *'
 permissions:
   contents: write
 concurrency:
