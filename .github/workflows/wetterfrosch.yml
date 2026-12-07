@@ -57,7 +57,7 @@ jobs:
       - name: Report observation freshness
         if: always()
         run: |
-          python3 -c 'import datetime as d,json; r=json.load(open("wetterfrosch/data/latest.json")); age=(d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(r["observed_at"])).total_seconds()/60; print(f"Station observation age: {age:.1f} minutes")' >> "$GITHUB_STEP_SUMMARY"
+          python3 -c 'import datetime as d,json; r=json.load(open("wetterfrosch/data/latest.json")); age=(d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(r["observed_at"])).total_seconds()/60; print(f"Station observation age: {age:.1f} minutes"); raise SystemExit(1 if age > 20 or age < -5 else 0)' >> "$GITHUB_STEP_SUMMARY"
       - name: Flag incomplete collection
         if: steps.collect.outcome == 'failure' || steps.score.outcome == 'failure'
         run: exit 1
