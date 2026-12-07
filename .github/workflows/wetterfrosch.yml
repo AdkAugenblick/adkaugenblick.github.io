@@ -10,7 +10,8 @@ on:
   schedule:
     # Re-register the scheduler and avoid the top of the hour.
     # GitHub's hosted schedule is best-effort, not a real-time guarantee.
-    - cron: '4-59/5 * * * *'
+    # Collect just after each 15-minute observation boundary.
+    - cron: '4,19,34,49 * * * *'
 permissions:
   contents: write
 concurrency:
