@@ -45,7 +45,7 @@ private fun requestJson(url: String): JSONObject {
     } finally { conn.disconnect() }
 }
 private fun stamp(file: String, obj: JSONObject?): java.time.Instant? = runCatching {
-    val field = when(file) { "latest.json" -> "observed_at"; "forecast.json" -> "retrieved_at"; else -> "updated_at" }
+    val field = when(file) { "latest.json" -> "observed_at"; "forecast.json", "local_forecast.json" -> "retrieved_at"; else -> "updated_at" }
     OffsetDateTime.parse(obj?.optString(field) ?: "").toInstant()
 }.getOrNull()
 private fun fetch(c: Context, file: String): JSONObject {
@@ -60,7 +60,7 @@ private fun fetch(c: Context, file: String): JSONObject {
         consider(runCatching { requestJson(root + file + "?t=" + nonce) }.getOrNull())
     }
     val latest = stamp(file,best)
-    if (file == "latest.json" && (latest == null || java.time.Duration.between(latest,java.time.Instant.now()).toMinutes() >= 35)) {
+    if (file == "latest.json" && (latest == null || java.time.Duration.between(latest,java.time.Instant.now()).toMinutes() >= 17)) {
         runCatching {
             val sha = requestJson("https://api.github.com/repos/AdkAugenblick/adkaugenblick.github.io/commits/main?t=" + nonce).getString("sha")
             if (sha.matches(Regex("[a-f0-9]{40}"))) consider(requestJson(BASE.replace("/main/","/" + sha + "/") + file + "?t=" + nonce))
@@ -87,7 +87,7 @@ private fun status(c:Context,j:JSONObject?):String{
     if(j==null)return tr(c,"Waiting for data","Warte auf Daten")
     val t=j.optString("observed_at")
     val age=runCatching{java.time.Duration.between(OffsetDateTime.parse(t).toInstant(),java.time.Instant.now()).toMinutes()}.getOrDefault(9999)
-    return (if(age>35)tr(c,"Delayed · ","Verzögert · ")else "")+local(t)+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
+    return (if(age>=30)tr(c,"🔴 Stale · ","🔴 Veraltet · ")else if(age>=20)tr(c,"🟡 Delayed · ","🟡 Verzögert · ")else "🟢 ")+local(t)+" · "+age.coerceAtLeast(0)+" min"+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
 }
 private fun direction(n:Double?):String = n?.let{ listOf("N","NE","E","SE","S","SW","W","NW")[(((it%360+360)%360)/45).roundToInt()%8] } ?: "—"
 
@@ -102,7 +102,7 @@ class MainActivity: Activity(){
     private lateinit var scores: LinearLayout
     private var refreshing=false
     private var active=false
-    private val poll=object:Runnable{ override fun run(){ refresh(); if(active)handler.postDelayed(this,120000) } }
+    private val poll=object:Runnable{ override fun run(){ refresh(); if(active)handler.postDelayed(this,60000) } }
     private fun dp(x:Int)=(x*resources.displayMetrics.density).roundToInt()
     private fun label(s:String,size:Float=16f,color:Int=Color.WHITE)=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(0,dp(4),0,dp(4))}
     private fun section(s:String)=label(s,21f,Color.rgb(157,220,137))
@@ -127,9 +127,9 @@ class MainActivity: Activity(){
         reading=column();forecast=column();scores=column()
         body.addView(section(tr(this,"Station observations","Stationsmessungen")));body.addView(reading)
         body.addView(button(tr(this,"▶ Watch nature on YouTube","▶ Natur auf YouTube erleben")){external(YOUTUBE)})
-        body.addView(section(tr(this,"Hourly forecast · NWS","Stündliche Prognose · NWS")));body.addView(forecast)
-        body.addView(section(tr(this,"Forecast verification","Prognoseprüfung")));body.addView(scores)
-        body.addView(button(tr(this,"Open research archive","Forschungsarchiv öffnen")){external(SITE)})
+        body.addView(section(tr(this,"🐸 Wetterfrosch vs. NWS","🐸 Wetterfrosch gegen NWS")));body.addView(forecast)
+        body.addView(section(tr(this,"🏆 Head-to-head accuracy","🏆 Prognosevergleich")));body.addView(scores)
+        body.addView(button(tr(this,"Open research archive","Forschungsarchiv öffnen")){external(SITE+"forecast/")})
         body.addView(button("Adirondack Augenblick"){external("https://adkaugenblick.github.io/")})
         body.addView(button(tr(this,"Privacy policy","Datenschutz")){external("https://adkaugenblick.github.io/privacy/")})
         body.addView(button(tr(this,"Terms of service","Nutzungsbedingungen")){external("https://adkaugenblick.github.io/terms/")})
@@ -152,25 +152,46 @@ class MainActivity: Activity(){
         forecast.removeAllViews()
         val f=read(this,"forecast.json")
         forecast.addView(label(tr(this,"Regional forecast · Retrieved ","Regionale Prognose · Abruf ")+local(f?.optString("retrieved_at")),12f,Color.LTGRAY))
+        val lf=read(this,"local_forecast.json")
+        forecast.addView(label(tr(this,"Experimental local model · ","Experimentelles Lokalmodell · ")+local(lf?.optString("retrieved_at"))+" · n="+(lf?.optInt("training_observations")?.toString()?:"—"),13f,Color.LTGRAY))
+        val localPeriods=lf?.optJSONArray("periods")
+        val localTemps=mutableMapOf<java.time.Instant,Double>()
+        if(localPeriods!=null) for(i in 0 until localPeriods.length()){
+            val p=localPeriods.optJSONObject(i)?:continue
+            val t=runCatching{OffsetDateTime.parse(p.optString("start")).toInstant()}.getOrNull()?:continue
+            val v=num(p,"temperature")?:continue
+            localTemps[t]=v
+        }
         val arr=f?.optJSONArray("periods")
         if(arr!=null){var shown=0; for(i in 0 until arr.length()){val p=arr.optJSONObject(i)?:continue
             if(runCatching{OffsetDateTime.parse(p.optString("end")).toInstant().isBefore(java.time.Instant.now())}.getOrDefault(true))continue
             if(shown++>=24)break
             val raw=num(p,"temperature");val value=if(p.optString("unit")=="C")raw?.let{it*9/5+32}else raw
-            forecast.addView(label(local(p.optString("start"))+"   "+temp(this,value)+"   "+fmt(num(p,"precipitation_pct"),0,"%")+"  "+p.optString("summary"),14f))
+            val target=runCatching{OffsetDateTime.parse(p.optString("start")).toInstant()}.getOrNull()
+            forecast.addView(label(local(p.optString("start")),14f,Color.LTGRAY))
+            forecast.addView(label("🐸 "+temp(this,target?.let{localTemps[it]})+"   |   NWS "+temp(this,value),19f))
+            forecast.addView(label("NWS · "+fmt(num(p,"precipitation_pct"),0,"%")+"  "+p.optString("summary"),13f,Color.LTGRAY))
         }} else forecast.addView(label("—"))
         scores.removeAllViews()
         val a=read(this,"accuracy.json")
         val group=if(java.time.LocalDate.now(zone).isBefore(java.time.LocalDate.of(2027,1,1)))"commissioning" else "formal"
         scores.addView(label(if(group=="commissioning")tr(this,"December commissioning","Dezember Testbetrieb")else tr(this,"Formal research archive","Formales Forschungsarchiv"),13f,Color.LTGRAY))
-        val g=a?.optJSONObject("groups")?.optJSONObject(group)
-        for(h in listOf("1","6","12","24")){val s=g?.optJSONObject(h);val e=num(s,"mae_f");val v=if(metric(this))fmt(e?.times(5.0/9),1,"°C")else fmt(e,1,"°F");scores.addView(label(h+"h · MAE "+v+" · n="+(s?.optInt("n")?.toString()?:"—"),15f))}
+        val g=a?.optJSONObject("comparison")?.optJSONObject(group)
+        scores.addView(label(tr(this,"Same observations · lower average error wins","Gleiche Messwerte · kleinerer mittlerer Fehler gewinnt"),14f,Color.LTGRAY))
+        fun error(e:Double?)=if(metric(this))fmt(e?.times(5.0/9),2,"°C")else fmt(e,2,"°F")
+        for(h in listOf("1","6","12","24")){
+            val pair=g?.optJSONObject(h); val l=pair?.optJSONObject("local");val n=pair?.optJSONObject("nws")
+            val le=num(l,"mae_f");val ne=num(n,"mae_f");val count=l?.optInt("n")?:0
+            val leader=when{count==0||le==null||ne==null->tr(this,"Awaiting results","Warte auf Ergebnisse");le<ne->"🐸 Wetterfrosch";ne<le->"NWS";else->tr(this,"Tie","Gleichstand")}
+            scores.addView(label(h+"h · "+leader+" · n="+count,17f,Color.rgb(157,220,137)))
+            scores.addView(label("🐸 "+error(le)+"   |   NWS "+error(ne),17f))
+        }
     }
     private fun refresh(){
         if(refreshing)return;refreshing=true;refreshButton.isEnabled=false;check.text=tr(this,"Checking for readings…","Messungen werden geprüft…")
         executor.execute{
             val errors=mutableListOf<String>()
-            for(file in listOf("latest.json","forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}}
+            for(file in listOf("latest.json","forecast.json","local_forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}}
             handler.post{if(isDestroyed)return@post;refreshing=false;refreshButton.isEnabled=true;render();updateWidgets(this);check.text=if(errors.isEmpty())tr(this,"Last checked ","Zuletzt geprüft ")+java.time.ZonedDateTime.now(zone).format(clock)else tr(this,"Connection issue · showing saved data where available","Verbindungsproblem · gespeicherte Daten, falls vorhanden")}
         }
     }

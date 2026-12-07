@@ -33,7 +33,7 @@ jobs:
           test -f "$ANDROID_HOME/platforms/android-36/android.jar"
       - name: Build and lint app bundle
         working-directory: wetterfrosch/android
-        run: gradle --no-daemon :app:bundleRelease :app:lintRelease
+        run: gradle --no-daemon :app:bundleRelease :app:assembleRelease :app:lintRelease
       - name: Sign Play upload bundle
         env:
           SIGNING_SECRET: ${{ secrets.WETTERFROSCH_SIGNING }}
@@ -55,9 +55,19 @@ jobs:
           LC_ALL=C jarsigner -verify dist/AdirondackAugenblick.aab | tee "$RUNNER_TEMP/bundle-verification.txt"
           grep -F 'jar verified.' "$RUNNER_TEMP/bundle-verification.txt"
           keytool -printcert -jarfile dist/AdirondackAugenblick.aab | grep -Fi '22:6E:33:9C:81:3B:99:6F:F5:C2:B5:4D:42:BB:FA:D6:8B:A7:06:90:6C:CD:BA:0D:BB:8A:C1:EA:28:22:1E:64'
+          tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools_dir/zipalign" -P 16 -f 4 wetterfrosch/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/wetterfrosch-aligned.apk"
+          "$tools_dir/apksigner" sign --ks "$keyfile" --ks-key-alias wetterfrosch --ks-pass env:SIGNING_PASSWORD --key-pass env:SIGNING_PASSWORD --out dist/AdirondackAugenblick.apk "$RUNNER_TEMP/wetterfrosch-aligned.apk"
+          "$tools_dir/apksigner" verify --verbose dist/AdirondackAugenblick.apk
           unset SIGNING_PASSWORD
       - uses: actions/upload-artifact@v4
         with:
           name: adirondack-augenblick-play-bundle
           path: dist/AdirondackAugenblick.aab
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adirondack-augenblick-apk
+          path: dist/AdirondackAugenblick.apk
           if-no-files-found: error
