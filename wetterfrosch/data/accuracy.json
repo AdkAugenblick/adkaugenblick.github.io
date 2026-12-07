@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-07T04:24:30.007095+00:00",
-  "observation_count": 6,
+  "updated_at": "2026-12-07T04:35:36.113434+00:00",
+  "observation_count": 7,
   "forecast_snapshot_count": 5,
   "source": "National Weather Service",
   "groups": {
@@ -89,6 +89,157 @@
         "rmse_f": null,
         "within_2f_pct": null,
         "recent": []
+      }
+    }
+  },
+  "local_snapshot_count": 1,
+  "comparison": {
+    "commissioning": {
+      "1": {
+        "local": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        },
+        "nws": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        }
+      },
+      "6": {
+        "local": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        },
+        "nws": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        }
+      },
+      "12": {
+        "local": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        },
+        "nws": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        }
+      },
+      "24": {
+        "local": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        },
+        "nws": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        }
+      }
+    },
+    "formal": {
+      "1": {
+        "local": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        },
+        "nws": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        }
+      },
+      "6": {
+        "local": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        },
+        "nws": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        }
+      },
+      "12": {
+        "local": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        },
+        "nws": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        }
+      },
+      "24": {
+        "local": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        },
+        "nws": {
+          "n": 0,
+          "mae_f": null,
+          "bias_f": null,
+          "rmse_f": null,
+          "within_2f_pct": null,
+          "recent": []
+        }
       }
     }
   }
