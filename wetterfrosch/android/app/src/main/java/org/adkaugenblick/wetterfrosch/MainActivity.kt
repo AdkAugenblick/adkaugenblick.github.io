@@ -157,9 +157,16 @@ private fun updateWidgets(c:Context){
         val cls=if(compact)CompactWidget::class.java else WeatherWidget::class.java
         val ids=manager.getAppWidgetIds(ComponentName(c,cls))
         val v=RemoteViews(c.packageName,if(compact)R.layout.compact_widget else R.layout.weather_widget)
-        v.setTextViewText(R.id.temperature,temp(c,num(j,"temperature_f")))
-        v.setTextViewText(R.id.status,status(c,j))
-        if(!compact)v.setTextViewText(R.id.details,tr(c,"Humidity ","Feuchte ")+fmt(num(j,"humidity_pct"),0,"%")+"  ·  "+direction(num(j,"wind_direction_deg"))+" "+wind(c,num(j,"wind_mph"))+"\n"+pressure(c,num(j,"pressure_inhg"))+"  ·  "+rain(c,num(j,"rain_daily_in")))
+        v.setTextViewText(R.id.temperature,"🌡️ "+temp(c,num(j,"temperature_f")))
+        v.setTextViewText(R.id.status,"🕒 "+status(c,j))
+        if(!compact){
+            v.setTextViewText(R.id.humidity,"💧 "+tr(c,"Humidity ","Feuchte ")+fmt(num(j,"humidity_pct"),0,"%"))
+            v.setTextViewText(R.id.dewpoint,"🌫️ "+tr(c,"Dew ","Tau ")+temp(c,num(j,"dew_point_f")))
+            v.setTextViewText(R.id.windspeed,"💨 Wind "+wind(c,num(j,"wind_mph")))
+            v.setTextViewText(R.id.winddirection,"🧭 "+direction(num(j,"wind_direction_deg"))+" "+fmt(num(j,"wind_direction_deg"),0,"°"))
+            v.setTextViewText(R.id.pressure,"📊 "+pressure(c,num(j,"pressure_inhg")))
+            v.setTextViewText(R.id.rainfall,"🌧️ "+tr(c,"Rain ","Regen ")+rain(c,num(j,"rain_daily_in")))
+        }
         v.setOnClickPendingIntent(R.id.root,PendingIntent.getActivity(c,0,Intent(c,MainActivity::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         if(ids.isNotEmpty())manager.updateAppWidget(ids,v)
     }
