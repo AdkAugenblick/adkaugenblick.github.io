@@ -1,74 +1,98 @@
 {
   "source": "Wetterfrosch",
-  "model": "local-trend-diurnal-v1",
-  "retrieved_at": "2026-12-07T05:08:26.255009+00:00",
-  "observed_at": "2026-12-07T05:00:00+00:00",
-  "training_observations": 9,
+  "model": "local-trend-diurnal-rain-v2",
+  "retrieved_at": "2026-12-07T05:16:30.666832+00:00",
+  "observed_at": "2026-12-07T05:15:00+00:00",
+  "training_observations": 10,
   "nws_retrieved_at": "2026-12-07T05:08:25.750047+00:00",
   "periods": [
     {
       "start": "2026-12-07T06:00:00+00:00",
       "end": "2026-12-07T07:00:00+00:00",
-      "temperature": 35.98,
+      "temperature": 36.14,
       "unit": "F",
-      "training_days": 0,
-      "nws_temperature_f": 37
+      "training_days": 1,
+      "nws_temperature_f": 37,
+      "precipitation_pct": 77,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation likely"
     },
     {
       "start": "2026-12-07T07:00:00+00:00",
       "end": "2026-12-07T08:00:00+00:00",
-      "temperature": 35.66,
+      "temperature": 35.83,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 38
+      "nws_temperature_f": 38,
+      "precipitation_pct": 69,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation likely"
     },
     {
       "start": "2026-12-07T08:00:00+00:00",
       "end": "2026-12-07T09:00:00+00:00",
-      "temperature": 35.84,
+      "temperature": 35.88,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 39
+      "nws_temperature_f": 39,
+      "precipitation_pct": 63,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation likely"
     },
     {
       "start": "2026-12-07T09:00:00+00:00",
       "end": "2026-12-07T10:00:00+00:00",
-      "temperature": 35.97,
+      "temperature": 36.0,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 42
+      "nws_temperature_f": 42,
+      "precipitation_pct": 59,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T10:00:00+00:00",
       "end": "2026-12-07T11:00:00+00:00",
-      "temperature": 36.06,
+      "temperature": 36.09,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 42
+      "nws_temperature_f": 42,
+      "precipitation_pct": 55,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T11:00:00+00:00",
       "end": "2026-12-07T12:00:00+00:00",
-      "temperature": 36.13,
+      "temperature": 36.15,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 43
+      "nws_temperature_f": 43,
+      "precipitation_pct": 53,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T12:00:00+00:00",
       "end": "2026-12-07T13:00:00+00:00",
-      "temperature": 36.18,
+      "temperature": 36.19,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 44
+      "nws_temperature_f": 44,
+      "precipitation_pct": 52,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T13:00:00+00:00",
       "end": "2026-12-07T14:00:00+00:00",
-      "temperature": 36.21,
+      "temperature": 36.22,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 46
+      "nws_temperature_f": 46,
+      "precipitation_pct": 51,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T14:00:00+00:00",
@@ -76,7 +100,10 @@
       "temperature": 36.24,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 50
+      "nws_temperature_f": 50,
+      "precipitation_pct": 50,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T15:00:00+00:00",
@@ -84,7 +111,10 @@
       "temperature": 36.26,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 54
+      "nws_temperature_f": 54,
+      "precipitation_pct": 49,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T16:00:00+00:00",
@@ -92,7 +122,10 @@
       "temperature": 36.27,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 53
+      "nws_temperature_f": 53,
+      "precipitation_pct": 49,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T17:00:00+00:00",
@@ -100,15 +133,21 @@
       "temperature": 36.28,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 53
+      "nws_temperature_f": 53,
+      "precipitation_pct": 49,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T18:00:00+00:00",
       "end": "2026-12-07T19:00:00+00:00",
-      "temperature": 36.28,
+      "temperature": 36.29,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 51
+      "nws_temperature_f": 51,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T19:00:00+00:00",
@@ -116,7 +155,10 @@
       "temperature": 36.29,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 48
+      "nws_temperature_f": 48,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T20:00:00+00:00",
@@ -124,7 +166,10 @@
       "temperature": 36.29,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 46
+      "nws_temperature_f": 46,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T21:00:00+00:00",
@@ -132,7 +177,10 @@
       "temperature": 36.29,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 42
+      "nws_temperature_f": 42,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T22:00:00+00:00",
@@ -140,7 +188,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 39
+      "nws_temperature_f": 39,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-07T23:00:00+00:00",
@@ -148,7 +199,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 37
+      "nws_temperature_f": 37,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T00:00:00+00:00",
@@ -156,7 +210,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 37
+      "nws_temperature_f": 37,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T01:00:00+00:00",
@@ -164,7 +221,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 36
+      "nws_temperature_f": 36,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T02:00:00+00:00",
@@ -172,7 +232,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 35
+      "nws_temperature_f": 35,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T03:00:00+00:00",
@@ -180,7 +243,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 33
+      "nws_temperature_f": 33,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T04:00:00+00:00",
@@ -188,7 +254,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 32
+      "nws_temperature_f": 32,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T05:00:00+00:00",
@@ -196,7 +265,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 30
+      "nws_temperature_f": 30,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T06:00:00+00:00",
@@ -204,7 +276,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 29
+      "nws_temperature_f": 29,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T07:00:00+00:00",
@@ -212,7 +287,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 28
+      "nws_temperature_f": 28,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T08:00:00+00:00",
@@ -220,7 +298,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 28
+      "nws_temperature_f": 28,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T09:00:00+00:00",
@@ -228,7 +309,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 26
+      "nws_temperature_f": 26,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T10:00:00+00:00",
@@ -236,7 +320,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 25
+      "nws_temperature_f": 25,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T11:00:00+00:00",
@@ -244,7 +331,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 25
+      "nws_temperature_f": 25,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T12:00:00+00:00",
@@ -252,7 +342,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 25
+      "nws_temperature_f": 25,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T13:00:00+00:00",
@@ -260,7 +353,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 24
+      "nws_temperature_f": 24,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T14:00:00+00:00",
@@ -268,7 +364,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 27
+      "nws_temperature_f": 27,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T15:00:00+00:00",
@@ -276,7 +375,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 31
+      "nws_temperature_f": 31,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T16:00:00+00:00",
@@ -284,7 +386,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 34
+      "nws_temperature_f": 34,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T17:00:00+00:00",
@@ -292,7 +397,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 36
+      "nws_temperature_f": 36,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T18:00:00+00:00",
@@ -300,7 +408,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 37
+      "nws_temperature_f": 37,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T19:00:00+00:00",
@@ -308,7 +419,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 37
+      "nws_temperature_f": 37,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T20:00:00+00:00",
@@ -316,7 +430,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 37
+      "nws_temperature_f": 37,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T21:00:00+00:00",
@@ -324,7 +441,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 36
+      "nws_temperature_f": 36,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T22:00:00+00:00",
@@ -332,7 +452,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 35
+      "nws_temperature_f": 35,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-08T23:00:00+00:00",
@@ -340,7 +463,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 34
+      "nws_temperature_f": 34,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-09T00:00:00+00:00",
@@ -348,7 +474,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 33
+      "nws_temperature_f": 33,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-09T01:00:00+00:00",
@@ -356,7 +485,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 33
+      "nws_temperature_f": 33,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-09T02:00:00+00:00",
@@ -364,7 +496,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 33
+      "nws_temperature_f": 33,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-09T03:00:00+00:00",
@@ -372,7 +507,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 33
+      "nws_temperature_f": 33,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-09T04:00:00+00:00",
@@ -380,7 +518,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": 33
+      "nws_temperature_f": 33,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     },
     {
       "start": "2026-12-09T05:00:00+00:00",
@@ -388,7 +529,10 @@
       "temperature": 36.3,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": null
+      "nws_temperature_f": null,
+      "precipitation_pct": 48,
+      "precipitation_training_analogs": 0,
+      "summary": "Precipitation possible"
     }
   ]
 }
