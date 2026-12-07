@@ -91,7 +91,7 @@ private fun status(c:Context,j:JSONObject?):String{
     if(j==null)return tr(c,"Waiting for data","Warte auf Daten")
     val t=j.optString("observed_at")
     val age=runCatching{java.time.Duration.between(OffsetDateTime.parse(t).toInstant(),java.time.Instant.now()).toMinutes()}.getOrDefault(9999)
-    return (if(age>=30)tr(c,"🔴 Stale · ","🔴 Veraltet · ")else if(age>=20)tr(c,"🟡 Delayed · ","🟡 Verzögert · ")else "🟢 ")+local(t)+" · "+age.coerceAtLeast(0)+" min"+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
+    return (if(age>60)tr(c,"🔴 Stale · ","🔴 Veraltet · ")else if(age>30)tr(c,"🟡 Delayed · ","🟡 Verzögert · ")else "🟢 ")+local(t)+" · "+age.coerceAtLeast(0)+" min"+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
 }
 private fun direction(n:Double?):String = n?.let{ listOf("N","NE","E","SE","S","SW","W","NW")[(((it%360+360)%360)/45).roundToInt()%8] } ?: "—"
 
