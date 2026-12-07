@@ -1,0 +1,41 @@
+name: Wetterfrosch collector
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: wetterfrosch-collector
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Fetch and sanitize observations and forecast
+        id: collect
+        continue-on-error: true
+        env:
+          WEATHERLINK_API_KEY: ${{ secrets.WEATHERLINK_API_KEY }}
+          WEATHERLINK_API_SECRET: ${{ secrets.WEATHERLINK_API_SECRET }}
+          WEATHERLINK_STATION_ID: ${{ secrets.WEATHERLINK_STATION_ID }}
+        run: python3 wetterfrosch/collect.py
+      - name: Save sanitized data only
+        run: |
+          git config user.name "Wetterfrosch collector"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d wetterfrosch/data ]; then
+            git add -- wetterfrosch/data/
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive Wetterfrosch observations and forecasts"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Flag incomplete collection
+        if: steps.collect.outcome == 'failure'
+        run: exit 1
