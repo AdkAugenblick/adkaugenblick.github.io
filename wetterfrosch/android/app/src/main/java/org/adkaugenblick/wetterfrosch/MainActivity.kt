@@ -90,8 +90,9 @@ private fun local(s:String?)=try{OffsetDateTime.parse(s).atZoneSameInstant(zone)
 private fun status(c:Context,j:JSONObject?):String{
     if(j==null)return tr(c,"Waiting for data","Warte auf Daten")
     val t=j.optString("observed_at")
-    val age=runCatching{java.time.Duration.between(OffsetDateTime.parse(t).toInstant(),java.time.Instant.now()).toMinutes()}.getOrDefault(9999)
-    return (if(age>60)tr(c,"🔴 Stale · ","🔴 Veraltet · ")else if(age>30)tr(c,"🟡 Delayed · ","🟡 Verzögert · ")else "🟢 ")+local(t)+" · "+age.coerceAtLeast(0)+" min"+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
+    val seconds=runCatching{java.time.Duration.between(OffsetDateTime.parse(t).toInstant(),java.time.Instant.now()).seconds}.getOrDefault(599940L)
+    val age=seconds/60
+    return (if(seconds>3600)tr(c,"🔴 Stale · ","🔴 Veraltet · ")else if(seconds>1200)tr(c,"🟡 Delayed · ","🟡 Verzögert · ")else "🟢 ")+local(t)+" · "+age.coerceAtLeast(0)+" min"+(if(j.optString("quality")=="commissioning")tr(c," · Test"," · Testbetrieb")else "")
 }
 private fun direction(n:Double?):String = n?.let{ listOf("N","NE","E","SE","S","SW","W","NW")[(((it%360+360)%360)/45).roundToInt()%8] } ?: "—"
 
@@ -219,7 +220,7 @@ class MainActivity: Activity(){
         if(refreshing)return;refreshing=true;refreshButton.isEnabled=false;check.text=tr(this,"Checking for readings…","Messungen werden geprüft…")
         executor.execute{
             val errors=mutableListOf<String>()
-            for(file in listOf("latest.json","local_forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}}
+            for(file in listOf("latest.json","local_forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}; if(file=="latest.json"){updateWidgets(this);handler.post{if(!isDestroyed)render()}}}
             handler.post{if(isDestroyed)return@post;refreshing=false;refreshButton.isEnabled=true;render();updateWidgets(this);check.text=if(errors.isEmpty())tr(this,"Last checked ","Zuletzt geprüft ")+java.time.ZonedDateTime.now(zone).format(clock)else tr(this,"Connection issue · showing saved data where available","Verbindungsproblem · gespeicherte Daten, falls vorhanden")}
         }
     }
@@ -265,7 +266,7 @@ private fun quick(c:Context){
     WorkManager.getInstance(c).enqueueUniqueWork("weather-now",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(constraints()).build())
 }
 class WeatherWorker(c:Context,p:WorkerParameters):Worker(c,p){
-    override fun doWork():Result=try{fetch(applicationContext,"latest.json");runCatching{fetch(applicationContext,"local_forecast.json")};updateWidgets(applicationContext);Result.success()}catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
+    override fun doWork():Result=try{fetch(applicationContext,"latest.json");updateWidgets(applicationContext);Result.success()}catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
 }
 open class WeatherWidget:AppWidgetProvider(){
     override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){updateWidgets(c);schedule(c);quick(c)}
