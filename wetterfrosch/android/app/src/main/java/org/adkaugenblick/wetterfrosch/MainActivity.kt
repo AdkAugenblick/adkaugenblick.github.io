@@ -54,13 +54,17 @@ private fun fetch(c: Context, file: String): JSONObject {
     fun consider(candidate: JSONObject?) {
         val incoming = stamp(file,candidate) ?: return
         val prior = stamp(file,best)
-        if (prior == null || incoming.isAfter(prior)) best = candidate
+        if (incoming.isAfter(java.time.Instant.now().plusSeconds(300))) return
+        fun rainFields(obj: JSONObject?) = listOf("rain_daily_in","rain_rate_in_hr").count { num(obj,it)!=null }
+        if (prior == null || incoming.isAfter(prior) ||
+            (file=="latest.json" && incoming==prior && rainFields(candidate)>rainFields(best))) best = candidate
     }
     for (root in listOf(BASE, SITE + "data/")) {
         consider(runCatching { requestJson(root + file + "?t=" + nonce) }.getOrNull())
     }
     val latest = stamp(file,best)
-    if (file == "latest.json" && (latest == null || java.time.Duration.between(latest,java.time.Instant.now()).toMinutes() >= 17)) {
+    if ((file == "latest.json" && (latest == null || java.time.Duration.between(latest,java.time.Instant.now()).toMinutes() >= 17 || num(best,"rain_rate_in_hr")==null)) ||
+        (file=="local_forecast.json" && (latest==null || java.time.Duration.between(latest,java.time.Instant.now()).toMinutes()>=90))) {
         runCatching {
             val sha = requestJson("https://api.github.com/repos/AdkAugenblick/adkaugenblick.github.io/commits/main?t=" + nonce).getString("sha")
             if (sha.matches(Regex("[a-f0-9]{40}"))) consider(requestJson(BASE.replace("/main/","/" + sha + "/") + file + "?t=" + nonce))
@@ -147,7 +151,8 @@ class MainActivity: Activity(){
             tr(this,"Dew point","Taupunkt") to temp(this,num(j,"dew_point_f")),
             "Wind" to (direction(num(j,"wind_direction_deg"))+" "+wind(this,num(j,"wind_mph"))),
             tr(this,"Pressure","Luftdruck") to pressure(this,num(j,"pressure_inhg")),
-            tr(this,"Daily rain","Tagesregen") to rain(this,num(j,"rain_daily_in"))
+            tr(this,"Daily rain","Tagesregen") to rain(this,num(j,"rain_daily_in")),
+            tr(this,"Rain rate","Regenrate") to (rain(this,num(j,"rain_rate_in_hr")).let{if(it=="—")it else it+"/h"})
         )
         rows.forEach{(k,v)->reading.addView(label(k+"   ·   "+v,18f))}
         forecast.removeAllViews()
@@ -224,7 +229,11 @@ class MainActivity: Activity(){
 }
 private fun currentConditions(c: Context, j: JSONObject?): String =
     if (num(j,"temperature_f") == null) tr(c,"🐸 Awaiting station data","🐸 Warte auf Stationsdaten")
-    else tr(c,"🐸 Local station · Measured conditions","🐸 Lokalstation · Messwerte")
+    else when {
+        (num(j,"rain_rate_in_hr") ?: 0.0)>0.0 -> tr(c,"🌧️ Local station · Rain detected","🌧️ Lokalstation · Regen erkannt")
+        num(j,"rain_rate_in_hr")==null -> tr(c,"🐸 Local station · Rain status unavailable","🐸 Lokalstation · Regenstatus nicht verfügbar")
+        else -> tr(c,"🐸 Local station · No rain rate detected","🐸 Lokalstation · Kein Regen gemessen")
+    }
 private fun updateWidgets(c:Context){
     val manager=AppWidgetManager.getInstance(c)
     val j=read(c,"latest.json")
