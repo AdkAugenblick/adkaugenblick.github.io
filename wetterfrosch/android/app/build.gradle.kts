@@ -1,16 +1,16 @@
 plugins {
-    id("com.android.application") version "8.7.3"
+    id("com.android.application") version "8.10.1"
     id("org.jetbrains.kotlin.android") version "2.0.21"
 }
 android {
     namespace = "org.adkaugenblick.wetterfrosch"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "org.adkaugenblick.wetterfrosch"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 4
-        versionName = "0.2.2"
+        targetSdk = 36
+        versionCode = 5
+        versionName = "0.3.0"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
