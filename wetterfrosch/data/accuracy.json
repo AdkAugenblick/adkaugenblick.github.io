@@ -1,0 +1,76 @@
+{
+  "updated_at": "2026-12-07T00:42:46.008382+00:00",
+  "observation_count": 1,
+  "forecast_snapshot_count": 1,
+  "source": "National Weather Service",
+  "groups": {
+    "commissioning": {
+      "1": {
+        "n": 0,
+        "mae_f": null,
+        "bias_f": null,
+        "rmse_f": null,
+        "within_2f_pct": null,
+        "recent": []
+      },
+      "6": {
+        "n": 0,
+        "mae_f": null,
+        "bias_f": null,
+        "rmse_f": null,
+        "within_2f_pct": null,
+        "recent": []
+      },
+      "12": {
+        "n": 0,
+        "mae_f": null,
+        "bias_f": null,
+        "rmse_f": null,
+        "within_2f_pct": null,
+        "recent": []
+      },
+      "24": {
+        "n": 0,
+        "mae_f": null,
+        "bias_f": null,
+        "rmse_f": null,
+        "within_2f_pct": null,
+        "recent": []
+      }
+    },
+    "formal": {
+      "1": {
+        "n": 0,
+        "mae_f": null,
+        "bias_f": null,
+        "rmse_f": null,
+        "within_2f_pct": null,
+        "recent": []
+      },
+      "6": {
+        "n": 0,
+        "mae_f": null,
+        "bias_f": null,
+        "rmse_f": null,
+        "within_2f_pct": null,
+        "recent": []
+      },
+      "12": {
+        "n": 0,
+        "mae_f": null,
+        "bias_f": null,
+        "rmse_f": null,
+        "within_2f_pct": null,
+        "recent": []
+      },
+      "24": {
+        "n": 0,
+        "mae_f": null,
+        "bias_f": null,
+        "rmse_f": null,
+        "within_2f_pct": null,
+        "recent": []
+      }
+    }
+  }
+}
