@@ -35,22 +35,47 @@ private fun metric(c: Context) = prefs(c).getBoolean("metric", false)
 private fun german(c: Context) = prefs(c).getBoolean("german", false)
 private fun tr(c: Context, en: String, de: String) = if (german(c)) de else en
 private fun read(c: Context, file: String): JSONObject? = try { JSONObject(prefs(c).getString(file, "") ?: "") } catch (_: Exception) { null }
-private fun fetch(c: Context, file: String): JSONObject {
-    val conn = URL(BASE + file + "?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
-    conn.connectTimeout = 10000; conn.readTimeout = 10000; conn.useCaches = false
+private fun requestJson(url: String): JSONObject {
+    val conn = URL(url).openConnection() as HttpURLConnection
+    conn.connectTimeout = 8000; conn.readTimeout = 8000; conn.useCaches = false
     conn.setRequestProperty("Cache-Control", "no-cache")
     try {
         if (conn.responseCode != 200) throw IllegalStateException("HTTP " + conn.responseCode)
-        val result = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-        if (file == "latest.json") {
-            val incoming = OffsetDateTime.parse(result.getString("observed_at")).toInstant()
-            val prior = read(c, file)?.optString("observed_at")?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
-            if (prior != null && incoming.isBefore(prior)) return read(c, file) ?: result
-        }
-        prefs(c).edit().putString(file, result.toString()).apply()
-        return result
+        return JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
     } finally { conn.disconnect() }
 }
+private fun stamp(file: String, obj: JSONObject?): java.time.Instant? = runCatching {
+    val field = when(file) { "latest.json" -> "observed_at"; "forecast.json" -> "retrieved_at"; else -> "updated_at" }
+    OffsetDateTime.parse(obj?.optString(field) ?: "").toInstant()
+}.getOrNull()
+private fun fetch(c: Context, file: String): JSONObject {
+    val nonce = System.currentTimeMillis()
+    var best: JSONObject? = null
+    fun consider(candidate: JSONObject?) {
+        val incoming = stamp(file,candidate) ?: return
+        val prior = stamp(file,best)
+        if (prior == null || incoming.isAfter(prior)) best = candidate
+    }
+    for (root in listOf(BASE, SITE + "data/")) {
+        consider(runCatching { requestJson(root + file + "?t=" + nonce) }.getOrNull())
+    }
+    val latest = stamp(file,best)
+    if (file == "latest.json" && (latest == null || java.time.Duration.between(latest,java.time.Instant.now()).toMinutes() >= 35)) {
+        runCatching {
+            val sha = requestJson("https://api.github.com/repos/AdkAugenblick/adkaugenblick.github.io/commits/main?t=" + nonce).getString("sha")
+            if (sha.matches(Regex("[a-f0-9]{40}"))) consider(requestJson(BASE.replace("/main/","/" + sha + "/") + file + "?t=" + nonce))
+        }
+    }
+    if (best == null) throw IllegalStateException("No valid network response")
+    // The worker and foreground refresh can overlap; serialize comparison and cache writes.
+    synchronized(cacheLock) {
+        consider(read(c,file))
+        val result = best ?: throw IllegalStateException("No valid reading")
+        prefs(c).edit().putString(file,result.toString()).apply()
+        return result
+    }
+}
+private val cacheLock = Any()
 private fun num(j: JSONObject?, key: String): Double? = j?.optDouble(key)?.takeIf { it.isFinite() }
 private fun fmt(n: Double?, digits: Int, unit: String) = n?.let { String.format(Locale.US, "%."+digits+"f", it) + unit } ?: "—"
 private fun temp(c: Context, n: Double?) = if(metric(c)) fmt(n?.let{(it-32)*5/9},1,"°C") else fmt(n,1,"°F")
@@ -106,6 +131,8 @@ class MainActivity: Activity(){
         body.addView(section(tr(this,"Forecast verification","Prognoseprüfung")));body.addView(scores)
         body.addView(button(tr(this,"Open research archive","Forschungsarchiv öffnen")){external(SITE)})
         body.addView(button("Adirondack Augenblick"){external("https://adkaugenblick.github.io/")})
+        body.addView(button(tr(this,"Privacy policy","Datenschutz")){external("https://adkaugenblick.github.io/privacy/")})
+        body.addView(button(tr(this,"Terms of service","Nutzungsbedingungen")){external("https://adkaugenblick.github.io/terms/")})
         render();refreshButton.isEnabled=!refreshing
     }
     private fun render(){
