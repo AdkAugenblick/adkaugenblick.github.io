@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:orientation="vertical" android:padding="12dp" android:background="@drawable/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🐸 Wetterfrosch · Adirondacks" android:textColor="#9DDC89" android:textSize="12sp"/>
+<TextView android:id="@+id/temperature" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textColor="#FFFFFF" android:textSize="29sp" android:textStyle="bold"/>
+<TextView android:id="@+id/details" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Waiting for readings" android:textColor="#E4F0E8" android:textSize="13sp"/>
+<TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tap to open" android:textColor="#B6CDBF" android:textSize="10sp"/>
+</LinearLayout>
