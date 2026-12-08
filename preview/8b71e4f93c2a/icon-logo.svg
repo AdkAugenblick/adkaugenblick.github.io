@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>F.I.G.'s Riverside Pizza Café — logo-style preview</title>
+<rect width="512" height="512" rx="0" fill="#11120e"/>
+<g fill="#e5c66b" text-anchor="middle">
+<text x="256" y="142" font-family="Georgia,Times New Roman,serif" font-weight="700" font-size="49" letter-spacing="2">F.I.G.’S</text>
+<text x="256" y="205" font-family="Snell Roundhand,Brush Script MT,Apple Chancery,cursive" font-style="italic" font-weight="600" font-size="62" textLength="306" lengthAdjust="spacingAndGlyphs">Riverside</text>
+<path d="M104 220 Q176 198 265 211 T410 208" stroke="#e5c66b" stroke-width="4" stroke-linecap="round" fill="none"/>
+<text x="256" y="292" font-family="Georgia,Times New Roman,serif" font-weight="bold" font-size="83" letter-spacing="2" textLength="303" lengthAdjust="spacingAndGlyphs">PIZZA</text>
+<text x="256" y="351" font-family="Georgia,Times New Roman,serif" font-weight="bold" font-size="62" letter-spacing="5">CAFÉ</text>
+<g transform="translate(256 382)" stroke="#e5c66b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 29Q-2 10 0 -12M0 14Q-18 2 -29 -2M0 15Q15 2 29 -1" fill="none"/>
+<path d="M0 5C-10-5 -17-13 -12-22L-6-18 -3-31 3-20 10-25C18-13 8-5 0 5Z"/>
+<path d="M-13 15C-26 17-38 9-40-2L-31 0-36-9-24-5-22-14C-13-10-8 5-13 15Z"/>
+<path d="M13 15C26 17 38 9 40-2L31 0 36-9 24-5 22-14C13-10 8 5 13 15Z"/>
+</g></g></svg>
