@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-08T10:46:39.058210+00:00",
-  "observation_count": 79,
-  "forecast_snapshot_count": 28,
+  "updated_at": "2026-12-08T11:04:13.213553+00:00",
+  "observation_count": 80,
+  "forecast_snapshot_count": 29,
   "source": "National Weather Service",
   "groups": {
     "commissioning": {
@@ -671,7 +671,7 @@
       }
     }
   },
-  "local_snapshot_count": 27,
+  "local_snapshot_count": 28,
   "comparison": {
     "commissioning": {
       "1": {
