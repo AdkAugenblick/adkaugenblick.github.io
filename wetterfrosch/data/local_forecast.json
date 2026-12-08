@@ -1,192 +1,161 @@
 {
   "source": "Wetterfrosch",
   "model": "local-regional-metar-v4",
-  "retrieved_at": "2026-12-08T14:04:11.009667+00:00",
-  "observed_at": "2026-12-08T14:00:00+00:00",
-  "training_observations": 92,
+  "retrieved_at": "2026-12-08T15:04:13.237165+00:00",
+  "observed_at": "2026-12-08T15:00:00+00:00",
+  "training_observations": 96,
   "regional_observations": {
-    "station_count": 5,
+    "station_count": 3,
     "stations": [
       "KSLK",
       "KPBG",
-      "KBTV",
-      "KMSS",
-      "KART"
+      "KBTV"
     ],
-    "hourly_observations": 357,
+    "hourly_observations": 349,
     "diurnal_f": [
-      -4.013,
-      -4.072,
-      -4.29,
-      -5.153,
-      -4.984,
-      -4.29,
-      -4.084,
-      -4.084,
-      -2.31,
-      6.69,
-      7.436,
-      6.067,
-      5.61,
-      4.916,
-      3.63,
-      2.036,
-      2.036,
-      1.65,
-      1.027,
-      0.788,
-      -1.024,
-      -2.093,
-      -2.104,
-      -2.933
+      -3.66,
+      -3.709,
+      -3.915,
+      -4.74,
+      -4.609,
+      -3.915,
+      -3.915,
+      -3.915,
+      -2.629,
+      -1.935,
+      7.965,
+      9.945,
+      7.32,
+      5.291,
+      4.005,
+      3.105,
+      3.105,
+      2.28,
+      2.28,
+      1.2,
+      -0.78,
+      -1.68,
+      -1.729,
+      -1.935
     ],
     "anomaly_f": 0.0,
     "trend_f_per_hour": 0.0,
     "recent_wet_fraction": 0.0,
-    "historical_wet_fraction": 0.1937,
+    "historical_wet_fraction": 0.1884,
     "latest_observations": [
       {
         "station": "KSLK",
-        "time": 1796737860.0,
-        "temperature_f": 30.02,
+        "time": 1796741460.0,
+        "temperature_f": 30.92,
         "wet": false,
-        "dewpoint_f": 24.98,
+        "dewpoint_f": 26.060000000000002,
         "wind_direction": null,
         "wind_knots": 6
       },
       {
         "station": "KPBG",
-        "time": 1796737980.0,
-        "temperature_f": 35.06,
+        "time": 1796741580.0,
+        "temperature_f": 37.04,
         "wet": false,
-        "dewpoint_f": 23.0,
-        "wind_direction": 340,
-        "wind_knots": 5
+        "dewpoint_f": 21.92,
+        "wind_direction": 0,
+        "wind_knots": 0
       },
       {
         "station": "KBTV",
-        "time": 1796738040.0,
+        "time": 1796741640.0,
         "temperature_f": 37.04,
         "wet": false,
         "dewpoint_f": 21.02,
-        "wind_direction": 360,
-        "wind_knots": 5
-      },
-      {
-        "station": "KMSS",
-        "time": 1796737980.0,
-        "temperature_f": 33.98,
-        "wet": false,
-        "dewpoint_f": 24.08,
-        "wind_direction": 240,
-        "wind_knots": 6
-      },
-      {
-        "station": "KART",
-        "time": 1796738160.0,
-        "temperature_f": 39.92,
-        "wet": false,
-        "dewpoint_f": 28.94,
-        "wind_direction": 270,
-        "wind_knots": 9
+        "wind_direction": null,
+        "wind_knots": 4
       }
     ]
   },
   "regional_source": "NOAA Aviation Weather Center METAR observations",
-  "nws_retrieved_at": "2026-12-08T14:04:10.280754+00:00",
+  "nws_retrieved_at": "2026-12-08T15:04:12.218314+00:00",
   "periods": [
-    {
-      "start": "2026-12-08T15:00:00+00:00",
-      "end": "2026-12-08T16:00:00+00:00",
-      "temperature": 36.89,
-      "unit": "F",
-      "training_days": 1,
-      "nws_temperature_f": 33,
-      "precipitation_pct": 9,
-      "precipitation_training_analogs": 3,
-      "summary": "Low precipitation chance"
-    },
     {
       "start": "2026-12-08T16:00:00+00:00",
       "end": "2026-12-08T17:00:00+00:00",
-      "temperature": 36.58,
+      "temperature": 38.32,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 35,
-      "precipitation_pct": 8,
-      "precipitation_training_analogs": 3,
+      "precipitation_pct": 9,
+      "precipitation_training_analogs": 4,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-08T17:00:00+00:00",
       "end": "2026-12-08T18:00:00+00:00",
-      "temperature": 35.84,
+      "temperature": 35.69,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 36,
-      "precipitation_pct": 8,
+      "precipitation_pct": 9,
       "precipitation_training_analogs": 3,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-08T18:00:00+00:00",
       "end": "2026-12-08T19:00:00+00:00",
-      "temperature": 35.09,
+      "temperature": 33.76,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 37,
-      "precipitation_pct": 8,
+      "precipitation_pct": 9,
       "precipitation_training_analogs": 3,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-08T19:00:00+00:00",
       "end": "2026-12-08T20:00:00+00:00",
-      "temperature": 33.76,
+      "temperature": 32.44,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 39,
-      "precipitation_pct": 8,
-      "precipitation_training_analogs": 4,
+      "precipitation_pct": 9,
+      "precipitation_training_analogs": 3,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-08T20:00:00+00:00",
       "end": "2026-12-08T21:00:00+00:00",
-      "temperature": 31.75,
+      "temperature": 31.04,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 38,
-      "precipitation_pct": 8,
+      "precipitation_pct": 9,
       "precipitation_training_analogs": 4,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-08T21:00:00+00:00",
       "end": "2026-12-08T22:00:00+00:00",
-      "temperature": 30.93,
+      "temperature": 31.15,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 37,
       "precipitation_pct": 9,
-      "precipitation_training_analogs": 3,
+      "precipitation_training_analogs": 4,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-08T22:00:00+00:00",
       "end": "2026-12-08T23:00:00+00:00",
-      "temperature": 30.99,
+      "temperature": 29.89,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 36,
       "precipitation_pct": 9,
-      "precipitation_training_analogs": 3,
+      "precipitation_training_analogs": 4,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-08T23:00:00+00:00",
       "end": "2026-12-09T00:00:00+00:00",
-      "temperature": 30.54,
+      "temperature": 29.99,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 35,
@@ -197,7 +166,7 @@
     {
       "start": "2026-12-09T00:00:00+00:00",
       "end": "2026-12-09T01:00:00+00:00",
-      "temperature": 30.2,
+      "temperature": 28.91,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 34,
@@ -208,7 +177,7 @@
     {
       "start": "2026-12-09T01:00:00+00:00",
       "end": "2026-12-09T02:00:00+00:00",
-      "temperature": 28.34,
+      "temperature": 26.9,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 34,
@@ -219,7 +188,7 @@
     {
       "start": "2026-12-09T02:00:00+00:00",
       "end": "2026-12-09T03:00:00+00:00",
-      "temperature": 27.36,
+      "temperature": 26.07,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 34,
@@ -230,29 +199,29 @@
     {
       "start": "2026-12-09T03:00:00+00:00",
       "end": "2026-12-09T04:00:00+00:00",
-      "temperature": 27.33,
+      "temperature": 26.01,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 34,
-      "precipitation_pct": 12,
-      "precipitation_training_analogs": 2,
+      "precipitation_pct": 11,
+      "precipitation_training_analogs": 3,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-09T04:00:00+00:00",
       "end": "2026-12-09T05:00:00+00:00",
-      "temperature": 26.54,
+      "temperature": 25.76,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 34,
-      "precipitation_pct": 12,
-      "precipitation_training_analogs": 2,
+      "precipitation_pct": 11,
+      "precipitation_training_analogs": 3,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-09T05:00:00+00:00",
       "end": "2026-12-09T06:00:00+00:00",
-      "temperature": 25.6,
+      "temperature": 24.25,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 33,
@@ -263,18 +232,18 @@
     {
       "start": "2026-12-09T06:00:00+00:00",
       "end": "2026-12-09T07:00:00+00:00",
-      "temperature": 25.48,
+      "temperature": 24.15,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 33,
-      "precipitation_pct": 13,
+      "precipitation_pct": 12,
       "precipitation_training_analogs": 2,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-09T07:00:00+00:00",
       "end": "2026-12-09T08:00:00+00:00",
-      "temperature": 25.27,
+      "temperature": 23.94,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 33,
@@ -285,7 +254,7 @@
     {
       "start": "2026-12-09T08:00:00+00:00",
       "end": "2026-12-09T09:00:00+00:00",
-      "temperature": 24.55,
+      "temperature": 23.26,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 31,
@@ -296,18 +265,29 @@
     {
       "start": "2026-12-09T09:00:00+00:00",
       "end": "2026-12-09T10:00:00+00:00",
-      "temperature": 24.71,
+      "temperature": 23.39,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 32,
       "precipitation_pct": 13,
-      "precipitation_training_analogs": 1,
+      "precipitation_training_analogs": 2,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-09T10:00:00+00:00",
       "end": "2026-12-09T11:00:00+00:00",
-      "temperature": 25.25,
+      "temperature": 23.93,
+      "unit": "F",
+      "training_days": 1,
+      "nws_temperature_f": 32,
+      "precipitation_pct": 13,
+      "precipitation_training_analogs": 2,
+      "summary": "Low precipitation chance"
+    },
+    {
+      "start": "2026-12-09T11:00:00+00:00",
+      "end": "2026-12-09T12:00:00+00:00",
+      "temperature": 23.93,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 32,
@@ -316,42 +296,31 @@
       "summary": "Low precipitation chance"
     },
     {
-      "start": "2026-12-09T11:00:00+00:00",
-      "end": "2026-12-09T12:00:00+00:00",
-      "temperature": 25.44,
-      "unit": "F",
-      "training_days": 1,
-      "nws_temperature_f": 32,
-      "precipitation_pct": 14,
-      "precipitation_training_analogs": 0,
-      "summary": "Low precipitation chance"
-    },
-    {
       "start": "2026-12-09T12:00:00+00:00",
       "end": "2026-12-09T13:00:00+00:00",
-      "temperature": 25.5,
+      "temperature": 23.99,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 33,
       "precipitation_pct": 14,
-      "precipitation_training_analogs": 0,
+      "precipitation_training_analogs": 1,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-09T13:00:00+00:00",
       "end": "2026-12-09T14:00:00+00:00",
-      "temperature": 27.0,
+      "temperature": 25.07,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 34,
-      "precipitation_pct": 15,
+      "precipitation_pct": 14,
       "precipitation_training_analogs": 0,
       "summary": "Low precipitation chance"
     },
     {
       "start": "2026-12-09T14:00:00+00:00",
       "end": "2026-12-09T15:00:00+00:00",
-      "temperature": 34.96,
+      "temperature": 25.76,
       "unit": "F",
       "training_days": 1,
       "nws_temperature_f": 36,
@@ -362,9 +331,9 @@
     {
       "start": "2026-12-09T15:00:00+00:00",
       "end": "2026-12-09T16:00:00+00:00",
-      "temperature": 36.55,
+      "temperature": 34.41,
       "unit": "F",
-      "training_days": 0,
+      "training_days": 1,
       "nws_temperature_f": 39,
       "precipitation_pct": 15,
       "precipitation_training_analogs": 0,
@@ -373,7 +342,7 @@
     {
       "start": "2026-12-09T16:00:00+00:00",
       "end": "2026-12-09T17:00:00+00:00",
-      "temperature": 35.18,
+      "temperature": 37.68,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 40,
@@ -384,7 +353,7 @@
     {
       "start": "2026-12-09T17:00:00+00:00",
       "end": "2026-12-09T18:00:00+00:00",
-      "temperature": 34.72,
+      "temperature": 35.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 41,
@@ -395,7 +364,7 @@
     {
       "start": "2026-12-09T18:00:00+00:00",
       "end": "2026-12-09T19:00:00+00:00",
-      "temperature": 34.03,
+      "temperature": 33.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 41,
@@ -406,7 +375,7 @@
     {
       "start": "2026-12-09T19:00:00+00:00",
       "end": "2026-12-09T20:00:00+00:00",
-      "temperature": 32.74,
+      "temperature": 31.74,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 41,
@@ -417,7 +386,7 @@
     {
       "start": "2026-12-09T20:00:00+00:00",
       "end": "2026-12-09T21:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 40,
@@ -428,7 +397,7 @@
     {
       "start": "2026-12-09T21:00:00+00:00",
       "end": "2026-12-09T22:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 38,
@@ -439,7 +408,7 @@
     {
       "start": "2026-12-09T22:00:00+00:00",
       "end": "2026-12-09T23:00:00+00:00",
-      "temperature": 30.76,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 36,
@@ -450,7 +419,7 @@
     {
       "start": "2026-12-09T23:00:00+00:00",
       "end": "2026-12-10T00:00:00+00:00",
-      "temperature": 30.14,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 33,
@@ -461,7 +430,7 @@
     {
       "start": "2026-12-10T00:00:00+00:00",
       "end": "2026-12-10T01:00:00+00:00",
-      "temperature": 29.9,
+      "temperature": 28.94,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 32,
@@ -472,7 +441,7 @@
     {
       "start": "2026-12-10T01:00:00+00:00",
       "end": "2026-12-10T02:00:00+00:00",
-      "temperature": 28.09,
+      "temperature": 26.96,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 31,
@@ -483,7 +452,7 @@
     {
       "start": "2026-12-10T02:00:00+00:00",
       "end": "2026-12-10T03:00:00+00:00",
-      "temperature": 27.02,
+      "temperature": 26.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 30,
@@ -494,7 +463,7 @@
     {
       "start": "2026-12-10T03:00:00+00:00",
       "end": "2026-12-10T04:00:00+00:00",
-      "temperature": 27.01,
+      "temperature": 26.01,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 30,
@@ -505,7 +474,7 @@
     {
       "start": "2026-12-10T04:00:00+00:00",
       "end": "2026-12-10T05:00:00+00:00",
-      "temperature": 26.18,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 30,
@@ -516,7 +485,7 @@
     {
       "start": "2026-12-10T05:00:00+00:00",
       "end": "2026-12-10T06:00:00+00:00",
-      "temperature": 25.1,
+      "temperature": 24.08,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 29,
@@ -527,7 +496,7 @@
     {
       "start": "2026-12-10T06:00:00+00:00",
       "end": "2026-12-10T07:00:00+00:00",
-      "temperature": 25.04,
+      "temperature": 24.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 29,
@@ -538,7 +507,7 @@
     {
       "start": "2026-12-10T07:00:00+00:00",
       "end": "2026-12-10T08:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 28,
@@ -549,7 +518,7 @@
     {
       "start": "2026-12-10T08:00:00+00:00",
       "end": "2026-12-10T09:00:00+00:00",
-      "temperature": 23.96,
+      "temperature": 23.0,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 27,
@@ -560,7 +529,7 @@
     {
       "start": "2026-12-10T09:00:00+00:00",
       "end": "2026-12-10T10:00:00+00:00",
-      "temperature": 24.13,
+      "temperature": 23.13,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 26,
@@ -571,7 +540,7 @@
     {
       "start": "2026-12-10T10:00:00+00:00",
       "end": "2026-12-10T11:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 25,
@@ -582,7 +551,7 @@
     {
       "start": "2026-12-10T11:00:00+00:00",
       "end": "2026-12-10T12:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 24,
@@ -593,7 +562,7 @@
     {
       "start": "2026-12-10T12:00:00+00:00",
       "end": "2026-12-10T13:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 25,
@@ -604,7 +573,7 @@
     {
       "start": "2026-12-10T13:00:00+00:00",
       "end": "2026-12-10T14:00:00+00:00",
-      "temperature": 26.8,
+      "temperature": 25.11,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": 29,
@@ -615,10 +584,10 @@
     {
       "start": "2026-12-10T14:00:00+00:00",
       "end": "2026-12-10T15:00:00+00:00",
-      "temperature": 35.8,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
-      "nws_temperature_f": null,
+      "nws_temperature_f": 34,
       "precipitation_pct": 16,
       "precipitation_training_analogs": 0,
       "summary": "Low precipitation chance"
@@ -626,7 +595,7 @@
     {
       "start": "2026-12-10T15:00:00+00:00",
       "end": "2026-12-10T16:00:00+00:00",
-      "temperature": 36.55,
+      "temperature": 35.7,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -637,7 +606,7 @@
     {
       "start": "2026-12-10T16:00:00+00:00",
       "end": "2026-12-10T17:00:00+00:00",
-      "temperature": 35.18,
+      "temperature": 37.68,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -648,7 +617,7 @@
     {
       "start": "2026-12-10T17:00:00+00:00",
       "end": "2026-12-10T18:00:00+00:00",
-      "temperature": 34.72,
+      "temperature": 35.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -659,7 +628,7 @@
     {
       "start": "2026-12-10T18:00:00+00:00",
       "end": "2026-12-10T19:00:00+00:00",
-      "temperature": 34.03,
+      "temperature": 33.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -670,7 +639,7 @@
     {
       "start": "2026-12-10T19:00:00+00:00",
       "end": "2026-12-10T20:00:00+00:00",
-      "temperature": 32.74,
+      "temperature": 31.74,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -681,7 +650,7 @@
     {
       "start": "2026-12-10T20:00:00+00:00",
       "end": "2026-12-10T21:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -692,7 +661,7 @@
     {
       "start": "2026-12-10T21:00:00+00:00",
       "end": "2026-12-10T22:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -703,7 +672,7 @@
     {
       "start": "2026-12-10T22:00:00+00:00",
       "end": "2026-12-10T23:00:00+00:00",
-      "temperature": 30.76,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -714,7 +683,7 @@
     {
       "start": "2026-12-10T23:00:00+00:00",
       "end": "2026-12-11T00:00:00+00:00",
-      "temperature": 30.14,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -725,7 +694,7 @@
     {
       "start": "2026-12-11T00:00:00+00:00",
       "end": "2026-12-11T01:00:00+00:00",
-      "temperature": 29.9,
+      "temperature": 28.94,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -736,7 +705,7 @@
     {
       "start": "2026-12-11T01:00:00+00:00",
       "end": "2026-12-11T02:00:00+00:00",
-      "temperature": 28.09,
+      "temperature": 26.96,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -747,7 +716,7 @@
     {
       "start": "2026-12-11T02:00:00+00:00",
       "end": "2026-12-11T03:00:00+00:00",
-      "temperature": 27.02,
+      "temperature": 26.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -758,7 +727,7 @@
     {
       "start": "2026-12-11T03:00:00+00:00",
       "end": "2026-12-11T04:00:00+00:00",
-      "temperature": 27.01,
+      "temperature": 26.01,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -769,7 +738,7 @@
     {
       "start": "2026-12-11T04:00:00+00:00",
       "end": "2026-12-11T05:00:00+00:00",
-      "temperature": 26.18,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -780,7 +749,7 @@
     {
       "start": "2026-12-11T05:00:00+00:00",
       "end": "2026-12-11T06:00:00+00:00",
-      "temperature": 25.1,
+      "temperature": 24.08,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -791,7 +760,7 @@
     {
       "start": "2026-12-11T06:00:00+00:00",
       "end": "2026-12-11T07:00:00+00:00",
-      "temperature": 25.04,
+      "temperature": 24.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -802,7 +771,7 @@
     {
       "start": "2026-12-11T07:00:00+00:00",
       "end": "2026-12-11T08:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -813,7 +782,7 @@
     {
       "start": "2026-12-11T08:00:00+00:00",
       "end": "2026-12-11T09:00:00+00:00",
-      "temperature": 23.96,
+      "temperature": 23.0,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -824,7 +793,7 @@
     {
       "start": "2026-12-11T09:00:00+00:00",
       "end": "2026-12-11T10:00:00+00:00",
-      "temperature": 24.13,
+      "temperature": 23.13,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -835,7 +804,7 @@
     {
       "start": "2026-12-11T10:00:00+00:00",
       "end": "2026-12-11T11:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -846,7 +815,7 @@
     {
       "start": "2026-12-11T11:00:00+00:00",
       "end": "2026-12-11T12:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -857,7 +826,7 @@
     {
       "start": "2026-12-11T12:00:00+00:00",
       "end": "2026-12-11T13:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -868,7 +837,7 @@
     {
       "start": "2026-12-11T13:00:00+00:00",
       "end": "2026-12-11T14:00:00+00:00",
-      "temperature": 26.8,
+      "temperature": 25.11,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -879,7 +848,7 @@
     {
       "start": "2026-12-11T14:00:00+00:00",
       "end": "2026-12-11T15:00:00+00:00",
-      "temperature": 35.8,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -890,7 +859,7 @@
     {
       "start": "2026-12-11T15:00:00+00:00",
       "end": "2026-12-11T16:00:00+00:00",
-      "temperature": 36.55,
+      "temperature": 35.7,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -901,7 +870,7 @@
     {
       "start": "2026-12-11T16:00:00+00:00",
       "end": "2026-12-11T17:00:00+00:00",
-      "temperature": 35.18,
+      "temperature": 37.68,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -912,7 +881,7 @@
     {
       "start": "2026-12-11T17:00:00+00:00",
       "end": "2026-12-11T18:00:00+00:00",
-      "temperature": 34.72,
+      "temperature": 35.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -923,7 +892,7 @@
     {
       "start": "2026-12-11T18:00:00+00:00",
       "end": "2026-12-11T19:00:00+00:00",
-      "temperature": 34.03,
+      "temperature": 33.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -934,7 +903,7 @@
     {
       "start": "2026-12-11T19:00:00+00:00",
       "end": "2026-12-11T20:00:00+00:00",
-      "temperature": 32.74,
+      "temperature": 31.74,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -945,7 +914,7 @@
     {
       "start": "2026-12-11T20:00:00+00:00",
       "end": "2026-12-11T21:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -956,7 +925,7 @@
     {
       "start": "2026-12-11T21:00:00+00:00",
       "end": "2026-12-11T22:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -967,7 +936,7 @@
     {
       "start": "2026-12-11T22:00:00+00:00",
       "end": "2026-12-11T23:00:00+00:00",
-      "temperature": 30.76,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -978,7 +947,7 @@
     {
       "start": "2026-12-11T23:00:00+00:00",
       "end": "2026-12-12T00:00:00+00:00",
-      "temperature": 30.14,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -989,7 +958,7 @@
     {
       "start": "2026-12-12T00:00:00+00:00",
       "end": "2026-12-12T01:00:00+00:00",
-      "temperature": 29.9,
+      "temperature": 28.94,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1000,7 +969,7 @@
     {
       "start": "2026-12-12T01:00:00+00:00",
       "end": "2026-12-12T02:00:00+00:00",
-      "temperature": 28.09,
+      "temperature": 26.96,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1011,7 +980,7 @@
     {
       "start": "2026-12-12T02:00:00+00:00",
       "end": "2026-12-12T03:00:00+00:00",
-      "temperature": 27.02,
+      "temperature": 26.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1022,7 +991,7 @@
     {
       "start": "2026-12-12T03:00:00+00:00",
       "end": "2026-12-12T04:00:00+00:00",
-      "temperature": 27.01,
+      "temperature": 26.01,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1033,7 +1002,7 @@
     {
       "start": "2026-12-12T04:00:00+00:00",
       "end": "2026-12-12T05:00:00+00:00",
-      "temperature": 26.18,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1044,7 +1013,7 @@
     {
       "start": "2026-12-12T05:00:00+00:00",
       "end": "2026-12-12T06:00:00+00:00",
-      "temperature": 25.1,
+      "temperature": 24.08,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1055,7 +1024,7 @@
     {
       "start": "2026-12-12T06:00:00+00:00",
       "end": "2026-12-12T07:00:00+00:00",
-      "temperature": 25.04,
+      "temperature": 24.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1066,7 +1035,7 @@
     {
       "start": "2026-12-12T07:00:00+00:00",
       "end": "2026-12-12T08:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1077,7 +1046,7 @@
     {
       "start": "2026-12-12T08:00:00+00:00",
       "end": "2026-12-12T09:00:00+00:00",
-      "temperature": 23.96,
+      "temperature": 23.0,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1088,7 +1057,7 @@
     {
       "start": "2026-12-12T09:00:00+00:00",
       "end": "2026-12-12T10:00:00+00:00",
-      "temperature": 24.13,
+      "temperature": 23.13,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1099,7 +1068,7 @@
     {
       "start": "2026-12-12T10:00:00+00:00",
       "end": "2026-12-12T11:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1110,7 +1079,7 @@
     {
       "start": "2026-12-12T11:00:00+00:00",
       "end": "2026-12-12T12:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1121,7 +1090,7 @@
     {
       "start": "2026-12-12T12:00:00+00:00",
       "end": "2026-12-12T13:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1132,7 +1101,7 @@
     {
       "start": "2026-12-12T13:00:00+00:00",
       "end": "2026-12-12T14:00:00+00:00",
-      "temperature": 26.8,
+      "temperature": 25.11,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1143,7 +1112,7 @@
     {
       "start": "2026-12-12T14:00:00+00:00",
       "end": "2026-12-12T15:00:00+00:00",
-      "temperature": 35.8,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1154,7 +1123,7 @@
     {
       "start": "2026-12-12T15:00:00+00:00",
       "end": "2026-12-12T16:00:00+00:00",
-      "temperature": 36.55,
+      "temperature": 35.7,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1165,7 +1134,7 @@
     {
       "start": "2026-12-12T16:00:00+00:00",
       "end": "2026-12-12T17:00:00+00:00",
-      "temperature": 35.18,
+      "temperature": 37.68,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1176,7 +1145,7 @@
     {
       "start": "2026-12-12T17:00:00+00:00",
       "end": "2026-12-12T18:00:00+00:00",
-      "temperature": 34.72,
+      "temperature": 35.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1187,7 +1156,7 @@
     {
       "start": "2026-12-12T18:00:00+00:00",
       "end": "2026-12-12T19:00:00+00:00",
-      "temperature": 34.03,
+      "temperature": 33.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1198,7 +1167,7 @@
     {
       "start": "2026-12-12T19:00:00+00:00",
       "end": "2026-12-12T20:00:00+00:00",
-      "temperature": 32.74,
+      "temperature": 31.74,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1209,7 +1178,7 @@
     {
       "start": "2026-12-12T20:00:00+00:00",
       "end": "2026-12-12T21:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1220,7 +1189,7 @@
     {
       "start": "2026-12-12T21:00:00+00:00",
       "end": "2026-12-12T22:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1231,7 +1200,7 @@
     {
       "start": "2026-12-12T22:00:00+00:00",
       "end": "2026-12-12T23:00:00+00:00",
-      "temperature": 30.76,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1242,7 +1211,7 @@
     {
       "start": "2026-12-12T23:00:00+00:00",
       "end": "2026-12-13T00:00:00+00:00",
-      "temperature": 30.14,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1253,7 +1222,7 @@
     {
       "start": "2026-12-13T00:00:00+00:00",
       "end": "2026-12-13T01:00:00+00:00",
-      "temperature": 29.9,
+      "temperature": 28.94,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1264,7 +1233,7 @@
     {
       "start": "2026-12-13T01:00:00+00:00",
       "end": "2026-12-13T02:00:00+00:00",
-      "temperature": 28.09,
+      "temperature": 26.96,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1275,7 +1244,7 @@
     {
       "start": "2026-12-13T02:00:00+00:00",
       "end": "2026-12-13T03:00:00+00:00",
-      "temperature": 27.02,
+      "temperature": 26.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1286,7 +1255,7 @@
     {
       "start": "2026-12-13T03:00:00+00:00",
       "end": "2026-12-13T04:00:00+00:00",
-      "temperature": 27.01,
+      "temperature": 26.01,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1297,7 +1266,7 @@
     {
       "start": "2026-12-13T04:00:00+00:00",
       "end": "2026-12-13T05:00:00+00:00",
-      "temperature": 26.18,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1308,7 +1277,7 @@
     {
       "start": "2026-12-13T05:00:00+00:00",
       "end": "2026-12-13T06:00:00+00:00",
-      "temperature": 25.1,
+      "temperature": 24.08,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1319,7 +1288,7 @@
     {
       "start": "2026-12-13T06:00:00+00:00",
       "end": "2026-12-13T07:00:00+00:00",
-      "temperature": 25.04,
+      "temperature": 24.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1330,7 +1299,7 @@
     {
       "start": "2026-12-13T07:00:00+00:00",
       "end": "2026-12-13T08:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1341,7 +1310,7 @@
     {
       "start": "2026-12-13T08:00:00+00:00",
       "end": "2026-12-13T09:00:00+00:00",
-      "temperature": 23.96,
+      "temperature": 23.0,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1352,7 +1321,7 @@
     {
       "start": "2026-12-13T09:00:00+00:00",
       "end": "2026-12-13T10:00:00+00:00",
-      "temperature": 24.13,
+      "temperature": 23.13,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1363,7 +1332,7 @@
     {
       "start": "2026-12-13T10:00:00+00:00",
       "end": "2026-12-13T11:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1374,7 +1343,7 @@
     {
       "start": "2026-12-13T11:00:00+00:00",
       "end": "2026-12-13T12:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1385,7 +1354,7 @@
     {
       "start": "2026-12-13T12:00:00+00:00",
       "end": "2026-12-13T13:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1396,7 +1365,7 @@
     {
       "start": "2026-12-13T13:00:00+00:00",
       "end": "2026-12-13T14:00:00+00:00",
-      "temperature": 26.8,
+      "temperature": 25.11,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1407,7 +1376,7 @@
     {
       "start": "2026-12-13T14:00:00+00:00",
       "end": "2026-12-13T15:00:00+00:00",
-      "temperature": 35.8,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1418,7 +1387,7 @@
     {
       "start": "2026-12-13T15:00:00+00:00",
       "end": "2026-12-13T16:00:00+00:00",
-      "temperature": 36.55,
+      "temperature": 35.7,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1429,7 +1398,7 @@
     {
       "start": "2026-12-13T16:00:00+00:00",
       "end": "2026-12-13T17:00:00+00:00",
-      "temperature": 35.18,
+      "temperature": 37.68,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1440,7 +1409,7 @@
     {
       "start": "2026-12-13T17:00:00+00:00",
       "end": "2026-12-13T18:00:00+00:00",
-      "temperature": 34.72,
+      "temperature": 35.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1451,7 +1420,7 @@
     {
       "start": "2026-12-13T18:00:00+00:00",
       "end": "2026-12-13T19:00:00+00:00",
-      "temperature": 34.03,
+      "temperature": 33.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1462,7 +1431,7 @@
     {
       "start": "2026-12-13T19:00:00+00:00",
       "end": "2026-12-13T20:00:00+00:00",
-      "temperature": 32.74,
+      "temperature": 31.74,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1473,7 +1442,7 @@
     {
       "start": "2026-12-13T20:00:00+00:00",
       "end": "2026-12-13T21:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1484,7 +1453,7 @@
     {
       "start": "2026-12-13T21:00:00+00:00",
       "end": "2026-12-13T22:00:00+00:00",
-      "temperature": 31.15,
+      "temperature": 30.84,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1495,7 +1464,7 @@
     {
       "start": "2026-12-13T22:00:00+00:00",
       "end": "2026-12-13T23:00:00+00:00",
-      "temperature": 30.76,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1506,7 +1475,7 @@
     {
       "start": "2026-12-13T23:00:00+00:00",
       "end": "2026-12-14T00:00:00+00:00",
-      "temperature": 30.14,
+      "temperature": 30.02,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1517,7 +1486,7 @@
     {
       "start": "2026-12-14T00:00:00+00:00",
       "end": "2026-12-14T01:00:00+00:00",
-      "temperature": 29.9,
+      "temperature": 28.94,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1528,7 +1497,7 @@
     {
       "start": "2026-12-14T01:00:00+00:00",
       "end": "2026-12-14T02:00:00+00:00",
-      "temperature": 28.09,
+      "temperature": 26.96,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1539,7 +1508,7 @@
     {
       "start": "2026-12-14T02:00:00+00:00",
       "end": "2026-12-14T03:00:00+00:00",
-      "temperature": 27.02,
+      "temperature": 26.06,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1550,7 +1519,7 @@
     {
       "start": "2026-12-14T03:00:00+00:00",
       "end": "2026-12-14T04:00:00+00:00",
-      "temperature": 27.01,
+      "temperature": 26.01,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1561,7 +1530,7 @@
     {
       "start": "2026-12-14T04:00:00+00:00",
       "end": "2026-12-14T05:00:00+00:00",
-      "temperature": 26.18,
+      "temperature": 25.8,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1572,7 +1541,7 @@
     {
       "start": "2026-12-14T05:00:00+00:00",
       "end": "2026-12-14T06:00:00+00:00",
-      "temperature": 25.1,
+      "temperature": 24.08,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1583,7 +1552,7 @@
     {
       "start": "2026-12-14T06:00:00+00:00",
       "end": "2026-12-14T07:00:00+00:00",
-      "temperature": 25.04,
+      "temperature": 24.03,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1594,7 +1563,7 @@
     {
       "start": "2026-12-14T07:00:00+00:00",
       "end": "2026-12-14T08:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1605,7 +1574,7 @@
     {
       "start": "2026-12-14T08:00:00+00:00",
       "end": "2026-12-14T09:00:00+00:00",
-      "temperature": 23.96,
+      "temperature": 23.0,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1616,7 +1585,7 @@
     {
       "start": "2026-12-14T09:00:00+00:00",
       "end": "2026-12-14T10:00:00+00:00",
-      "temperature": 24.13,
+      "temperature": 23.13,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1627,7 +1596,7 @@
     {
       "start": "2026-12-14T10:00:00+00:00",
       "end": "2026-12-14T11:00:00+00:00",
-      "temperature": 24.82,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1638,7 +1607,7 @@
     {
       "start": "2026-12-14T11:00:00+00:00",
       "end": "2026-12-14T12:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1649,7 +1618,7 @@
     {
       "start": "2026-12-14T12:00:00+00:00",
       "end": "2026-12-14T13:00:00+00:00",
-      "temperature": 25.03,
+      "temperature": 23.82,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1660,7 +1629,7 @@
     {
       "start": "2026-12-14T13:00:00+00:00",
       "end": "2026-12-14T14:00:00+00:00",
-      "temperature": 26.8,
+      "temperature": 25.11,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
@@ -1671,7 +1640,18 @@
     {
       "start": "2026-12-14T14:00:00+00:00",
       "end": "2026-12-14T15:00:00+00:00",
-      "temperature": 35.8,
+      "temperature": 25.8,
+      "unit": "F",
+      "training_days": 0,
+      "nws_temperature_f": null,
+      "precipitation_pct": 16,
+      "precipitation_training_analogs": 0,
+      "summary": "Low precipitation chance"
+    },
+    {
+      "start": "2026-12-14T15:00:00+00:00",
+      "end": "2026-12-14T16:00:00+00:00",
+      "temperature": 35.7,
       "unit": "F",
       "training_days": 0,
       "nws_temperature_f": null,
