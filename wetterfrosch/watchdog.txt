@@ -1,2 +1,2 @@
-Recovery requested: 2026-12-07T20:28:12.388Z
-Previous observation: 2026-12-07T18:45:00+00:00
+Recovery requested at 2026-12-09T07:08:33.428Z
+Overdue observation: 2026-12-09T06:45:00+00:00
