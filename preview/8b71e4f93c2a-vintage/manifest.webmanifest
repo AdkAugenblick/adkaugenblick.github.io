@@ -1,0 +1,18 @@
+{
+  "name": "F.I.G.'s Riverside Pizza Café — Vintage",
+  "short_name": "FIG's Vintage",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9efd9",
+  "theme_color": "#173824",
+  "icons": [
+    {
+      "src": "icon-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
