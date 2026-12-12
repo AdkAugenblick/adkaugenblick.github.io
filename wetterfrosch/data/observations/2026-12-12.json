@@ -634,5 +634,17 @@
     "rain_rate_in_hr": 0,
     "pressure_inhg": 30.178,
     "quality": "commissioning"
+  },
+  {
+    "observed_at": "2026-12-12T18:15:00+00:00",
+    "temperature_f": 38.9,
+    "humidity_pct": 57.1,
+    "dew_point_f": 25,
+    "wind_mph": 3.19,
+    "wind_direction_deg": 155,
+    "rain_daily_in": 0.01,
+    "rain_rate_in_hr": 0,
+    "pressure_inhg": 30.174,
+    "quality": "commissioning"
   }
 ]
