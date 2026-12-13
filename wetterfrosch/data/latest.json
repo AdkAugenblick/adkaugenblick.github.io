@@ -1,10 +1,10 @@
 {
-  "observed_at": "2026-12-13T11:15:00+00:00",
+  "observed_at": "2026-12-13T11:30:00+00:00",
   "temperature_f": 24,
-  "humidity_pct": 90.1,
+  "humidity_pct": 89.9,
   "dew_point_f": 21.5,
   "wind_mph": 0,
-  "wind_direction_deg": 167,
+  "wind_direction_deg": 179,
   "rain_daily_in": 0,
   "rain_rate_in_hr": 0,
   "pressure_inhg": 30.299,
