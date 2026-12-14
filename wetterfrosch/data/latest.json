@@ -1,12 +1,12 @@
 {
-  "observed_at": "2026-12-14T15:45:00+00:00",
-  "temperature_f": 45.3,
-  "humidity_pct": 87.6,
-  "dew_point_f": 41.8,
-  "wind_mph": 1.06,
-  "wind_direction_deg": 177,
+  "observed_at": "2026-12-14T16:00:00+00:00",
+  "temperature_f": 45.6,
+  "humidity_pct": 87.1,
+  "dew_point_f": 42,
+  "wind_mph": 0.31,
+  "wind_direction_deg": 195,
   "rain_daily_in": 0.11,
   "rain_rate_in_hr": 0,
-  "pressure_inhg": 30.121,
+  "pressure_inhg": 30.107,
   "quality": "commissioning"
 }
