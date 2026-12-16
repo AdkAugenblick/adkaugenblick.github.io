@@ -1,25 +1,9 @@
 {
   "source": "National Weather Service",
   "scope": "Regional forecast",
-  "retrieved_at": "2026-12-16T13:04:12.027324+00:00",
+  "retrieved_at": "2026-12-16T14:04:13.319957+00:00",
   "issued_at": "2026-12-16T06:30:12+00:00",
   "periods": [
-    {
-      "start": "2026-12-16T07:00:00-05:00",
-      "end": "2026-12-16T08:00:00-05:00",
-      "temperature": 37,
-      "unit": "F",
-      "precipitation_pct": 73,
-      "summary": "Light Rain Likely"
-    },
-    {
-      "start": "2026-12-16T08:00:00-05:00",
-      "end": "2026-12-16T09:00:00-05:00",
-      "temperature": 36,
-      "unit": "F",
-      "precipitation_pct": 81,
-      "summary": "Rain And Snow"
-    },
     {
       "start": "2026-12-16T09:00:00-05:00",
       "end": "2026-12-16T10:00:00-05:00",
@@ -384,6 +368,22 @@
       "start": "2026-12-18T06:00:00-05:00",
       "end": "2026-12-18T07:00:00-05:00",
       "temperature": 21,
+      "unit": "F",
+      "precipitation_pct": 0,
+      "summary": "Partly Sunny"
+    },
+    {
+      "start": "2026-12-18T07:00:00-05:00",
+      "end": "2026-12-18T08:00:00-05:00",
+      "temperature": 22,
+      "unit": "F",
+      "precipitation_pct": 0,
+      "summary": "Partly Sunny"
+    },
+    {
+      "start": "2026-12-18T08:00:00-05:00",
+      "end": "2026-12-18T09:00:00-05:00",
+      "temperature": 25,
       "unit": "F",
       "precipitation_pct": 0,
       "summary": "Partly Sunny"
