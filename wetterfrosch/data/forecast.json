@@ -1,95 +1,87 @@
 {
   "source": "National Weather Service",
   "scope": "Regional forecast",
-  "retrieved_at": "2026-12-19T06:04:14.721253+00:00",
-  "issued_at": "2026-12-18T23:21:53+00:00",
+  "retrieved_at": "2026-12-19T07:04:16.303426+00:00",
+  "issued_at": "2026-12-19T06:29:35+00:00",
   "periods": [
-    {
-      "start": "2026-12-19T01:00:00-05:00",
-      "end": "2026-12-19T02:00:00-05:00",
-      "temperature": 26,
-      "unit": "F",
-      "precipitation_pct": 7,
-      "summary": "Cloudy"
-    },
     {
       "start": "2026-12-19T02:00:00-05:00",
       "end": "2026-12-19T03:00:00-05:00",
       "temperature": 25,
       "unit": "F",
-      "precipitation_pct": 6,
-      "summary": "Cloudy"
+      "precipitation_pct": 19,
+      "summary": "Slight Chance Snow Showers"
     },
     {
       "start": "2026-12-19T03:00:00-05:00",
       "end": "2026-12-19T04:00:00-05:00",
       "temperature": 25,
       "unit": "F",
-      "precipitation_pct": 5,
-      "summary": "Mostly Cloudy"
+      "precipitation_pct": 19,
+      "summary": "Slight Chance Snow Showers"
     },
     {
       "start": "2026-12-19T04:00:00-05:00",
       "end": "2026-12-19T05:00:00-05:00",
-      "temperature": 24,
+      "temperature": 25,
       "unit": "F",
-      "precipitation_pct": 4,
-      "summary": "Mostly Cloudy"
+      "precipitation_pct": 19,
+      "summary": "Slight Chance Snow Showers"
     },
     {
       "start": "2026-12-19T05:00:00-05:00",
       "end": "2026-12-19T06:00:00-05:00",
       "temperature": 23,
       "unit": "F",
-      "precipitation_pct": 3,
+      "precipitation_pct": 14,
       "summary": "Mostly Cloudy"
     },
     {
       "start": "2026-12-19T06:00:00-05:00",
       "end": "2026-12-19T07:00:00-05:00",
-      "temperature": 24,
+      "temperature": 22,
       "unit": "F",
-      "precipitation_pct": 1,
+      "precipitation_pct": 9,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T07:00:00-05:00",
       "end": "2026-12-19T08:00:00-05:00",
-      "temperature": 23,
+      "temperature": 22,
       "unit": "F",
-      "precipitation_pct": 0,
-      "summary": "Partly Sunny"
+      "precipitation_pct": 4,
+      "summary": "Mostly Sunny"
     },
     {
       "start": "2026-12-19T08:00:00-05:00",
       "end": "2026-12-19T09:00:00-05:00",
-      "temperature": 24,
+      "temperature": 22,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 3,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T09:00:00-05:00",
       "end": "2026-12-19T10:00:00-05:00",
-      "temperature": 26,
+      "temperature": 24,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T10:00:00-05:00",
       "end": "2026-12-19T11:00:00-05:00",
-      "temperature": 27,
+      "temperature": 26,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 1,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T11:00:00-05:00",
       "end": "2026-12-19T12:00:00-05:00",
-      "temperature": 29,
+      "temperature": 28,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 1,
       "summary": "Partly Sunny"
     },
     {
@@ -97,39 +89,39 @@
       "end": "2026-12-19T13:00:00-05:00",
       "temperature": 30,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 1,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T13:00:00-05:00",
       "end": "2026-12-19T14:00:00-05:00",
-      "temperature": 31,
+      "temperature": 30,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T14:00:00-05:00",
       "end": "2026-12-19T15:00:00-05:00",
-      "temperature": 32,
+      "temperature": 31,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T15:00:00-05:00",
       "end": "2026-12-19T16:00:00-05:00",
-      "temperature": 30,
+      "temperature": 29,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T16:00:00-05:00",
       "end": "2026-12-19T17:00:00-05:00",
-      "temperature": 29,
+      "temperature": 28,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Partly Sunny"
     },
     {
@@ -137,15 +129,15 @@
       "end": "2026-12-19T18:00:00-05:00",
       "temperature": 27,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-19T18:00:00-05:00",
       "end": "2026-12-19T19:00:00-05:00",
-      "temperature": 26,
+      "temperature": 25,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
@@ -153,7 +145,7 @@
       "end": "2026-12-19T20:00:00-05:00",
       "temperature": 25,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
@@ -161,7 +153,7 @@
       "end": "2026-12-19T21:00:00-05:00",
       "temperature": 24,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
@@ -169,7 +161,7 @@
       "end": "2026-12-19T22:00:00-05:00",
       "temperature": 24,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
@@ -177,15 +169,15 @@
       "end": "2026-12-19T23:00:00-05:00",
       "temperature": 23,
       "unit": "F",
-      "precipitation_pct": 0,
-      "summary": "Mostly Cloudy"
+      "precipitation_pct": 2,
+      "summary": "Cloudy"
     },
     {
       "start": "2026-12-19T23:00:00-05:00",
       "end": "2026-12-20T00:00:00-05:00",
-      "temperature": 22,
+      "temperature": 23,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
@@ -193,15 +185,15 @@
       "end": "2026-12-20T01:00:00-05:00",
       "temperature": 22,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
       "start": "2026-12-20T01:00:00-05:00",
       "end": "2026-12-20T02:00:00-05:00",
-      "temperature": 22,
+      "temperature": 21,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
@@ -209,7 +201,7 @@
       "end": "2026-12-20T03:00:00-05:00",
       "temperature": 21,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
@@ -217,15 +209,15 @@
       "end": "2026-12-20T04:00:00-05:00",
       "temperature": 21,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
       "start": "2026-12-20T04:00:00-05:00",
       "end": "2026-12-20T05:00:00-05:00",
-      "temperature": 20,
+      "temperature": 18,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
@@ -233,13 +225,13 @@
       "end": "2026-12-20T06:00:00-05:00",
       "temperature": 20,
       "unit": "F",
-      "precipitation_pct": 0,
+      "precipitation_pct": 2,
       "summary": "Mostly Cloudy"
     },
     {
       "start": "2026-12-20T06:00:00-05:00",
       "end": "2026-12-20T07:00:00-05:00",
-      "temperature": 20,
+      "temperature": 19,
       "unit": "F",
       "precipitation_pct": 2,
       "summary": "Partly Sunny"
@@ -247,95 +239,95 @@
     {
       "start": "2026-12-20T07:00:00-05:00",
       "end": "2026-12-20T08:00:00-05:00",
-      "temperature": 18,
+      "temperature": 19,
       "unit": "F",
       "precipitation_pct": 3,
-      "summary": "Partly Sunny"
+      "summary": "Mostly Sunny"
     },
     {
       "start": "2026-12-20T08:00:00-05:00",
       "end": "2026-12-20T09:00:00-05:00",
-      "temperature": 22,
+      "temperature": 21,
       "unit": "F",
-      "precipitation_pct": 6,
+      "precipitation_pct": 4,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-20T09:00:00-05:00",
       "end": "2026-12-20T10:00:00-05:00",
-      "temperature": 24,
+      "temperature": 23,
       "unit": "F",
-      "precipitation_pct": 8,
+      "precipitation_pct": 5,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-20T10:00:00-05:00",
       "end": "2026-12-20T11:00:00-05:00",
-      "temperature": 27,
+      "temperature": 26,
       "unit": "F",
-      "precipitation_pct": 11,
-      "summary": "Partly Sunny"
+      "precipitation_pct": 6,
+      "summary": "Mostly Cloudy"
     },
     {
       "start": "2026-12-20T11:00:00-05:00",
       "end": "2026-12-20T12:00:00-05:00",
-      "temperature": 30,
+      "temperature": 28,
       "unit": "F",
-      "precipitation_pct": 11,
+      "precipitation_pct": 7,
       "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-20T12:00:00-05:00",
       "end": "2026-12-20T13:00:00-05:00",
-      "temperature": 32,
+      "temperature": 31,
       "unit": "F",
-      "precipitation_pct": 12,
-      "summary": "Partly Sunny"
+      "precipitation_pct": 9,
+      "summary": "Mostly Sunny"
     },
     {
       "start": "2026-12-20T13:00:00-05:00",
       "end": "2026-12-20T14:00:00-05:00",
-      "temperature": 34,
+      "temperature": 33,
       "unit": "F",
-      "precipitation_pct": 13,
-      "summary": "Partly Sunny"
+      "precipitation_pct": 12,
+      "summary": "Mostly Sunny"
     },
     {
       "start": "2026-12-20T14:00:00-05:00",
       "end": "2026-12-20T15:00:00-05:00",
-      "temperature": 36,
+      "temperature": 33,
       "unit": "F",
-      "precipitation_pct": 13,
-      "summary": "Partly Sunny"
+      "precipitation_pct": 14,
+      "summary": "Mostly Sunny"
     },
     {
       "start": "2026-12-20T15:00:00-05:00",
       "end": "2026-12-20T16:00:00-05:00",
-      "temperature": 35,
+      "temperature": 33,
       "unit": "F",
-      "precipitation_pct": 13,
-      "summary": "Partly Sunny"
+      "precipitation_pct": 16,
+      "summary": "Slight Chance Light Snow"
     },
     {
       "start": "2026-12-20T16:00:00-05:00",
       "end": "2026-12-20T17:00:00-05:00",
-      "temperature": 34,
+      "temperature": 32,
       "unit": "F",
-      "precipitation_pct": 13,
-      "summary": "Partly Sunny"
+      "precipitation_pct": 22,
+      "summary": "Slight Chance Light Snow"
     },
     {
       "start": "2026-12-20T17:00:00-05:00",
       "end": "2026-12-20T18:00:00-05:00",
-      "temperature": 33,
+      "temperature": 32,
       "unit": "F",
-      "precipitation_pct": 24,
-      "summary": "Slight Chance Light Snow"
+      "precipitation_pct": 28,
+      "summary": "Chance Light Snow"
     },
     {
       "start": "2026-12-20T18:00:00-05:00",
       "end": "2026-12-20T19:00:00-05:00",
-      "temperature": 32,
+      "temperature": 31,
       "unit": "F",
       "precipitation_pct": 34,
       "summary": "Chance Light Snow"
@@ -343,25 +335,25 @@
     {
       "start": "2026-12-20T19:00:00-05:00",
       "end": "2026-12-20T20:00:00-05:00",
-      "temperature": 32,
+      "temperature": 30,
       "unit": "F",
-      "precipitation_pct": 45,
+      "precipitation_pct": 40,
       "summary": "Chance Light Snow"
     },
     {
       "start": "2026-12-20T20:00:00-05:00",
       "end": "2026-12-20T21:00:00-05:00",
-      "temperature": 31,
+      "temperature": 30,
       "unit": "F",
-      "precipitation_pct": 49,
+      "precipitation_pct": 44,
       "summary": "Chance Light Snow"
     },
     {
       "start": "2026-12-20T21:00:00-05:00",
       "end": "2026-12-20T22:00:00-05:00",
-      "temperature": 31,
+      "temperature": 30,
       "unit": "F",
-      "precipitation_pct": 53,
+      "precipitation_pct": 44,
       "summary": "Chance Light Snow"
     },
     {
@@ -369,24 +361,32 @@
       "end": "2026-12-20T23:00:00-05:00",
       "temperature": 30,
       "unit": "F",
-      "precipitation_pct": 56,
-      "summary": "Light Snow Likely"
+      "precipitation_pct": 44,
+      "summary": "Chance Light Snow"
     },
     {
       "start": "2026-12-20T23:00:00-05:00",
       "end": "2026-12-21T00:00:00-05:00",
-      "temperature": 30,
+      "temperature": 29,
       "unit": "F",
-      "precipitation_pct": 56,
-      "summary": "Light Snow Likely"
+      "precipitation_pct": 44,
+      "summary": "Chance Light Snow"
     },
     {
       "start": "2026-12-21T00:00:00-05:00",
       "end": "2026-12-21T01:00:00-05:00",
       "temperature": 29,
       "unit": "F",
-      "precipitation_pct": 56,
-      "summary": "Light Snow Likely"
+      "precipitation_pct": 43,
+      "summary": "Chance Light Snow"
+    },
+    {
+      "start": "2026-12-21T01:00:00-05:00",
+      "end": "2026-12-21T02:00:00-05:00",
+      "temperature": 29,
+      "unit": "F",
+      "precipitation_pct": 42,
+      "summary": "Chance Light Snow"
     }
   ]
 }
