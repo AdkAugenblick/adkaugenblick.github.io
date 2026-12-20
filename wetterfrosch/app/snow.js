@@ -1,8 +1,8 @@
-/* Wetterfrosch regional conditions and winter outlook. Separate from local Davis observations. */
+/* Regional weather estimates + local Wetterfrosch forecast presentation. Station observations remain separate. */
 (() => {
   "use strict";
-  const URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=weather_code,is_day&hourly=snowfall,snow_depth&daily=snowfall_sum&timezone=America%2FNew_York&past_days=2&forecast_days=7&timeformat=unixtime";
-  const KEY = "wetterfrosch:snow:v2", FRESH = 15 * 60e3, MAX_AGE = 6 * 3600e3;
+  const URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=weather_code,is_day&hourly=temperature_2m,weather_code,is_day,precipitation_probability,rain,showers,snowfall,snow_depth,cloud_cover&daily=snowfall_sum&temperature_unit=fahrenheit&timezone=America%2FNew_York&past_days=2&forecast_days=8&timeformat=unixtime";
+  const KEY = "wetterfrosch:snow:v3", FRESH = 15 * 60e3, MAX_AGE = 6 * 3600e3;
   const TZ = "America/New_York";
   const dateKey = ms => new Intl.DateTimeFormat("en-CA", {timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(ms);
   const localTime = ms => new Intl.DateTimeFormat("en-US", {timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"}).format(ms);
@@ -45,10 +45,86 @@
     })).filter(x => x.date >= today).slice(0,7);
     return {depth, past: span(cutoff - 23*3600,24), next: span(cutoff + 3600,24), days, today};
   }
-  // Export only for isolated unit tests; the live page remains browser-only.
-  if (typeof module !== "undefined" && module.exports) { module.exports = {summarize, inches, amount, conditionAt}; return; }
-  const current = document.getElementById("snow-current"), outlook = document.getElementById("snow-outlook"), regional = document.getElementById("regional-current");
-  if (!current && !outlook && !regional) return;
+  // Hourly precipitation and weather codes refer to the preceding hour.
+  // Match the regional value at the END of a local forecast interval; temperatures
+  // and cloud cover are instantaneous and use the START instead.
+  const HOUR = 3600e3;
+  const finite = n => typeof n === "number" && Number.isFinite(n);
+  const pct = n => finite(n) && n>=0 && n<=100 ? n : null;
+  const rainIn = (value, unit) => !valid(value) ? null : unit === "mm" ? value/25.4 : /^(inch|in)$/.test(unit) ? value : null;
+  const sum = vals => vals.length && vals.every(valid) ? vals.reduce((a,b)=>a+b,0) : null;
+  const maximum = vals => {const v=vals.filter(finite);return v.length?Math.max(...v):null;};
+  const phase = code => [56,57,66,67].includes(code)?"ice":[95,96,97,99].includes(code)?"thunder":[71,73,75,77,85,86].includes(code)?"snow":[51,53,55,61,63,65,80,81,82].includes(code)?"rain":null;
+  const severity = c => ({ice:5,thunder:4,snow:3,rain:2}[phase(c)] || (c===45||c===48?1:0));
+  function description(code, snow, rain, isDay=1) {
+    const info=CONDITIONS[code];
+    if (phase(code)==="ice"||phase(code)==="thunder") return {label:info[0],icon:info[1]};
+    if (snow>0 && rain>0) return {label:"Rain and snow possible",icon:"🌨️"};
+    if (phase(code)==="snow"||phase(code)==="rain") return {label:info[0],icon:info[1]};
+    if (snow>0) return {label:"Snow possible",icon:"🌨️"};
+    if (rain>0) return {label:"Rain possible",icon:"🌧️"};
+    return info?{label:info[0],icon:isDay===0&&info[2]?info[2]:info[1]}:{label:"Conditions unavailable",icon:"—"};
+  }
+  function assemble(payload, local, now) {
+    const h=payload?.hourly, u=payload?.hourly_units||{};
+    const regionalIndex=new Map(Array.isArray(h?.time)?h.time.map((t,i)=>[t,i]):[]);
+    const validLocal=local && Array.isArray(local.periods) && finite(Date.parse(local.retrieved_at)) && now-Date.parse(local.retrieved_at)>=-300000 && now-Date.parse(local.retrieved_at)<=3*HOUR;
+    const localIndex=new Map(validLocal?local.periods.map(p=>[Date.parse(p.start),p]):[]);
+    const first=Math.floor(now/HOUR)*HOUR, today=dateKey(now);
+    // Include seven local calendar dates (DST-safe); fetch an eighth regional day
+    // so the final displayed hour also has an end-of-hour precipitation value.
+    const days=[], byDate=new Map(), hours=[];
+    for(let t=first;t<first+8*24*HOUR;t+=HOUR){
+      const key=dateKey(t);
+      if(!byDate.has(key)){
+        if(days.length===7)break;
+        const d={key,time:t,hours:[]};days.push(d);byDate.set(key,d);
+      }
+      const i=regionalIndex.get(t/1000), j=regionalIndex.get(t/1000+3600), l=localIndex.get(t);
+      const code=Number.isInteger(h?.weather_code?.[j])?h.weather_code[j]:null;
+      const snow=inches(h?.snowfall?.[j],u.snowfall), rain=sum([rainIn(h?.rain?.[j],u.rain),rainIn(h?.showers?.[j],u.showers)]);
+      const regionalTemp=u.temperature_2m==="°F"&&finite(h?.temperature_2m?.[i])?h.temperature_2m[i]:null;
+      const localTemp=l?.unit==="F"&&finite(l.temperature)?l.temperature:null;
+      const probability=pct(h?.precipitation_probability?.[j]), localProbability=pct(l?.precipitation_pct);
+      const condition=description(code,snow,rain,h?.is_day?.[i]);
+      const x={time:t,key,code,snow,rain,temperature:localTemp??regionalTemp,temperatureSource:localTemp!=null?"local":regionalTemp!=null?"regional":null,probability,localProbability,cloud:pct(h?.cloud_cover?.[i]),...condition};
+      if(code==null&&!(snow>0)&&!(rain>0)&&l?.summary){x.label=l.summary;x.icon="—";}
+      hours.push(x);byDate.get(key).hours.push(x);
+    }
+    for(const d of days){
+      const xs=d.hours, temps=xs.map(x=>x.temperature).filter(finite), sources=new Set(xs.map(x=>x.temperatureSource).filter(Boolean));
+      d.low=temps.length?Math.min(...temps):null;d.high=temps.length?Math.max(...temps):null;
+      d.tempCoverage=temps.length===xs.length;d.temperatureSource=sources.size===2?"local + regional":sources.has("local")?"local":sources.has("regional")?"regional":null;
+      d.probability=maximum(xs.map(x=>x.probability));d.localProbability=maximum(xs.map(x=>x.localProbability));
+      d.snow=sum(xs.map(x=>x.snow));d.rain=sum(xs.map(x=>x.rain));
+      const known=xs.filter(x=>x.code!=null||x.snow>0||x.rain>0);
+      const ranked=known.slice().sort((a,b)=>severity(b.code)-severity(a.code));
+      let representative=ranked[0];
+      if(representative&&severity(representative.code)===0){
+        const counts=new Map();for(const x of known)counts.set(x.code,(counts.get(x.code)||0)+1);
+        representative=known.slice().sort((a,b)=>(counts.get(b.code)||0)-(counts.get(a.code)||0))[0];
+      }
+      const hasSnow=known.some(x=>phase(x.code)==="snow"||x.snow>0), hasRain=known.some(x=>phase(x.code)==="rain"||x.rain>0);
+      const risks=[];
+      if(known.some(x=>phase(x.code)==="ice")) risks.push("Freezing precipitation possible");
+      if(known.some(x=>phase(x.code)==="thunder")) risks.push("Thunderstorms possible");
+      if(hasSnow&&hasRain) risks.push("Rain and snow possible");
+      if(representative&&severity(representative.code)>=4) Object.assign(d,description(representative.code,d.snow,d.rain));
+      else if(hasSnow&&hasRain) Object.assign(d,{label:"Rain and snow possible",icon:"🌨️"});
+      else if(hasSnow) Object.assign(d,{label:"Snow possible",icon:"🌨️"});
+      else if(hasRain) Object.assign(d,{label:"Rain possible",icon:"🌧️"});
+      else if(representative) Object.assign(d,description(representative.code,d.snow,d.rain));
+      else Object.assign(d,{label:"Conditions unavailable",icon:"—"});
+      d.risks=risks.filter(x=>x!==d.label);
+      d.regionalCoverage=xs.every(x=>x.code!=null&&x.probability!=null);
+      d.localCoverage=xs.every(x=>x.localProbability!=null);
+    }
+    return {today,days,hours,validLocal:!!validLocal};
+  }
+  // Export for isolated tests.
+  if (typeof module !== "undefined" && module.exports) { module.exports = {summarize, inches, amount, conditionAt, assemble, rainIn, description}; return; }
+  const current = document.getElementById("snow-current"), regional = document.getElementById("regional-current");
+  if (!current && !regional && !document.getElementById("days") && !document.getElementById("hours")) return;
   const element = (parent, tag, text, cls) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -84,8 +160,68 @@
       element(regional,"div","Regional weather · Open-Meteo","condition-source");
     }
   }
+  const dayRoot=document.getElementById("days"), hourRoot=document.getElementById("hours");
+  const sourceRoot=document.getElementById("outlook-source");
+  let localForecast=window.wetterfroschLocalForecast||null, activeSnapshot=null;
+  const fmtTemp=n=>finite(n)?Math.round(n)+"°":"—";
+  const fmtPct=n=>finite(n)?Math.round(n)+"%":"—";
+  const fmtRain=n=>!valid(n)?"—":n>0&&n<.005?"<0.01 in":n.toFixed(2)+" in";
+  function amounts(parent,x) {
+    const hasSnow=x.snow>0||phase(x.code)==="snow"||/snow/i.test(x.label);
+    const hasRain=x.rain>0||phase(x.code)==="rain"||/rain/i.test(x.label);
+    if (hasSnow) element(parent,"div","❄️ Snow: "+amount(x.snow),"muted");
+    if (hasRain) element(parent,"div","💧 Rain/showers: "+fmtRain(x.rain),"muted");
+  }
+  function forecastRow(root, label, x, daily) {
+    const row=element(root,"div",null,"outlook-row"), left=element(row,"div"), right=element(row,"div",null,"outlook-temp");
+    element(left,"strong",label,"outlook-date");
+    element(left,"div",x.icon+" "+x.label,"outlook-condition");
+    if(finite(x.probability)) element(left,"div",fmtPct(x.probability)+(daily?" peak hourly precip. chance":" precipitation chance"),"muted");
+    else element(left,"div","Regional precipitation chance unavailable","muted");
+    if(finite(x.localProbability)) element(left,"div","🐸 "+fmtPct(x.localProbability)+(daily?" peak local chance":" local chance")+(daily&&!x.localCoverage?" (partial)":"")+" · experimental","outlook-detail");
+    if(!daily&&finite(x.cloud)) element(left,"div","Cloud cover "+fmtPct(x.cloud),"outlook-detail");
+    amounts(left,x);
+    for(const risk of x.risks||[]) element(left,"div",risk,"outlook-risk");
+    if(daily&&(!x.regionalCoverage)&&(finite(x.probability)||x.label!=="Conditions unavailable")) element(left,"div","Partial regional data","outlook-detail");
+    element(right,"strong",daily?fmtTemp(x.high)+" / "+fmtTemp(x.low):fmtTemp(x.temperature));
+    element(right,"div",daily?"High / low · "+(x.tempCoverage?"":"partial · ")+(x.temperatureSource||"unavailable"):x.temperatureSource==="local"?"🐸 Local":x.temperatureSource==="regional"?"Regional":"Unavailable","outlook-detail");
+  }
+  function renderForecast() {
+    if(!dayRoot&&!hourRoot)return;
+    const now=Date.now(), age=activeSnapshot?now-activeSnapshot.fetchedAt:Infinity;
+    const payload=age>=0&&age<=MAX_AGE?activeSnapshot.payload:null;
+    const result=assemble(payload,localForecast,now);
+    const nextRoot=document.getElementById("outlook-next");
+    if(nextRoot){
+      const next=result.hours.slice(0,48).find(x=>phase(x.code)||x.snow>0||x.rain>0);
+      nextRoot.textContent=next?next.icon+" "+next.label+" forecast "+(next.time<=now?"this hour":new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"numeric"}).format(next.time))+(finite(next.probability)?" · "+fmtPct(next.probability)+" precip. chance":"")+" · regional estimate":"";
+    }
+
+    if(sourceRoot){
+      sourceRoot.replaceChildren();
+      const p=element(sourceRoot,"p",null,"muted");
+      p.append("🐸 Local temperatures and experimental precipitation chance when available. Regional conditions, chance, cloud cover and amounts: ");
+      const a=element(p,"a","Open-Meteo");a.href="https://open-meteo.com/";
+      p.append(". Chance refers to any precipitation, not the specific type. Amounts are forecast estimates, not station measurements.");
+      const status=element(sourceRoot,"p",payload?"Regional forecast retrieved "+localTime(activeSnapshot.fetchedAt)+(age>FRESH?" · saved data":""):"Regional forecast unavailable; local forecasts remain available if recent.","muted");
+      if(!result.validLocal) status.append(" · Local forecast not fresh; regional temperatures used where available.");
+    }
+    if(dayRoot){
+      dayRoot.replaceChildren();
+      for(const d of result.days) forecastRow(dayRoot,d.key===result.today?"Today · remaining hours":new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"long",month:"short",day:"numeric"}).format(d.time),d,true);
+    }
+    if(hourRoot){
+      hourRoot.replaceChildren();
+      for(const x of result.hours.slice(0,hourRoot.dataset.limit?Number(hourRoot.dataset.limit):48)){
+        const start=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"numeric",minute:"2-digit"}).format(x.time);
+        forecastRow(hourRoot,start+(x.time<=now&&now<x.time+HOUR?" · current hour":""),x,false);
+      }
+    }
+  }
+  window.WetterfroschForecast={setLocal(value){localForecast=value;renderForecast();}};
   function render(snapshot, message) {
     const now = Date.now(), age = snapshot ? now - snapshot.fetchedAt : Infinity;
+    activeSnapshot=snapshot;renderForecast();
     if (regional) { regional.replaceChildren(); renderConditions(snapshot,message,now); }
     let s = null;
     if (snapshot && age >= 0 && age <= MAX_AGE) {
@@ -107,31 +243,6 @@
       statusLine(current);
       if (s && [s.depth,s.past,s.next].some(n => !valid(n))) element(current,"p","— means no value was reported.","muted");
     }
-    if (outlook) {
-      section(outlook,"❄️ 7-day snowfall outlook");
-      element(outlook,"p","Daily snowfall totals · today includes elapsed hours. Amounts are snow, not liquid water equivalent.","muted");
-      if (s && s.days.length) {
-        const list = element(outlook,"div");
-        const max = Math.max(1,...s.days.map(x=>valid(x.snow)?x.snow:0));
-        for (const day of s.days) {
-          const row = element(list,"div",null,"hour");
-          row.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)";
-          const left = element(row,"div");
-          const date = new Date(day.date+"T12:00:00Z");
-          element(left,"strong",day.date === s.today?"Today":new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"long",month:"short",day:"numeric"}).format(date));
-          const track = element(left,"div");
-          track.style.cssText = "height:6px;max-width:240px;background:var(--line);border-radius:4px;margin-top:7px;overflow:hidden";
-          track.setAttribute("aria-hidden","true");
-          if (valid(day.snow) && day.snow>0) {
-            const bar = element(track,"div");
-            bar.style.cssText = "height:100%;background:#79bce2;border-radius:4px;width:"+Math.max(2,100*day.snow/max)+"%";
-          } else if (!valid(day.snow)) track.style.visibility="hidden";
-          element(row,"strong",amount(day.snow));
-        }
-        if(s.days.length<7) element(outlook,"p","Some days are not yet available.","muted");
-      } else element(outlook,"p","Snowfall outlook unavailable.","muted");
-      statusLine(outlook);
-    }
   }
   let snapshot, busy=false, lastAttempt=0;
   try {
@@ -151,7 +262,9 @@
         const res=await fetch(URL,{signal:controller.signal,cache:"no-store"});
         if(!res.ok) throw Error("Snow API HTTP "+res.status);
         const payload=await res.json(), fetchedAt=Date.now();
-        summarize(payload,fetchedAt); // Reject malformed replies before caching.
+        summarize(payload,fetchedAt);
+        const h=payload.hourly;
+        for(const k of ["temperature_2m","weather_code","is_day","precipitation_probability","rain","showers","cloud_cover"]) if(!Array.isArray(h[k])||h[k].length!==h.time.length) throw Error("Incomplete regional outlook: "+k);
         snapshot={payload,fetchedAt};
         try{localStorage.setItem(KEY,JSON.stringify(snapshot));}catch{}
       } finally { clearTimeout(timeout); }
@@ -165,3 +278,4 @@
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
   window.addEventListener("online",refresh);
 })();
+
