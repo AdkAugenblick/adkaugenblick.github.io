@@ -57,7 +57,7 @@
     return node;
   };
   function attribution(parent) {
-    const p = element(parent, "p", "Regional model estimates near Elizabethtown · ", "muted");
+    const p = element(parent, "p", "Regional estimates near Elizabethtown · ", "muted");
     const a = element(p, "a", "Open-Meteo");
     a.href = "https://open-meteo.com/";
     p.append(" · not measurements from our station.");
@@ -77,11 +77,11 @@
       const emoji = element(title,"span",c.icon,"condition-icon");
       emoji.setAttribute("aria-hidden","true");
       element(title,"span",c.label);
-      element(regional,"div",(c.age>30*60e3||age>30*60e3?"Last modeled condition":"Regional conditions (model)")+" · "+localTime(c.timestamp),"condition-source");
+      element(regional,"div",(c.age>30*60e3||age>30*60e3?"Last reported regional condition":"Regional conditions")+" · "+localTime(c.timestamp),"condition-source");
     } else {
       element(title,"span","—");
       element(title,"span",message?.startsWith("Checking")?"Checking conditions…":"Current conditions unavailable");
-      element(regional,"div","Regional weather model · Open-Meteo","condition-source");
+      element(regional,"div","Regional weather · Open-Meteo","condition-source");
     }
   }
   function render(snapshot, message) {
@@ -91,7 +91,7 @@
     if (snapshot && age >= 0 && age <= MAX_AGE) {
       try { s = summarize(snapshot.payload, now); } catch {}
     }
-    const status = s ? (message ? message + " · " : "") + "Model data retrieved " + localTime(snapshot.fetchedAt) : message || "Waiting for snow data…";
+    const status = s ? (message ? message + " · " : "") + "Regional data retrieved " + localTime(snapshot.fetchedAt) : message || "Waiting for snow data…";
     const statusLine = root => {
       const p = element(root,"p",status,"muted");
       p.setAttribute("role","status");
@@ -105,7 +105,7 @@
         element(tile,"div",amount(n),"value");
       }
       statusLine(current);
-      if (s && [s.depth,s.past,s.next].some(n => !valid(n))) element(current,"p","— means the model did not report a value.","muted");
+      if (s && [s.depth,s.past,s.next].some(n => !valid(n))) element(current,"p","— means no value was reported.","muted");
     }
     if (outlook) {
       section(outlook,"❄️ 7-day snowfall outlook");
@@ -144,7 +144,7 @@
     if (age>=0 && age<FRESH) {render(snapshot);return;}
     if (now-lastAttempt<5*60e3) return;
     busy=true;lastAttempt=now;
-    render(snapshot, snapshot && age<=MAX_AGE?"Refreshing saved model data":"Checking weather and snow forecast…");
+    render(snapshot, snapshot && age<=MAX_AGE?"Refreshing saved regional data":"Checking weather and snow forecast…");
     try {
       const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),12000);
       try {
@@ -157,7 +157,7 @@
       } finally { clearTimeout(timeout); }
       render(snapshot);
     } catch {
-      render(snapshot, snapshot&&Date.now()-snapshot.fetchedAt<=MAX_AGE?"Update unavailable; using saved model data":"Snow model unavailable; will retry automatically.");
+      render(snapshot, snapshot&&Date.now()-snapshot.fetchedAt<=MAX_AGE?"Update unavailable; using saved regional data":"Snow data unavailable; will retry automatically.");
     } finally {busy=false;}
   }
   refresh();
