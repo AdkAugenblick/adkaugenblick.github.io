@@ -80,6 +80,99 @@ private fun fetch(c: Context, file: String): JSONObject {
     }
 }
 private val cacheLock = Any()
+
+private const val REGIONAL = "regional_weather.json"
+private const val REGIONAL_URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=weather_code,is_day&hourly=snowfall,snow_depth&daily=snowfall_sum&timezone=America%2FNew_York&past_days=2&forecast_days=7&timeformat=unixtime"
+private val regionalLock = Any()
+private var lastRegionalAttempt = 0L
+private fun refreshRegional(c: Context) = synchronized(regionalLock) {
+    val now = System.currentTimeMillis()
+    val saved = read(c,REGIONAL)
+    val age = now - (saved?.optLong("fetchedAt",0) ?: 0)
+    if (saved != null && age in 0 until 900000L) return@synchronized
+    if (now - lastRegionalAttempt in 0 until 300000L) return@synchronized
+    lastRegionalAttempt=now
+    val payload=requestJson(REGIONAL_URL)
+    if(payload.optJSONObject("current")==null || payload.optJSONObject("hourly")?.optJSONArray("time")==null ||
+        payload.optJSONObject("daily")?.optJSONArray("time")==null) throw IllegalStateException("Incomplete regional response")
+    prefs(c).edit().putString(REGIONAL,JSONObject().put("payload",payload).put("fetchedAt",System.currentTimeMillis()).toString()).apply()
+}
+private data class RegionalCondition(val icon:String,val en:String,val de:String)
+private fun regionalCondition(c:Context):RegionalCondition? {
+    val snapshot=read(c,REGIONAL) ?: return null
+    val now=System.currentTimeMillis()
+    if(now-snapshot.optLong("fetchedAt",0) !in 0..3600000L) return null
+    val current=snapshot.optJSONObject("payload")?.optJSONObject("current") ?: return null
+    val time=current.optLong("time",0)
+    if(time<=0 || now-time*1000L !in -300000L..3600000L) return null
+    val night=current.optInt("is_day",1)==0
+    return when(current.optInt("weather_code",-1)){
+        0 -> RegionalCondition(if(night)"🌙" else "☀️","Clear sky","Klar")
+        1 -> RegionalCondition(if(night)"🌙" else "🌤️","Mostly clear","Überwiegend klar")
+        2 -> RegionalCondition("⛅","Partly cloudy","Teilweise bewölkt")
+        3 -> RegionalCondition("☁️","Overcast","Bedeckt")
+        45 -> RegionalCondition("🌫️","Fog","Nebel")
+        48 -> RegionalCondition("🌫️","Freezing fog","Gefrierender Nebel")
+        51,53,55 -> RegionalCondition("🌦️","Drizzle","Nieselregen")
+        56,57 -> RegionalCondition("🧊","Freezing drizzle","Gefrierender Nieselregen")
+        61 -> RegionalCondition("🌦️","Light rain","Leichter Regen")
+        63 -> RegionalCondition("🌧️","Rain","Regen")
+        65 -> RegionalCondition("🌧️","Heavy rain","Starker Regen")
+        66,67 -> RegionalCondition("🧊","Freezing rain","Eisregen")
+        71 -> RegionalCondition("🌨️","Light snow","Leichter Schneefall")
+        73 -> RegionalCondition("🌨️","Snow","Schnee")
+        75 -> RegionalCondition("❄️","Heavy snow","Starker Schneefall")
+        77 -> RegionalCondition("❄️","Snow grains","Schneegriesel")
+        80,81,82 -> RegionalCondition("🌧️","Rain showers","Regenschauer")
+        85,86 -> RegionalCondition("🌨️","Snow showers","Schneeschauer")
+        95 -> RegionalCondition("⛈️","Thunderstorm","Gewitter")
+        96,99 -> RegionalCondition("⛈️","Thunderstorm with hail","Gewitter mit Hagel")
+        else -> null
+    }
+}
+private data class SnowDay(val date:java.time.LocalDate,val cm:Double?)
+private data class SnowSummary(val depth:Double?,val past:Double?,val next:Double?,val days:List<SnowDay>,val fetchedAt:Long)
+private fun snowSummary(c:Context):SnowSummary? {
+    val snapshot=read(c,REGIONAL) ?: return null
+    val now=System.currentTimeMillis()
+    val fetched=snapshot.optLong("fetchedAt",0)
+    if(now-fetched !in 0..21600000L) return null
+    val payload=snapshot.optJSONObject("payload") ?: return null
+    val h=payload.optJSONObject("hourly") ?: return null
+    val d=payload.optJSONObject("daily") ?: return null
+    val hu=payload.optJSONObject("hourly_units")
+    val du=payload.optJSONObject("daily_units")
+    fun cm(values:org.json.JSONArray?,i:Int,unit:String?):Double? {
+        val n=values?.optDouble(i)?.takeIf{it.isFinite()&&it>=0} ?: return null
+        return when(unit){"cm"->n;"m"->100*n;"inch","in"->2.54*n;else->null}
+    }
+    val times=h.optJSONArray("time") ?: return null
+    val indexes=(0 until times.length()).associateBy{times.optLong(it)}
+    val hour=(now/3600000L)*3600L
+    fun snowAt(t:Long):Double? = indexes[t]?.let{cm(h.optJSONArray("snowfall"),it,hu?.optString("snowfall"))}
+    fun span(start:Long):Double? {
+        val values=(0 until 24).map{snowAt(start+it*3600L)}
+        return if(values.any{it==null}) null else values.filterNotNull().sum()
+    }
+    val depth=indexes[hour]?.let{cm(h.optJSONArray("snow_depth"),it,hu?.optString("snow_depth"))}
+    val today=java.time.LocalDate.now(zone)
+    val dt=d.optJSONArray("time") ?: return null
+    val days=(0 until dt.length()).mapNotNull{i->
+        val epoch=dt.optLong(i,0)
+        if(epoch<=0) null else {
+            val date=java.time.Instant.ofEpochSecond(epoch).atZone(zone).toLocalDate()
+            SnowDay(date,cm(d.optJSONArray("snowfall_sum"),i,du?.optString("snowfall_sum")))
+        }
+    }.filter{!it.date.isBefore(today)}.take(7)
+    return SnowSummary(depth,span(hour-23*3600L),span(hour+3600L),days,fetched)
+}
+private fun snowAmount(c:Context,cm:Double?):String {
+    if(cm==null)return "—"
+    val n=if(metric(c))cm else cm/2.54
+    val unit=if(metric(c))" cm" else " in"
+    return if(n>0 && n<0.05)"<0.1"+unit else fmt(n,1,unit)
+}
+
 private fun num(j: JSONObject?, key: String): Double? = j?.optDouble(key)?.takeIf { it.isFinite() }
 private fun fmt(n: Double?, digits: Int, unit: String) = n?.let { String.format(Locale.US, "%."+digits+"f", it) + unit } ?: "—"
 private fun temp(c: Context, n: Double?) = if(metric(c)) fmt(n?.let{(it-32)*5/9},1,"°C") else fmt(n,1,"°F")
@@ -145,7 +238,8 @@ class MainActivity: Activity(){
         val j=read(this,"latest.json")
         reading.removeAllViews()
         reading.addView(label("🌡️ "+temp(this,num(j,"temperature_f")),52f).apply{gravity=android.view.Gravity.CENTER})
-        reading.addView(label(currentConditions(this,j),20f).apply{gravity=android.view.Gravity.CENTER})
+        reading.addView(label(currentConditions(this),24f).apply{gravity=android.view.Gravity.CENTER})
+        reading.addView(label(tr(this,"Regional conditions · Open-Meteo","Regionale Wetterlage · Open-Meteo"),13f,Color.LTGRAY).apply{gravity=android.view.Gravity.CENTER})
         reading.addView(label(status(this,j),13f,Color.LTGRAY))
         val rows=listOf(
             tr(this,"Humidity","Luftfeuchte") to fmt(num(j,"humidity_pct"),1,"%"),
@@ -156,9 +250,17 @@ class MainActivity: Activity(){
             tr(this,"Rain rate","Regenrate") to (rain(this,num(j,"rain_rate_in_hr")).let{if(it=="—")it else it+"/h"})
         )
         rows.forEach{(k,v)->reading.addView(label(k+"   ·   "+v,18f))}
+        val snow=snowSummary(this)
+        reading.addView(section(tr(this,"❄️ Schneefrosch · Snow","❄️ Schneefrosch · Schnee")))
+        reading.addView(label(tr(this,"Regional estimates near Elizabethtown · Open-Meteo","Regionale Schätzwerte bei Elizabethtown · Open-Meteo"),13f,Color.LTGRAY))
+        listOf(tr(this,"Snow depth","Schneehöhe") to snow?.depth,
+            tr(this,"Snow · last 24 hours","Schnee · letzte 24 Std.") to snow?.past,
+            tr(this,"Snow · next 24 hours","Schnee · nächste 24 Std.") to snow?.next).forEach{(k,v)->reading.addView(label(k+"   ·   "+snowAmount(this,v),18f))}
+        if(snow==null)reading.addView(label(tr(this,"Snow data unavailable","Schneedaten nicht verfügbar"),13f,Color.LTGRAY))
+        else reading.addView(label(tr(this,"Updated ","Aktualisiert ")+java.time.Instant.ofEpochMilli(snow.fetchedAt).atZone(zone).format(clock),13f,Color.LTGRAY))
         forecast.removeAllViews()
         val lf=read(this,"local_forecast.json")
-        forecast.addView(label(tr(this,"Experimental local model · ","Experimentelles Lokalmodell · ")+local(lf?.optString("retrieved_at"))+" · n="+(lf?.optInt("training_observations")?.toString()?:"—"),13f,Color.LTGRAY))
+        forecast.addView(label(tr(this,"Local forecast issued · ","Lokale Prognose · ")+local(lf?.optString("retrieved_at"))+" · n="+(lf?.optInt("training_observations")?.toString()?:"—"),13f,Color.LTGRAY))
         val localPeriods=lf?.optJSONArray("periods")
         val now=java.time.Instant.now()
         val periods=mutableListOf<JSONObject>()
@@ -201,6 +303,13 @@ class MainActivity: Activity(){
                 forecast.addView(label(if(rain==null)tr(this,"Precipitation unavailable","Niederschlag nicht verfügbar")else fmt(rain,0,"%")+" "+tr(this,"precipitation chance","Niederschlagschance"),13f,Color.LTGRAY))
             }
         }
+        forecast.addView(section(tr(this,"❄️ 7-day snowfall outlook","❄️ 7-Tage-Schneefallprognose")))
+        forecast.addView(label(tr(this,"Regional estimated snowfall totals · Open-Meteo","Regionale Schneefall-Schätzwerte · Open-Meteo"),13f,Color.LTGRAY))
+        if(snow==null || snow.days.isEmpty()) forecast.addView(label(tr(this,"Snowfall outlook unavailable","Schneefallprognose nicht verfügbar"),15f,Color.LTGRAY))
+        else snow.days.forEach{day->
+            val date=if(day.date==today)tr(this,"Today","Heute")else day.date.format(dayFormat)
+            forecast.addView(label(date+"   ·   "+snowAmount(this,day.cm),18f))
+        }
         scores.removeAllViews()
         val a=read(this,"accuracy.json")
         val group=if(java.time.LocalDate.now(zone).isBefore(java.time.LocalDate.of(2027,1,1)))"commissioning" else "formal"
@@ -220,7 +329,11 @@ class MainActivity: Activity(){
         if(refreshing)return;refreshing=true;refreshButton.isEnabled=false;check.text=tr(this,"Checking for readings…","Messungen werden geprüft…")
         executor.execute{
             val errors=mutableListOf<String>()
-            for(file in listOf("latest.json","local_forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}; if(file=="latest.json"){updateWidgets(this);handler.post{if(!isDestroyed)render()}}}
+            try{fetch(this,"latest.json")}catch(_:Exception){errors.add("latest.json")}
+            updateWidgets(this);handler.post{if(!isDestroyed)render()}
+            try{refreshRegional(this)}catch(_:Exception){errors.add(REGIONAL)}
+            updateWidgets(this);handler.post{if(!isDestroyed)render()}
+            for(file in listOf("local_forecast.json","accuracy.json")){try{fetch(this,file)}catch(_:Exception){errors.add(file)}}
             handler.post{if(isDestroyed)return@post;refreshing=false;refreshButton.isEnabled=true;render();updateWidgets(this);check.text=if(errors.isEmpty())tr(this,"Last checked ","Zuletzt geprüft ")+java.time.ZonedDateTime.now(zone).format(clock)else tr(this,"Connection issue · showing saved data where available","Verbindungsproblem · gespeicherte Daten, falls vorhanden")}
         }
     }
@@ -228,13 +341,11 @@ class MainActivity: Activity(){
     override fun onPause(){active=false;handler.removeCallbacks(poll);super.onPause()}
     override fun onDestroy(){handler.removeCallbacksAndMessages(null);executor.shutdownNow();super.onDestroy()}
 }
-private fun currentConditions(c: Context, j: JSONObject?): String =
-    if (num(j,"temperature_f") == null) tr(c,"🐸 Awaiting station data","🐸 Warte auf Stationsdaten")
-    else when {
-        (num(j,"rain_rate_in_hr") ?: 0.0)>0.0 -> tr(c,"🌧️ Local station · Rain detected","🌧️ Lokalstation · Regen erkannt")
-        num(j,"rain_rate_in_hr")==null -> tr(c,"🐸 Local station · Rain status unavailable","🐸 Lokalstation · Regenstatus nicht verfügbar")
-        else -> tr(c,"🐸 Local station · No rain rate detected","🐸 Lokalstation · Kein Regen gemessen")
-    }
+private fun currentConditions(c: Context): String {
+    val condition=regionalCondition(c)
+    if(condition!=null) return condition.icon+" "+tr(c,condition.en,condition.de)
+    return tr(c,"Conditions unavailable","Wetterlage nicht verfügbar")
+}
 private fun updateWidgets(c:Context){
     val manager=AppWidgetManager.getInstance(c)
     val j=read(c,"latest.json")
@@ -244,8 +355,8 @@ private fun updateWidgets(c:Context){
         val v=RemoteViews(c.packageName,if(compact)R.layout.compact_widget else R.layout.weather_widget)
         v.setTextViewText(R.id.temperature,"🌡️ "+temp(c,num(j,"temperature_f")))
         v.setTextViewText(R.id.status,"🕒 "+status(c,j))
+        v.setTextViewText(R.id.current_condition,if(compact)currentConditions(c) else currentConditions(c)+" · Regional")
         if(!compact){
-            v.setTextViewText(R.id.current_condition,currentConditions(c,j))
             v.setTextViewText(R.id.humidity,"💧 "+tr(c,"Humidity ","Feuchte ")+fmt(num(j,"humidity_pct"),0,"%"))
             v.setTextViewText(R.id.dewpoint,"🌫️ "+tr(c,"Dew ","Tau ")+temp(c,num(j,"dew_point_f")))
             v.setTextViewText(R.id.windspeed,"💨 Wind "+wind(c,num(j,"wind_mph")))
@@ -266,13 +377,15 @@ private fun quick(c:Context){
     WorkManager.getInstance(c).enqueueUniqueWork("weather-now",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(constraints()).build())
 }
 class WeatherWorker(c:Context,p:WorkerParameters):Worker(c,p){
-    override fun doWork():Result=try{
-        val latest=fetch(applicationContext,"latest.json")
+    override fun doWork():Result {
+        val latest=runCatching{fetch(applicationContext,"latest.json")}.getOrNull()
+        updateWidgets(applicationContext)
+        runCatching{refreshRegional(applicationContext)}
         updateWidgets(applicationContext)
         val observed=stamp("latest.json",latest)
-        val age=observed?.let { java.time.Duration.between(it,java.time.Instant.now()).seconds }
-        if(age==null || age>=1200 || age < -300) Result.retry() else Result.success()
-    }catch(_:Exception){updateWidgets(applicationContext);Result.retry()}
+        val age=observed?.let{java.time.Duration.between(it,java.time.Instant.now()).seconds}
+        return if(age==null || age>=1200 || age < -300) Result.retry() else Result.success()
+    }
 }
 open class WeatherWidget:AppWidgetProvider(){
     override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){updateWidgets(c);schedule(c);quick(c)}

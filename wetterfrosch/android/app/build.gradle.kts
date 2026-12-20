@@ -9,8 +9,8 @@ android {
         applicationId = "org.adkaugenblick.wetterfrosch"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.4.7"
+        versionCode = 15
+        versionName = "0.4.8"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
