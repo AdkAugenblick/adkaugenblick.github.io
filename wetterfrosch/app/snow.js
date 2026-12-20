@@ -1,14 +1,32 @@
-/* Wetterfrosch winter outlook. Separate from local Davis observations. */
+/* Wetterfrosch regional conditions and winter outlook. Separate from local Davis observations. */
 (() => {
   "use strict";
-  const URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&hourly=snowfall,snow_depth&daily=snowfall_sum&timezone=America%2FNew_York&past_days=2&forecast_days=7&timeformat=unixtime";
-  const KEY = "wetterfrosch:snow:v1", FRESH = 30 * 60e3, MAX_AGE = 6 * 3600e3;
+  const URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=weather_code,is_day&hourly=snowfall,snow_depth&daily=snowfall_sum&timezone=America%2FNew_York&past_days=2&forecast_days=7&timeformat=unixtime";
+  const KEY = "wetterfrosch:snow:v2", FRESH = 15 * 60e3, MAX_AGE = 6 * 3600e3;
   const TZ = "America/New_York";
   const dateKey = ms => new Intl.DateTimeFormat("en-CA", {timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(ms);
   const localTime = ms => new Intl.DateTimeFormat("en-US", {timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"}).format(ms);
   const valid = n => typeof n === "number" && Number.isFinite(n) && n >= 0;
   const inches = (value, unit) => !valid(value) ? null : unit === "cm" ? value / 2.54 : unit === "m" ? value / .0254 : /^(inch|in)$/.test(unit) ? value : null;
   const amount = n => !valid(n) ? "—" : n > 0 && n < .05 ? "<0.1 in" : n.toFixed(1) + " in";
+  // WMO weather interpretation codes, with night-aware icons for clear skies.
+  const CONDITIONS = {
+    0:["Clear sky","☀️","🌙"],1:["Mostly clear","🌤️","🌙"],2:["Partly cloudy","⛅","☁️"],3:["Overcast","☁️"],
+    45:["Fog","🌫️"],48:["Freezing fog","🌫️"],51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Heavy drizzle","🌧️"],
+    56:["Light freezing drizzle","🧊"],57:["Freezing drizzle","🧊"],61:["Light rain","🌦️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],
+    66:["Light freezing rain","🧊"],67:["Heavy freezing rain","🧊"],71:["Light snow","🌨️"],73:["Snow","🌨️"],75:["Heavy snow","❄️"],
+    77:["Snow grains","❄️"],80:["Light rain showers","🌦️"],81:["Rain showers","🌧️"],82:["Heavy rain showers","🌧️"],
+    85:["Snow showers","🌨️"],86:["Heavy snow showers","❄️"],95:["Thunderstorm","⛈️"],96:["Thunderstorm with hail","⛈️"],
+    97:["Heavy thunderstorm","⛈️"],99:["Severe thunderstorm with hail","⛈️"]
+  };
+  function conditionAt(payload, now) {
+    const c = payload?.current;
+    const match = Number.isInteger(c?.weather_code) ? CONDITIONS[c.weather_code] : null;
+    const timestamp = Number.isFinite(c?.time) ? c.time * 1000 : NaN;
+    const age = now - timestamp;
+    if (!match || !Number.isFinite(age) || age < -5*60e3 || age > 60*60e3) return null;
+    return {label:match[0], icon:c.is_day===0 && match[2] ? match[2] : match[1], timestamp, age};
+  }
   function summarize(payload, now) {
     const h = payload?.hourly, d = payload?.daily;
     if (!Array.isArray(h?.time) || !Array.isArray(h.snowfall) || !Array.isArray(h.snow_depth) || !Array.isArray(d?.time) || !Array.isArray(d.snowfall_sum) || !Number.isFinite(payload.utc_offset_seconds)) throw Error("Incomplete snow response");
@@ -28,9 +46,9 @@
     return {depth, past: span(cutoff - 23*3600,24), next: span(cutoff + 3600,24), days, today};
   }
   // Export only for isolated unit tests; the live page remains browser-only.
-  if (typeof module !== "undefined" && module.exports) { module.exports = {summarize, inches, amount}; return; }
-  const current = document.getElementById("snow-current"), outlook = document.getElementById("snow-outlook");
-  if (!current && !outlook) return;
+  if (typeof module !== "undefined" && module.exports) { module.exports = {summarize, inches, amount, conditionAt}; return; }
+  const current = document.getElementById("snow-current"), outlook = document.getElementById("snow-outlook"), regional = document.getElementById("regional-current");
+  if (!current && !outlook && !regional) return;
   const element = (parent, tag, text, cls) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -50,8 +68,25 @@
     element(root,"h2",heading).style.marginTop = "4px";
     attribution(root);
   }
+  function renderConditions(snapshot, message, now) {
+    if (!regional) return;
+    const age = snapshot ? now - snapshot.fetchedAt : Infinity;
+    const c = age>=0 && age<=60*60e3 ? conditionAt(snapshot?.payload, now) : null;
+    const title = element(regional,"div",null,"condition-main");
+    if (c) {
+      const emoji = element(title,"span",c.icon,"condition-icon");
+      emoji.setAttribute("aria-hidden","true");
+      element(title,"span",c.label);
+      element(regional,"div",(c.age>30*60e3||age>30*60e3?"Last modeled condition":"Regional conditions (model)")+" · "+localTime(c.timestamp),"condition-source");
+    } else {
+      element(title,"span","—");
+      element(title,"span",message?.startsWith("Checking")?"Checking conditions…":"Current conditions unavailable");
+      element(regional,"div","Regional weather model · Open-Meteo","condition-source");
+    }
+  }
   function render(snapshot, message) {
     const now = Date.now(), age = snapshot ? now - snapshot.fetchedAt : Infinity;
+    if (regional) { regional.replaceChildren(); renderConditions(snapshot,message,now); }
     let s = null;
     if (snapshot && age >= 0 && age <= MAX_AGE) {
       try { s = summarize(snapshot.payload, now); } catch {}
@@ -109,7 +144,7 @@
     if (age>=0 && age<FRESH) {render(snapshot);return;}
     if (now-lastAttempt<5*60e3) return;
     busy=true;lastAttempt=now;
-    render(snapshot, snapshot && age<=MAX_AGE?"Refreshing saved model data":"Checking snow forecast…");
+    render(snapshot, snapshot && age<=MAX_AGE?"Refreshing saved model data":"Checking weather and snow forecast…");
     try {
       const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),12000);
       try {
