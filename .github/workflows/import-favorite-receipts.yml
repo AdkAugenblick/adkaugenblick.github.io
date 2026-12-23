@@ -1,0 +1,208 @@
+name: Import Favorite Receipts archive
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-favorite-receipts.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy and verify the published archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$(mktemp -d)"
+          cat > "$stage/checksums.txt" <<'CHECKSUMS'
+            da04921f6de7dac58caaf18430e49c7379343d123bd98ce7d802d2aaee291fcc  ./advertisements.js
+            07fd4dd11dcb48c1d182f36cfa3634ca8a6105c78ba7577df73f1dd82814dbac  ./app.js
+            90b17129d4828c50f791ed9667eed3dfc8d0b0058c26288bbb82656c2b3ec1c1  ./archive-data.js
+            a68627f014f9f69fc8c42a523a053d0d15461247b33a9ab8accab7c0ec7835f1  ./downloads/Favorite_Receipts_Advertisement_Index.csv
+            5d74221fc27d990f72ba62b5e7ec0b46049b2666257e67f8347f9dd892c29123  ./downloads/Favorite_Receipts_Archive.sqlite3
+            e529bb194b94a162ee6d6af5cf04e0c6fbba9447b4138ba730de998f10c1277f  ./downloads/Favorite_Receipts_Elizabethtown_Kindle.epub
+            6923e7794810ae1425defdd5a03edf5640cc1c939442b74a25f4f5ae072f5e8c  ./downloads/Favorite_Receipts_Elizabethtown_Web.pdf
+            d9d5a258ef561ce144c42a480dd5c06dcbc559e74571bf18d6ed7e8e79739163  ./downloads/Favorite_Receipts_Recipe_Catalog.csv
+            bb8bc42833cb5ce20290b21a678a9a1e79f1db754f908e8da74a89413db2c494  ./images/ads/A001.jpg
+            772a8810874f4a070fe47873d17faba027ad352034a0aef7f303e1aa4dd2f0a1  ./images/ads/A002.jpg
+            4f5fa4860fc3eae8fc816aaed79886580e4cd2f384d60dfb4db86faad28a6e61  ./images/ads/A003.jpg
+            628b1c35f43820fa994d92b999a4255c10a6b662046bf49088f9f3c6d437143a  ./images/ads/A004.jpg
+            0c491aa2d61e73510a149153d35ccbac876a968dc90d85f31269ce4b5ed4746a  ./images/ads/A005.jpg
+            d64f2bc6f297a401e401596e629b849044263bc1a488c9285925855b91cd19f4  ./images/ads/A006.jpg
+            4acc3650973e485cf8a329339704f8e1887d03e849f611be0b5fe16f42a69775  ./images/ads/A007.jpg
+            458a1823f0bab3154705ad9ee8a57b86d0c3171e97565a2b75d30b9c8226e712  ./images/ads/A008.jpg
+            45a644b3282d622efb7ad45999abe9fdd4afcb5d2f0bd45f1d4692e80b051c49  ./images/ads/A009.jpg
+            8b25b4ea328709774c8965ae17356144ea4a5850cb1c8ac0df743b62e7891b24  ./images/ads/A010.jpg
+            b6b8d2bfc8df99c2b3542e085a7e3b2636a59881ad00d4a8e505ebc1e7a9ffea  ./images/ads/A011.jpg
+            27552b4bd19babd8512f0a457326aedd93b0430ec489d74a55a65605e56db9e8  ./images/ads/A012.jpg
+            de186d13b17d57ef3284d376d5b4a2495bdcb0b679e318a01109737c35d98e1f  ./images/ads/A013.jpg
+            2661e79f467d57ce2f2b1017dc094c147c4fb796001fdfaa03e3adc3e7f38e18  ./images/ads/A014.jpg
+            63ec4f06b6bf42ff387b0ca7b8e54deb8f100031412c7d541c636b709809a20b  ./images/ads/A015.jpg
+            25f15655deb899616b9fb010ca39991d06e4dff0e20cedf53e4d847df63ff02c  ./images/ads/A016.jpg
+            efeb605d5b200304190ebe8523645ea369b8ec8df4a158e011be22a63010ca33  ./images/ads/A017.jpg
+            dc16ef86940921b82f17bc8d7c8081b0abc0cc47e46037013ab7ba9799a4f6d9  ./images/ads/A018.jpg
+            04e5fe8247017ed5a2f8c0f2d41039ff70f6894a4b5affd6313d9452502e34c8  ./images/ads/A019.jpg
+            5bcd101ab5e9d8203a6c23982eaa083f5449f030c10435e934205b5536de0e65  ./images/ads/A020.jpg
+            ff7ff52740f52dcb4217b733717e95d2f9ee60ce015e90c74d5f27abebfac4c2  ./images/ads/A021.jpg
+            243f2d068638df888879aeb70625bbfb566bf96f8527832122929a2ace235978  ./images/ads/A022.jpg
+            ef304aafba6ac03957fc5f7753ba4c3482ea2062d92d1229a6b610e5aa72a66c  ./images/ads/A023.jpg
+            f357281861dee734861a7eb5f33ed0d45eb22724ca15b12fd3c529b562a420ae  ./images/ads/A024.jpg
+            3e910a47bb42a0f460d177b7ab2e5afcbb6d506bc58be98a5113cceb3795b282  ./images/ads/A025.jpg
+            69e6097fb18dbc2f5ba8a9abca687f9bf8b1312d56bd1d6a7e7477738cb592c5  ./images/ads/A026.jpg
+            ad3dabea1f1c717006ca11e3f4d17e5fa07551391f8b211152080703d68fea6b  ./images/ads/A027.jpg
+            d951d895e3f262879657848e4f595d5e022d1be82abf26b51b6fa1be3469fe70  ./images/ads/A028.jpg
+            3aa92a879646d45b43450fe4869a1d4bd2541493b89ae61b2b0e39779db99fa3  ./images/ads/A029.jpg
+            f6a34e835ecddef060eab0423a0157249d645861f8ad6792fbe3065895bfd9a5  ./images/ads/A030.jpg
+            caef7559c04083ab47cde85cc32f48bd940812a53fa2d94b6fb5b034a9178308  ./images/ads/A031.jpg
+            06fcaafef2e0e8a43627241f6d529f08240d541d020233304569832abc40fe07  ./images/ads/A032.jpg
+            c0c6032b1a32b65e73df5918aa2ae2d177903b9381e0109110920c97a4aeb6b7  ./images/ads/A033.jpg
+            c23a905782c4313643267e3294c557827f64ca6545290db083e54742eae51120  ./images/ads/A034.jpg
+            4decd8c833a9428e51774425fad91afe4b2f32711d0c05c21f8a1babd97bbdf6  ./images/ads/A035.jpg
+            1c1b7cfad39bfda9f11ef136c040bd6daa765abb471447e5f14a503f26556818  ./images/ads/A036.jpg
+            80b3fc298314fdeb86f8775a78cabeedaea2248235df6c5277a8a2b9415f08c6  ./images/ads/A037.jpg
+            a0820a7f99db6162b63961df3ab9bc0223ad4afab2b2bc09bdd06ccce77d7515  ./images/ads/A038.jpg
+            db0db9c8dd372fbf71e18d50245e8b7eefcbc7b6ad0da3736c800e6b2c0939db  ./images/ads/A039.jpg
+            94051eb6e36ce07141ae924c1c2b6ed3cbefd4951ea88506d91a289ae8fbc20d  ./images/ads/A040.jpg
+            33b7c30e08f3edf12601fcb8cbe7c4b3f378dd24335c06bb4de6d6ae7528ac24  ./images/ads/A041.jpg
+            22c863d69a7dad8fc51e6ad8491f55014f326e521d5f5502832397c2acfd6592  ./images/ads/A042.jpg
+            ae5483f6c20a53c3b0131a3f2a4cafd1ae15ea1c0782944f7fb20900e66ded20  ./images/ads/A043.jpg
+            c41795c2b9389df06221dfd90cdd4d4c17032cc9e569bcbb6bbe7ae82c70b690  ./images/ads/A044.jpg
+            5ce5849c64b2a143b1a7780cfb7aa349f0cbe873ec3b95b7f405821d6eb82d02  ./images/ads/A045.jpg
+            0beba0d244af2f6cb912febbfeae248afb5c9554bfd4aaa1243c90be8ea78904  ./images/ads/A046.jpg
+            915fc5d6e74fc1004d4f0ade7e9f2f25ed0a86ca41fdbd20a64b5d61d6536953  ./images/ads/A047.jpg
+            596ea5837bc721b9756e2bef44f6ab025e108d9c63bd211e3f8f92d3a59e2618  ./images/ads/A048.jpg
+            bfe0945ff25845db7f0d163b46dd66110575c50c16ac4d6ce61e43bf43cb1477  ./images/ads/A049.jpg
+            93a3f1333ac112ef6d75adab9db1e8875752ac3593b7620af4c76f6891971ccd  ./images/ads/A050.jpg
+            ec5ab4af407d2c394710e7487fad70dcf19256a374715f660b92bf50797fda8a  ./images/ads/A051.jpg
+            368c3f8a55f8be75162a1d2556fde66f644f490ab1b938d234e7f881fc7fdb04  ./images/ads/A052.jpg
+            f3784f2d377bf2aed01b53cc6f583d29cf2826e06b4adb0776bc93cb42943191  ./images/ads/thumbs/A001.webp
+            c5a3a82b2d47b058db00e834497f4101626d1452828c2c72f2ef0f3d1d8e8947  ./images/ads/thumbs/A002.webp
+            c828d9d9ac5fecf6e4cc3caba0eb6b147bf59ad9bcb24254c318234a03ece6af  ./images/ads/thumbs/A003.webp
+            92f98e3a44eba41ee411301b9b627261f4c661f10d4f09efa18827311c7c4e24  ./images/ads/thumbs/A004.webp
+            fa02f2684878f1d5a906564fa0bedfedc3e74534a6ebaa2a3e25ecbe6a650498  ./images/ads/thumbs/A005.webp
+            4fed9360b42d7edcda7853b0fb09b350b78669d90a70b7e5e517c09dbbdb344d  ./images/ads/thumbs/A006.webp
+            bf5330c638c307196a636660e2e3574515b19e33e7029956d2491ee44d3fe818  ./images/ads/thumbs/A007.webp
+            46f57b42f1fc5d905a3628a21f2224d29cd2281fd2e2cb0620dd3a414198a1e6  ./images/ads/thumbs/A008.webp
+            6737106992478949e215fe3e87c4ef68bbcff62739c7fcea37f530813e68a355  ./images/ads/thumbs/A009.webp
+            8136554c0691e9d4886e2917f0e05c395383bd37f4edb9bb4b609035612b37e6  ./images/ads/thumbs/A010.webp
+            6cf41bb772e6573e62f4c1fd2e327330222a89584b0f70e3f94121951dadd070  ./images/ads/thumbs/A011.webp
+            6b89bcdbac294bc4cd2630481c9c9023261f93bd32feeb936c4669861a293d4b  ./images/ads/thumbs/A012.webp
+            3001ffdedeb950241ec129bcb0a287e18971e2043fb57dfcd8ea347bf38ab8a5  ./images/ads/thumbs/A013.webp
+            cdbfc307eb6bf41d4b2659e8ad523e4b59afc579eb88950fc4059296d930d8d6  ./images/ads/thumbs/A014.webp
+            9bd7e79e6fb4608b368c92dfd5807b9c354e946aacd71642fb351fe8f56b95c1  ./images/ads/thumbs/A015.webp
+            8669ead1c19b434bfc493e0a8b31b22786629bf47abe532c58186ff79466201f  ./images/ads/thumbs/A016.webp
+            7ed22c4d61d02b3d3a34af61dd6c2f7928e7dea5d10cc5e53789b4d9c38ec544  ./images/ads/thumbs/A017.webp
+            e87a75c5e14e0648a879359aba10cb43b7adb06ab6723c3afb2e71577c7e1029  ./images/ads/thumbs/A018.webp
+            6ca89c27166b3884d0faff2e3f0e6c2870696c54c84e4b0f57ad02287ab22644  ./images/ads/thumbs/A019.webp
+            061a2057430d7e38cc8d484d5fd51b6375af98c64df6618ea2f5e1465ada285a  ./images/ads/thumbs/A020.webp
+            43eab093cc63dd2db03ff34671cd7073779977f7b63847f960f5f8afab9a343d  ./images/ads/thumbs/A021.webp
+            06b8650dff6c321d4d79225f72869dbfaf3580b19f75ac8f0dfbd0fb672b70a1  ./images/ads/thumbs/A022.webp
+            b315be5e3e3c3dbaf2c5d2e21d082e5a3585ad7c8db099e38c5a61f8df07ad93  ./images/ads/thumbs/A023.webp
+            ecf01335028fb9f86a6050d99caac78e2d2919f58940ce3fc449b96dcd482e8e  ./images/ads/thumbs/A024.webp
+            a16dbe47a2756a3ed9372e73052f6f14f072e2df38bf4258c1722957e7be3390  ./images/ads/thumbs/A025.webp
+            c6d46f4532c106d456d79489f2fcbeaee14e1ef11ac85ec10d0f2f868b0b1d2a  ./images/ads/thumbs/A026.webp
+            2aaea9dbb5c3953f6fdc18253d729ddf62627e3cc3aa8409462ad4a28654f644  ./images/ads/thumbs/A027.webp
+            d4d1b7abd842e1738c206a7be82c809861e865731562ab495794756517fc9bd5  ./images/ads/thumbs/A028.webp
+            8f9b14182e2407e64353e82b5085d7fc413bff9dbeab4d33996bee2ae4a2b8d5  ./images/ads/thumbs/A029.webp
+            ea665ddeb87b7cd726b4807ca38b4d42a677c53cdaefeaec0397ca4bc37ebea8  ./images/ads/thumbs/A030.webp
+            82acd677e1cb76c213a1815dae983fe46de0e1cec59e106171ba8b693280ca15  ./images/ads/thumbs/A031.webp
+            55fa26b83a5cbe4d7c6524b4c61e3a9ce3ab87b27cdc272c7b46fd7062c9413a  ./images/ads/thumbs/A032.webp
+            fbe4db654027a60c0cce654f071cad270c4d2aa134dc57527ecb6ef87eb6e757  ./images/ads/thumbs/A033.webp
+            794f04aedc5f98dee4143a32a2466fdb33db71f224ed89d31222664dcc1d668e  ./images/ads/thumbs/A034.webp
+            47410a28fa757502146eac592afb34e202a66d211cec807a7ae05ba57f4c9f3b  ./images/ads/thumbs/A035.webp
+            7a29eaf92a9eecc7c388f5b8979b4de2b3dc92f1c14fbb49f162d39e08a7d4a0  ./images/ads/thumbs/A036.webp
+            5bcc952b6d3e9bc475236b4c24639cefa6c9009149dacf2ecfb9fe5e581f84ea  ./images/ads/thumbs/A037.webp
+            053c6829c8783b9f808f40e9c559740380089f904e589c8654f6bf0a538bc3a4  ./images/ads/thumbs/A038.webp
+            5ee66676326ee114fee9dda7236cf8c84e633c6314390f2d990847b536e6d7fa  ./images/ads/thumbs/A039.webp
+            a411044999d4b302b11562b068f639fe83445a0cabc0742a691bf8d080b67bac  ./images/ads/thumbs/A040.webp
+            ebee3642a2173a9f084720e7284a7a3845181f3fa03390cbf9c6231b10ccfed3  ./images/ads/thumbs/A041.webp
+            484e1578c1903bf910d4c880c440613d5934658256a33dcea644dc16e188d86c  ./images/ads/thumbs/A042.webp
+            73a188df243ea4ad2263954c40faac6d7b1e16481df707788574a740cea8234d  ./images/ads/thumbs/A043.webp
+            cf7ad211017906d19fc3282c5721d336f1fbaf9606164f5abe2bf9fe7d9e8b30  ./images/ads/thumbs/A044.webp
+            c9625352c6ab8d84fa8aba54f3b5b24b6ef093d9db5099fedfc4e7c062954c1e  ./images/ads/thumbs/A045.webp
+            64639a472185313a4c340c7873d742af3ab17cad0bdaacb2a0c23465b91c77c9  ./images/ads/thumbs/A046.webp
+            bf1e10f4336d1825612f5f53d9de342b38c6585690686670e5051452c4560b8e  ./images/ads/thumbs/A047.webp
+            b4e85cc87f6eafe2b92dc544cf643bdd5291cb60c2f7c5cf99316eda4fc6021f  ./images/ads/thumbs/A048.webp
+            5895aeab7a1f83bcb2a2cd03b58dccdb021479c40df6b4da15cf21252f711ee7  ./images/ads/thumbs/A049.webp
+            405fbf6f7619efb63c6e4767d300cfc3aaa66961b416753b339001cd93451711  ./images/ads/thumbs/A050.webp
+            82a7d0c6a36e0fca7f053eb6f96fe7dc9fe3a5489f44b74c4f37c3a4e8a1f352  ./images/ads/thumbs/A051.webp
+            b39ad596b0c64297f7e8e351a263a54db64962054bf49f16910ee04e048926a7  ./images/ads/thumbs/A052.webp
+            5ecb7c0e6e4c357d597b974b4af855552b524ffba3c0b914aebcb48cc9107b19  ./images/church-frontispiece.jpg
+            ade3dff783040d29a0e533a408bcecfdbf7a0bfcc701cdd9bf8ad0f226a4c179  ./images/spread-001.jpg
+            4e0d84a263e955ab9d2c7fe8e0dba456144100c600ad491a4b8037099f495b12  ./images/spread-002.jpg
+            8d908615f667c9e6ba7df9bf70890a087de66682dcd81475402e8f4e3bdd762b  ./images/spread-003.jpg
+            26fd5cd4071dd0b6b5346bc5095b27e16d85b4c5dca54d0d414769bc8e459f1a  ./images/spread-004.jpg
+            fb3eb27d9b154206dd07b7ef51a508fbc9a2be2ef9278a9c358f220bba56e344  ./images/spread-005.jpg
+            ad3302105f7af70403aa146b345cdf381944a89a8ad92f1fa57ca3ff27abd98e  ./images/spread-006.jpg
+            cf52e650bdffbb5e70b302b31480584dad5136aa3eb5b5b19b93f1603bfd7fde  ./images/spread-007.jpg
+            0023589535578f321059096c93993fa2005ddcda25905eeb4a7685b1a216382a  ./images/spread-008.jpg
+            9e47b229fe91c2d90af3b568fcca559aa4106f2475e8eeda0e1c065e89358497  ./images/spread-009.jpg
+            65e784413bb09deaf9eed04fb2ef0c3fbfc7973c55356166b52e452147d804ad  ./images/spread-010.jpg
+            f27d0d7bd24b14d8bf7c22afc41b27bf3b22b99fa03934d368904d14d06a6706  ./images/spread-011.jpg
+            e50ace08aac1f3a448f89ca7feb5811a9b25a771f80441db2728056e97d87ec0  ./images/spread-012.jpg
+            1bd8d66c62b79a0068cd96a111c8b6dd32ea7ab4ec9a6ab1028f0676861375d6  ./images/spread-013.jpg
+            a04c9ae5ca663d51b11134a7755a9a496b11b95e80e829a3c30a3bf3cabef21f  ./images/spread-014.jpg
+            7cb4bacc7b9c178867e78e67dddcb42a70e3a112444b6fd3c0e4367d7749e3c7  ./images/spread-015.jpg
+            253e7240914273e7434dc195840da19205129a76e183621349c0b2bbcaceb14c  ./images/spread-016.jpg
+            5b93c036df4b0d83a35586acb828875c72021ad2efe03c9c279c4d4845b86dd9  ./images/spread-017.jpg
+            faff3ac1a9132a815cc2cda1e49ecda0163a3cf257cd16d81451f9632e745b88  ./images/spread-018.jpg
+            6feb637d9929a79a693bf90ae756e1e750812601531d7823d4a406cdbde6b077  ./images/spread-019.jpg
+            6238a99a8776ce3d1a9e9cda6f623946d811a3bdfc175b1f85fa8834f613dec3  ./images/spread-020.jpg
+            be9549c090d4df6821f13d8adfe5f1c6901128d9c0922add74e774c026853426  ./images/spread-021.jpg
+            1e0ca0ef462b08c5f715bc07780499ec6a497f18a07f246c4511914786ed2a7d  ./images/spread-022.jpg
+            0af0374192434387ff5240e9fef45c2a74b7cc235ede947999be9ba0f1641dd3  ./images/spread-023.jpg
+            d964a95bafe14c7d3540f1121b3983e0927e581470aa78b8fc0a4fe38ce829b2  ./images/spread-024.jpg
+            559275e51c9d472fd7a285665837323abbecc68cc2e60f518a2dfb4e86830711  ./images/spread-025.jpg
+            c5049383f19083bfab6e50c9ae6ff5052c5d4056ed824be10aa84d6862b90d1a  ./images/spread-026.jpg
+            3997aa1ad69116c43f0642695e5fbcd8584cf2372a0e1f1ba1b59188fb70a926  ./images/spread-027.jpg
+            9277190e6cd87f0d51c34846d712358e5c74758b5a17cf0b817b4a3bd3ab7c5e  ./images/spread-028.jpg
+            fc2a74fd7482fb1b3c92f3a1773159efe0495ca100a1dc6c0278b3cee4f88504  ./images/spread-029.jpg
+            1c3ac04d615ed204e6918ae451ef6898e5b47290852b354fb6e237d978364f4d  ./images/spread-030.jpg
+            cde42ba100cce5c3c51405d6d8d89e7913909d5c2613948d7c90e037177144e9  ./images/spread-031.jpg
+            c58df6b026ce9bde97d6f188408bbeb90b5ab605d4fcb88d8a4b1cf07dda67c1  ./images/spread-032.jpg
+            45f436e8437b4b6dda28f714895bb7193a3a5b182759101c524091240826e489  ./images/spread-033.jpg
+            19d1f1ef79fe8f90d7b1c61406a30811bd183a80335d8a71c9796e510306f8b7  ./images/spread-034.jpg
+            b94a8bdf6d07d0190481edf6075300a62c50c8a5a73f4395288db19dab15a091  ./images/spread-035.jpg
+            bd7a57b43f0aac74db81febd76f1ea382154dee82134cfd0f6bb0e3a49ebe440  ./images/spread-036.jpg
+            1e70d6d0a3e6d2cd34a68416f0bdebc23622244e52f0056649139c52d0d7ddbb  ./images/spread-037.jpg
+            06755d0acd730ba83ac6347bb263e0bb320a0dde0b86c75c7e425c3f28e453ad  ./images/spread-038.jpg
+            8a728c3583eb40439f0afbd5b1d5eba0d600597a7f994d5e1609a746778a26ee  ./images/spread-039.jpg
+            d110878299ee31785f6cf0c19dbe7bd1f10ad06ab6a649ff1baf0134af3e7ebc  ./images/spread-040.jpg
+            0b6f21c2d2a87719bf6fe2d6fd23fabd841763b3ac7d5dfa36cb601d3e4ef7ff  ./images/spread-041.jpg
+            8dc046c06d1a4636acef55e7b479c727cc90c4620185d8fee3dd8f7ca48b62db  ./images/spread-042.jpg
+            cc42c1f2fb87195fd37c2143a52d30ab70f502a265d1c6be92823ac52943b59d  ./images/spread-043.jpg
+            bcd090285e37bf354a7da4a4a7c18a777fcaf254b2e3a7f879c58e45cc0fffc1  ./images/spread-044.jpg
+            f2f49af0b42f634c18a7703d522322b6d30f4d0055de7065152ef15676616919  ./images/spread-045.jpg
+            bc957de2341ed3f384c607aeeec7ae12dcdcaf8bc92f947fa376200b22a44033  ./images/spread-046.jpg
+            59dc1c64dfd417a40087be4ebc5bbfc58a5a3f1123e684d96435b86ed6c8a5b3  ./images/spread-047.jpg
+            0d8b20aab3e6146dee513891518abb5533a5ebaa76e32309f24fb92f6762da96  ./images/spread-048.jpg
+            3d96c0f614244f6485dba8b7d269f7624c28554d9b603ce9aed752cb707fba19  ./images/spread-049.jpg
+            d5b6c8dc4841d5b32bd00e5a3c0b3e22717fb001dad2c6eed5aaf8945d82be42  ./images/spread-050.jpg
+            c5fc35a45308ff365f70c0fc742c311d94bc944d14a970fc0b679f9d4ed47104  ./images/spread-051.jpg
+            115880a0336f748291eb7af8488d55e68eabf8cf7ab827b89804b3d6d91dbe17  ./images/spread-052.jpg
+            4b4ca1992c6cb9c117b829c2831a9a3dbcb3acd3554d51f505791ccad60ad8a0  ./images/spread-053.jpg
+            dd24a5f5c89dd1d44ffa73bd89a35291c294f2dc12d01ee72162fbcc0fb56286  ./images/spread-054.jpg
+            2f175f72e87756cffa1c05736d01443de782eb58568405312fc35d867dc705c9  ./images/spread-055.jpg
+            9f56a66e4effa833d9523f9f02e0d35b8dd35ddc9e12bc64e9b4bb69be17f0fe  ./images/spread-056.jpg
+            7863cf6cec5fe3e39c8b786f480c0999e46a6305d5bd4fef0424442dfc7c7eb1  ./images/spread-360.jpg
+            6d38f175540324a8602fb958468660ab25f9a26c3b5d9e288bf4312d0bcd3e4e  ./index.html
+            b75bf375a8f9f241794056aab603fa673d3f7ee5ef679cfef79f0ce2abee98d8  ./style.css
+          CHECKSUMS
+          cd "$stage"
+          while read -r hash path; do
+            mkdir -p "$(dirname "$path")"
+            curl --fail --silent --show-error --location --retry 3 --max-time 120 --output "$path" "https://favorite-receipts-elizabethtown.wellbadger7.chatgpt.site/${path#./}"
+            printf '%s  %s\n' "$hash" "$path" | sha256sum -c -
+          done < checksums.txt
+          rm checksums.txt
+          cd "$GITHUB_WORKSPACE"
+          cp -R "$stage"/. favorite-receipts/
+          git add -- favorite-receipts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Host complete Favorite Receipts archive on ADK Augenblick"
+          git pull --rebase origin main
+          git push origin HEAD:main
