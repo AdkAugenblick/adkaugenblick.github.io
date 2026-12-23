@@ -123,3 +123,6 @@ html.scan-open{overflow:hidden}
 .scan-canvas img{display:block;max-width:none;max-height:none;object-fit:contain;box-shadow:0 3px 12px #0003}
 .scan-dialog [hidden]{display:none!important}
 @media(max-width:680px){.scan-dialog{width:calc(100vw - 12px);height:calc(100dvh - 12px);border-radius:6px}.scan-heading h2{font-size:17px}.scan-header{padding:10px;gap:8px}.scan-close{padding:6px 10px;min-height:40px}.scan-tools{padding:8px;gap:7px}.scan-tools .button{font-size:12px;padding:7px 9px;min-height:38px}.scan-tools .textlink{margin-left:0}.scan-zoom .smallnote{font-size:11px}}
+
+/* Preserve the page silhouette; the tablecloth becomes transparent in clean view. */
+.reader-stage img.book-cleaned,.scan-canvas img.book-cleaned,.history-photo img.book-cleaned{box-shadow:none;border:0;border-radius:0}

@@ -4,10 +4,26 @@
   const $=id=>document.getElementById(id);
   $('recipeTotal').textContent=recipes.length;
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+  // Clean view follows the book’s paper edges without changing the original JPEG.
+  const bookMasks=window.BOOK_SCAN_MASKS||{};
+  const maskFor=src=>bookMasks[String(src||'').split('/').pop().split('?')[0]];
+  const setBookMask=(img,src,clean=true)=>{
+    const outline=clean&&maskFor(src);
+    img.style.clipPath=outline||'';
+    img.classList.toggle('book-cleaned',Boolean(outline));
+  };
   // The same fit-to-window viewer serves book pages, recipe sources and advertisements.
   const scanDialog=$('scanDialog'), scanStage=$('scanStage'), scanImage=$('scanImage'), scanToggle=$('scanToggle');
   const zoomLevels=[1,1.5,2,3,4];
-  let scanState=null, scanZoom=0, wholeSpread=false, returnFocus=null;
+  const scanCrop=$('scanCrop');
+  let scanState=null, scanZoom=0, wholeSpread=false, returnFocus=null, cleanScan=true;
+  function syncScanCrop(){
+    const source=wholeSpread?scanState.spreadSrc:scanState.src;
+    const available=Boolean(maskFor(source));
+    setBookMask(scanImage,source,cleanScan);
+    scanCrop.hidden=!available;
+    scanCrop.textContent=cleanScan?'Show untrimmed photo':'Hide tablecloth';
+  }
   function sizeScan(){
     if(!scanDialog.open||!scanImage.naturalWidth||!scanImage.naturalHeight)return;
     const w=Math.max(1,scanStage.clientWidth-24),h=Math.max(1,scanStage.clientHeight-24);
@@ -20,7 +36,7 @@
     if(scanZoom===0){scanStage.scrollTop=0;scanStage.scrollLeft=0;}
   }
   function setScanMode(whole){
-    wholeSpread=whole;scanZoom=0;
+    wholeSpread=whole;scanZoom=0;cleanScan=true;
     const source=whole?scanState.spreadSrc:scanState.src;
     const caption=whole?scanState.spreadLabel:scanState.caption;
     $('scanCaption').textContent=caption||'Original photograph';
@@ -28,6 +44,7 @@
     scanImage.style.width='1px';
     scanImage.style.visibility='hidden';
     scanImage.src=source;
+    syncScanCrop();
     $('scanZoomOut').disabled=true;
     $('scanZoomIn').disabled=false;
     $('scanZoomStatus').textContent='Fit';
@@ -53,6 +70,7 @@
   $('scanZoomOut').addEventListener('click',()=>{scanZoom=Math.max(0,scanZoom-1);sizeScan()});
   $('scanFit').addEventListener('click',()=>{scanZoom=0;sizeScan()});
   scanToggle.addEventListener('click',()=>setScanMode(!wholeSpread));
+  scanCrop.addEventListener('click',()=>{cleanScan=!cleanScan;syncScanCrop()});
   $('scanClose').addEventListener('click',()=>scanDialog.close());
   scanDialog.addEventListener('click',e=>{if(e.target===scanDialog)scanDialog.close()});
   scanDialog.addEventListener('close',()=>{document.documentElement.classList.remove('scan-open');scanImage.removeAttribute('src');if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});});
@@ -66,6 +84,7 @@
     const s=spreads[current];
     select.value=String(current);
     $('readerImage').src=s.image;
+    setBookMask($('readerImage'),s.image);
     $('readerImage').alt=s.label+' · original photograph';
     $('fullImage').href=s.image;
     $('openFull').href=s.image;
@@ -80,6 +99,7 @@
   select.addEventListener('change',()=>showSpread(select.value));
   document.querySelectorAll('[data-spread]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();let i=spreads.findIndex(s=>s.id===Number(link.dataset.spread));if(i>=0)showSpread(i,true)}));
   showSpread(0);
+  document.querySelectorAll('.history-photo img').forEach(img=>setBookMask(img,img.getAttribute('src')));
   const cats=$('categoryList');
   const title=$('categoryTitle'), count=$('categoryCount'), list=$('recipeList');
   const categoryButtons=new Map();

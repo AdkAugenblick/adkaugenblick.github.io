@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Explore Favorite Receipts, a historic cookbook from the Congregational Church in Elizabethtown, New York. Edited by the Ever Ready Club.">
 <title>Favorite Receipts — Edited by the Ever Ready Club</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=book-edges-1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -126,13 +126,15 @@
         <span class="smallnote" id="scanZoomStatus" aria-live="polite">Fit</span>
       </div>
       <button class="button secondary" id="scanToggle" type="button" hidden>View whole spread</button>
-      <a id="scanDownload" class="textlink" href="" download>Download image</a>
+      <button class="button secondary" id="scanCrop" type="button" hidden>Show untrimmed photo</button>
+      <a id="scanDownload" class="textlink" href="" download>Download original image</a>
     </div>
     <div class="scan-stage" id="scanStage" tabindex="0" aria-label="Photograph. Scroll to pan when zoomed."><div class="scan-canvas"><img id="scanImage" alt=""></div></div>
   </div>
 </dialog>
 <script src="archive-data.js"></script>
 <script src="advertisements.js"></script>
-<script src="app.js"></script>
+<script src="scan-crops.js?v=1"></script>
+<script src="app.js?v=book-edges-1"></script>
 </body>
 </html>
