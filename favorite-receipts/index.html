@@ -4,14 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<script>
+try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;}catch{}
+</script>
 <meta name="description" content="Explore Favorite Receipts, a historic cookbook from the Congregational Church in Elizabethtown, New York. Edited by the Ever Ready Club.">
 <title>Favorite Receipts — Edited by the Ever Ready Club</title>
 <link rel="stylesheet" href="style.css?v=book-edges-2">
+<style>
+:root[data-theme="light"]{color-scheme:light;--bg:#f8f4e9;--surface:#fffbf2;--band:#eee8d9;--ink:#20352c;--muted:#5c655a;--line:#d7cebb;--accent:#476143;--action:#254a36;--action-text:#fff9ed;--gold:#8a693f;--shadow:0 16px 35px #3b302223;--focus:#a15d29;--stage:#dfd6c2}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17221e;--surface:#202e28;--band:#1b2923;--ink:#f0e7d3;--muted:#c0c7b7;--line:#425348;--accent:#9eb89b;--action:#aec8a9;--action-text:#183226;--gold:#d1b47a;--shadow:0 16px 35px #0005;--focus:#f0c675;--stage:#101a16}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font:26px/1 Georgia,serif;cursor:pointer;margin-right:-14px}
+.theme-toggle:hover{background:var(--band)}
+.theme-toggle[hidden]{display:none}
+@media(max-width:900px){.theme-toggle{margin-right:0}}
+@media(max-width:680px){.navshell{grid-template-columns:44px minmax(0,1fr)}.theme-toggle{grid-column:1;grid-row:1}.brand{grid-column:2;grid-row:1}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
   <div class="navshell">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme" hidden>☾</button>
     <a class="brand" href="#top"><span class="brand-main">Favorite <i>Receipts</i></span><span class="brand-small">Ever Ready Club</span></a>
     <nav aria-label="Main navigation"><a href="#book">Original book</a><a href="#recipes">Recipes</a><a href="#contributors">Contributors</a><a href="#advertisements">Advertisements</a><a href="#downloads">Downloads</a></nav>
   </div>
@@ -137,5 +150,28 @@
 <script src="scan-crops.js?v=2"></script>
 <script src="app.js?v=book-edges-2"></script>
 <script src="book-downloads.js?v=1"></script>
+<script>
+(() => {
+  const root=document.documentElement,button=document.getElementById('themeToggle');
+  const system=window.matchMedia('(prefers-color-scheme: dark)');
+  const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':system.matches;
+  const refresh=()=>{
+    const dark=isDark(),label=dark?'Switch to light mode':'Switch to dark mode';
+    button.textContent=dark?'☀':'☾';
+    button.setAttribute('aria-label',label);
+    button.title=label;
+  };
+  button.addEventListener('click',()=>{
+    const theme=isDark()?'light':'dark';
+    root.dataset.theme=theme;
+    try{localStorage.setItem('fav-receipts-theme',theme);}catch{}
+    refresh();
+  });
+  if(system.addEventListener)system.addEventListener('change',refresh);
+  else if(system.addListener)system.addListener(refresh);
+  refresh();
+  button.hidden=false;
+})();
+</script>
 </body>
 </html>
