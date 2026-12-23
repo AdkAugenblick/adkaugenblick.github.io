@@ -1,2 +1,138 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Favorite Receipts — Elizabethtown Heritage Archive</title><meta http-equiv="refresh" content="0;url=https://favorite-receipts-elizabethtown.wellbadger7.chatgpt.site"><link rel="canonical" href="https://favorite-receipts-elizabethtown.wellbadger7.chatgpt.site"><style>body{font:18px/1.6 system-ui,sans-serif;margin:3rem auto;max-width:40rem;padding:0 1.5rem;background:#f8f4e9;color:#20352c}h1{font-family:Georgia,serif;font-size:2.6rem}a{color:inherit}@media(prefers-color-scheme:dark){body{background:#17221e;color:#f0e7d3}}</style></head><body><h1>Favorite Receipts</h1><p>Explore the Elizabethtown Heritage Archive, preserved by Adirondack Augenblick.</p><p><a href="https://favorite-receipts-elizabethtown.wellbadger7.chatgpt.site">Open the cookbook archive</a></p></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Explore Favorite Receipts, a historic cookbook from the Congregational Church in Elizabethtown, New York. Edited by the Ever Ready Club.">
+<title>Favorite Receipts — Edited by the Ever Ready Club</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="navshell">
+    <a class="brand" href="#top"><span class="brand-main">Favorite <i>Receipts</i></span><span class="brand-small">Ever Ready Club</span></a>
+    <nav aria-label="Main navigation"><a href="#book">Original book</a><a href="#recipes">Recipes</a><a href="#contributors">Contributors</a><a href="#advertisements">Advertisements</a><a href="#downloads">Downloads</a></nav>
+  </div>
+</header>
+<main id="main">
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <p class="eyebrow">Elizabethtown, New York</p>
+    <h1>Favorite<br><em>Receipts</em></h1>
+    <span class="rule"></span>
+    <p class="lede">Edited by the Ever Ready Club</p>
+    <p>Contributed by the Ladies of the Congregational Church, Elizabethtown, New York.</p>
+    <div class="buttons"><a class="button primary" href="#book">Open the original book</a><a class="button secondary" href="#downloads">Get the e-book</a><a class="button secondary" href="#advertisements">Browse advertisements</a></div>
+    <p class="date-note">Estimated circa 1905; exact publication date unknown. <a href="#history">Explore the dating evidence.</a></p>
+  </div>
+  <figure class="hero-image church-feature"><a class="church-crop" href="#book" data-spread="3" aria-label="View the original church photograph and title page"><img src="images/church-frontispiece.jpg" alt="Congregational Church, Elizabethtown, New York, as printed in the cookbook"></a><figcaption>Congregational Church, Elizabethtown, N.Y. — original frontispiece</figcaption></figure>
+</section>
+<section class="stats" aria-label="Collection overview">
+  <div><strong>78</strong><span>Numbered pages preserved</span></div>
+  <div><strong id="recipeTotal">382</strong><span>Catalog entries</span></div>
+  <div><strong>27</strong><span>Catalog categories</span></div>
+  <div><a href="#advertisements" class="stat-link"><strong id="adTotal">52</strong><span>Historical advertisements</span></a></div>
+</section>
+<section class="section wrap" id="book">
+  <div class="section-head"><div><p class="eyebrow">The photographic collection</p><h2>Turn the pages</h2></div><p>Read the book exactly as it survives, including its worn paper, advertisements and loose handwritten receipt.</p></div>
+  <div class="reader">
+    <div class="reader-toolbar">
+      <button id="prev" type="button" class="button secondary">Previous</button>
+      <label class="jump"><span class="sr">Select an original spread</span><select id="spreadSelect"></select></label>
+      <button id="next" type="button" class="button secondary">Next</button>
+    </div>
+    <div class="reader-stage"><a id="fullImage" href="images/spread-001.jpg" target="_blank" rel="noopener" aria-label="View original photograph fitted to the window"><img id="readerImage" src="images/spread-001.jpg" alt="Original front cover"></a></div>
+    <div class="reader-footer"><span id="spreadStatus" aria-live="polite">Original front cover</span><a id="openFull" href="images/spread-001.jpg" target="_blank" rel="noopener">View photograph</a></div>
+  </div>
+</section>
+<section class="section band" id="recipes">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">The catalog</p><h2>Recipe collection</h2></div><p>Browse the original sections, tap a recipe to read its transcription, or open the photographed page.</p></div>
+    <div class="reading-tools">
+      <div class="text-size-control" role="group" aria-label="Reading text size">
+        <span class="text-size-label">Text size</span>
+        <button class="text-size-button" data-size="down" type="button" aria-label="Decrease reading text size">A−</button>
+        <button class="text-size-reset" data-size="reset" type="button" aria-label="Reset reading text size to normal" title="Reset to normal size">100%</button>
+        <button class="text-size-button" data-size="up" type="button" aria-label="Increase reading text size">A+</button>
+      </div>
+    </div>
+    <div class="directory">
+      <div class="category-nav"><h3>Categories</h3><div id="categoryList" class="category-list" aria-label="Recipe categories"></div></div>
+      <div class="results"><div class="results-head"><div><h3 id="categoryTitle">Soups</h3><p id="categoryCount" class="smallnote"></p></div><button id="expandRecipes" class="button secondary" type="button">Show all text</button></div><div id="recipeList"></div></div>
+    </div>
+  </div>
+</section>
+<section class="section wrap" id="contributors">
+  <div class="section-head"><div><p class="eyebrow">Remembering the people</p><h2>Contributor directory</h2></div><p>Browse contributors and their recipes.</p></div>
+  <div class="reading-tools">
+      <div class="text-size-control" role="group" aria-label="Reading text size">
+        <span class="text-size-label">Text size</span>
+        <button class="text-size-button" data-size="down" type="button" aria-label="Decrease reading text size">A−</button>
+        <button class="text-size-reset" data-size="reset" type="button" aria-label="Reset reading text size to normal" title="Reset to normal size">100%</button>
+        <button class="text-size-button" data-size="up" type="button" aria-label="Increase reading text size">A+</button>
+      </div>
+    </div>
+  <div id="letters" class="letters" aria-label="Browse by surname initial"></div>
+  <p id="contributorGroupStatus" class="smallnote contributor-status" aria-live="polite"></p>
+  <div id="contributorsList" class="contributor-grid"></div>
+</section>
+<section class="section band" id="advertisements"><div class="wrap">
+  <div class="section-head"><div><p class="eyebrow">Local commerce and daily life</p><h2>Advertisement index</h2></div><p>Explore the businesses, products and services advertised in the original cookbook. Select a thumbnail to view the individual advertisement or its complete original spread.</p></div>
+  <div class="reading-tools">
+      <div class="text-size-control" role="group" aria-label="Reading text size">
+        <span class="text-size-label">Text size</span>
+        <button class="text-size-button" data-size="down" type="button" aria-label="Decrease reading text size">A−</button>
+        <button class="text-size-reset" data-size="reset" type="button" aria-label="Reset reading text size to normal">100%</button>
+        <button class="text-size-button" data-size="up" type="button" aria-label="Increase reading text size">A+</button>
+      </div>
+  </div>
+  <div class="ad-filters">
+    <label>Search advertisements<input id="adSearch" type="search" placeholder="Name, product, town or telephone"></label>
+    <label>Business category<select id="adCategory"><option value="">All categories</option></select></label>
+    <label>Location<select id="adPlace"><option value="">All locations</option></select></label>
+    <label>Sort by<select id="adSort"><option value="book">Original book order</option><option value="name">Advertiser A–Z</option></select></label>
+  </div>
+  <div class="ad-results-head"><p id="adCount" class="smallnote" aria-live="polite"></p><a class="textlink" download href="downloads/Favorite_Receipts_Advertisement_Index.csv">Download advertisement index (CSV)</a></div>
+  <div class="ad-grid" id="adList"></div>
+  <p class="smallnote ad-scope">Index of the distinct printed advertisements in the back of the book. Descriptions summarize the original advertisements; locations not shown in the source are left unspecified.</p>
+</div></section>
+<section class="section" id="history"><div class="wrap history-grid">
+  <figure class="history-photo"><img src="images/spread-003.jpg" alt="The original cookbook frontispiece showing the Congregational Church alongside the printed title page" loading="lazy"><figcaption>Original church photograph and title page</figcaption></figure>
+  <div><p class="eyebrow">From the surviving book</p><h2>A piece of local history</h2><p>The title page credits the ladies of the Congregational Church, Elizabethtown, New York, and the Ever Ready Club. Alongside the recipes, the pages preserve echoes of local stores, products and community life.</p>
+  <p><strong>Dating the cookbook: circa 1905 (estimated).</strong> The Gold Medal Flour advertisement bears a 1904 copyright, establishing the earliest likely publication year. A July 8, 1905 advertisement for the Windsor Hotel in the <i>New-York Daily Tribune</i> names Orlando Kellogg &amp; Son as proprietors, matching the cookbook. The W. M. Marvin &amp; Son advertisement also mentions local and long distance telephone connections. These clues are consistent with the proposed date, but the exact year has not been established.</p>
+  <div class="history-links"><a class="textlink" href="#book" data-spread="53">Gold Medal Flour copyright</a><a class="textlink" href="#book" data-spread="44">Original Windsor advertisement</a><a class="textlink" href="https://tile.loc.gov/storage-services/service/ndnp/dlc/batch_dlc_kenya_ver01/data/sn83030214/00175041291/1905070801/0163.pdf#page=1" target="_blank" rel="noopener">1905 newspaper advertisement (Library of Congress)</a><a class="textlink" href="#book" data-spread="46">Long distance telephone advertisement</a></div></div>
+</div></section>
+<section class="section wrap" id="downloads">
+  <div class="section-head"><div><p class="eyebrow">Keep a copy</p><h2>Read, save and share</h2></div><p>Free reading editions and catalog files for families, libraries and local history enthusiasts.</p></div>
+  <div class="download-grid">
+    <article class="download"><span class="format">PDF</span><h3>Photographic edition</h3><p>The complete book as photographed, with a cover, contents and preservation notes. Web-optimized copy.</p><a class="button primary" href="downloads/Favorite_Receipts_Elizabethtown_Web.pdf" download>Download PDF</a></article>
+    <article class="download"><span class="format">EPUB</span><h3>Kindle &amp; e-readers</h3><p>Preliminary reflowable reading edition with chapter navigation. For Kindle, upload the file using Send to Kindle.</p><a class="button primary" href="downloads/Favorite_Receipts_Elizabethtown_Kindle.epub" download>Download EPUB</a><a class="textlink" href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Send to Kindle</a></article>
+    <article class="download"><span class="format">CSV / SQLite</span><h3>Categorized data</h3><p>Provisional recipe titles, contributor labels, source pages and OCR text. Open the CSV in a spreadsheet.</p><a class="button primary" href="downloads/Favorite_Receipts_Recipe_Catalog.csv" download>Download catalog</a><a class="textlink" href="downloads/Favorite_Receipts_Archive.sqlite3" download>Download database</a></article>
+  </div>
+  <div class="share"><div><h3>Share with your community</h3><p>Pass this archive on to a neighbor, family member or the local library.</p></div><button class="button secondary" id="shareButton">Copy archive link</button><span id="shareStatus" aria-live="polite"></span></div>
+</section>
+</main>
+<footer><div class="wrap foot"><div><strong>Favorite Receipts</strong><p>Edited by the Ever Ready Club</p></div><p>Elizabethtown, New York</p><a href="#top">Back to top</a></div></footer>
+<dialog id="scanDialog" class="scan-dialog" aria-labelledby="scanTitle">
+  <div class="scan-shell">
+    <header class="scan-header"><div class="scan-heading"><h2 id="scanTitle">Original photograph</h2><p id="scanCaption" class="smallnote"></p></div><button id="scanClose" type="button" class="button secondary scan-close" aria-label="Close photograph viewer">Close ×</button></header>
+    <div class="scan-tools" aria-label="Photograph controls">
+      <div class="scan-zoom" role="group" aria-label="Zoom controls">
+        <button class="button secondary" type="button" id="scanZoomOut" aria-label="Zoom out">−</button>
+        <button class="button secondary" type="button" id="scanFit">Fit to window</button>
+        <button class="button secondary" type="button" id="scanZoomIn" aria-label="Zoom in">+</button>
+        <span class="smallnote" id="scanZoomStatus" aria-live="polite">Fit</span>
+      </div>
+      <button class="button secondary" id="scanToggle" type="button" hidden>View whole spread</button>
+      <a id="scanDownload" class="textlink" href="" download>Download image</a>
+    </div>
+    <div class="scan-stage" id="scanStage" tabindex="0" aria-label="Photograph. Scroll to pan when zoomed."><div class="scan-canvas"><img id="scanImage" alt=""></div></div>
+  </div>
+</dialog>
+<script src="archive-data.js"></script>
+<script src="advertisements.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
