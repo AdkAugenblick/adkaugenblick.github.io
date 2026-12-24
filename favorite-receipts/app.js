@@ -12,11 +12,56 @@
     img.style.clipPath=outline||'';
     img.classList.toggle('book-cleaned',Boolean(outline));
   };
+  // A horizontal single-finger swipe turns one spread; taps, vertical scrolling and pinches are not page turns.
+  function bindPageSwipe(stage,enabled,turn){
+    let start=null;
+    const atNormalScale=()=>!window.visualViewport||window.visualViewport.scale<=1.01;
+    stage.addEventListener('touchstart',e=>{
+      if(e.touches.length!==1||!enabled()||!atNormalScale()){start=null;return;}
+      const t=e.touches[0];
+      start={id:t.identifier,x:t.clientX,y:t.clientY};
+    },{passive:true});
+    stage.addEventListener('touchmove',e=>{
+      if(!start)return;
+      if(e.touches.length!==1){start=null;return;}
+      const t=e.touches[0],dx=Math.abs(t.clientX-start.x),dy=Math.abs(t.clientY-start.y);
+      if(dy>18&&dy>dx)start=null;
+    },{passive:true});
+    stage.addEventListener('touchcancel',()=>{start=null;},{passive:true});
+    stage.addEventListener('touchend',e=>{
+      const from=start;start=null;
+      if(!from||e.touches.length||!enabled()||!atNormalScale())return;
+      const t=Array.from(e.changedTouches).find(t=>t.identifier===from.id);
+      if(!t)return;
+      const dx=t.clientX-from.x,dy=t.clientY-from.y;
+      if(Math.abs(dx)<45||Math.abs(dx)<1.4*Math.abs(dy))return;
+      if(e.cancelable)e.preventDefault();
+      turn(dx<0?1:-1);
+    },{passive:false});
+  }
   // The same fit-to-window viewer serves book pages, recipe sources and advertisements.
   const scanDialog=$('scanDialog'), scanStage=$('scanStage'), scanImage=$('scanImage'), scanToggle=$('scanToggle');
   const zoomLevels=[1,1.5,2,3,4];
   const scanCrop=$('scanCrop');
   let scanState=null, scanZoom=0, wholeSpread=false, returnFocus=null, cleanScan=true;
+  const scanPageTurns=node('div','scan-page-turns');
+  scanPageTurns.setAttribute('role','group');
+  scanPageTurns.setAttribute('aria-label','Book page navigation');
+  scanPageTurns.hidden=true;
+  const scanPrev=node('button','button secondary','Previous'),scanNext=node('button','button secondary','Next');
+  scanPrev.type=scanNext.type='button';
+  scanPrev.setAttribute('aria-label','Previous spread');
+  scanNext.setAttribute('aria-label','Next spread');
+  scanPageTurns.append(scanPrev,scanNext);
+  scanDialog.querySelector('.scan-tools').prepend(scanPageTurns);
+  function syncScanPaging(){
+    const book=Boolean(scanState?.book);
+    scanPageTurns.hidden=!book;
+    scanPrev.disabled=!book||current===0;
+    scanNext.disabled=!book||current===spreads.length-1;
+    scanStage.style.touchAction=book&&scanZoom===0?'pan-y pinch-zoom':'';
+    scanStage.setAttribute('aria-label',book&&scanZoom===0?'Book photograph. Swipe left or right to turn pages.':'Photograph. Scroll to pan when zoomed.');
+  }
   function syncScanCrop(){
     const source=wholeSpread?scanState.spreadSrc:scanState.src;
     const available=Boolean(maskFor(source));
@@ -25,7 +70,9 @@
     scanCrop.textContent=cleanScan?'Show untrimmed photo':'Hide tablecloth';
   }
   function sizeScan(){
-    if(!scanDialog.open||!scanImage.naturalWidth||!scanImage.naturalHeight)return;
+    if(!scanDialog.open)return;
+    syncScanPaging();
+    if(!scanImage.naturalWidth||!scanImage.naturalHeight)return;
     const w=Math.max(1,scanStage.clientWidth-24),h=Math.max(1,scanStage.clientHeight-24);
     const fit=Math.min(w/scanImage.naturalWidth,h/scanImage.naturalHeight,1);
     scanImage.style.width=Math.max(1,Math.floor(scanImage.naturalWidth*fit*zoomLevels[scanZoom]))+'px';
@@ -37,6 +84,7 @@
   }
   function setScanMode(whole){
     wholeSpread=whole;scanZoom=0;cleanScan=true;
+    syncScanPaging();
     const source=whole?scanState.spreadSrc:scanState.src;
     const caption=whole?scanState.spreadLabel:scanState.caption;
     $('scanCaption').textContent=caption||'Original photograph';
@@ -93,7 +141,23 @@
     if(scroll){document.getElementById('book').scrollIntoView({behavior:'smooth',block:'start'});}
   }
   function showPage(page){const p=Number(page);let i=p?spreads.findIndex(s=>s.pages.includes(p)):spreads.findIndex(s=>s.id===2);if(i>=0)showSpread(i,true);}
-  for(const id of ['fullImage','openFull'])bindScanLink($(id),()=>({src:spreads[current].image,title:spreads[current].label,caption:'Original book photograph'}));
+  const bookScanOptions=()=>({src:spreads[current].image,title:spreads[current].label,caption:'Original book photograph',book:true});
+  function turnScanPage(direction){
+    if(!scanDialog.open||!scanState?.book||current+direction<0||current+direction>=spreads.length)return;
+    showSpread(current+direction);
+    scanState=bookScanOptions();
+    $('scanTitle').textContent=scanState.title;
+    setScanMode(false);
+  }
+  for(const id of ['fullImage','openFull'])bindScanLink($(id),bookScanOptions);
+  bindPageSwipe(document.querySelector('.reader-stage'),()=>!scanDialog.open,direction=>showSpread(current+direction));
+  bindPageSwipe(scanStage,()=>scanDialog.open&&Boolean(scanState?.book)&&scanZoom===0,turnScanPage);
+  scanPrev.addEventListener('click',()=>turnScanPage(-1));
+  scanNext.addEventListener('click',()=>turnScanPage(1));
+  scanStage.addEventListener('keydown',e=>{
+    if(!scanState?.book||scanZoom!==0||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();turnScanPage(e.key==='ArrowRight'?1:-1);
+  });
   $('prev').addEventListener('click',()=>showSpread(current-1));
   $('next').addEventListener('click',()=>showSpread(current+1));
   select.addEventListener('change',()=>showSpread(select.value));
