@@ -26,6 +26,21 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 .scan-page-turns[hidden]{display:none}
 .swipe-hint{display:none}
 @media(pointer:coarse){.swipe-hint{display:inline}}
+
+.ingredient-directory .ingredient-nav{min-width:0}
+.ingredient-label{display:block;font-weight:650;margin:0 0 5px;font-size:14px}
+.ingredient-nav input{width:100%;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);margin:0 0 14px}
+.ingredient-nav input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ingredient-nav select{margin:0 0 10px}
+#ingredientCount{margin:8px 0}
+#ingredientList{display:grid;max-height:560px;overflow-y:auto;overscroll-behavior:contain;padding:0 5px 4px 0}
+#ingredientList button{width:100%;min-height:38px}
+#ingredientList button small{font-variant-numeric:tabular-nums}
+#ingredientMore{margin-top:16px}
+.ingredient-scope{margin-top:14px}
+#contributors{border-top:1px solid var(--line)}
+@media(min-width:681px) and (max-width:1020px){.navshell{gap:12px}.navshell nav{gap:12px}.navshell nav a{font-size:13px}}
+@media(max-width:680px){#ingredientList{max-height:240px;overflow-x:hidden;scroll-snap-type:none}#ingredientList button{max-width:none;min-height:42px;white-space:normal}#ingredientList button.active{padding-left:9px}.ingredient-results .results-head h3{font-size:27px}}
 </style>
 </head>
 <body>
@@ -33,7 +48,7 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 <header class="masthead">
   <div class="navshell">
     <a class="brand" href="#top"><span class="brand-main">Favorite <i>Receipts</i></span><span class="brand-small">Ever Ready Club</span></a>
-    <nav aria-label="Main navigation"><a href="#book">Original book</a><a href="#recipes">Recipes</a><a href="#contributors">Contributors</a><a href="#advertisements">Advertisements</a><a href="#downloads">Downloads</a></nav>
+    <nav aria-label="Main navigation"><a href="#book">Original book</a><a href="#recipes">Recipes</a><a href="#ingredients">Ingredients</a><a href="#contributors">Contributors</a><a href="#advertisements">Advertisements</a><a href="#downloads">Downloads</a></nav>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme" hidden>☾</button>
   </div>
 </header>
@@ -84,6 +99,33 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
       <div class="results"><div class="results-head"><div><h3 id="categoryTitle">Soups</h3><p id="categoryCount" class="smallnote"></p></div><button id="expandRecipes" class="button secondary" type="button">Show all text</button></div><div id="recipeList"></div></div>
     </div>
   </div>
+</section>
+<section class="section wrap" id="ingredients">
+  <div class="section-head"><div><p class="eyebrow">Explore the pantry</p><h2>Ingredient index</h2></div><p>Browse the ingredients named in the original recipes, from everyday staples to ingredients common in the early 1900s.</p></div>
+  <div class="reading-tools">
+      <div class="text-size-control" role="group" aria-label="Reading text size">
+        <span class="text-size-label">Text size</span>
+        <button class="text-size-button" data-size="down" type="button" aria-label="Decrease reading text size">A−</button>
+        <button class="text-size-reset" data-size="reset" type="button" aria-label="Reset reading text size to normal" title="Reset to normal size">100%</button>
+        <button class="text-size-button" data-size="up" type="button" aria-label="Increase reading text size">A+</button>
+      </div>
+    </div>
+  <div class="directory ingredient-directory">
+    <div class="category-nav ingredient-nav">
+      <label class="ingredient-label" for="ingredientSearch">Find an ingredient</label>
+      <input type="search" id="ingredientSearch" placeholder="e.g. molasses, sour milk" autocomplete="off">
+      <label class="ingredient-label" for="ingredientSort">Sort by</label>
+      <select id="ingredientSort"><option value="alpha">Ingredient A–Z</option><option value="count">Most recipes</option></select>
+      <p id="ingredientCount" class="smallnote" aria-live="polite"></p>
+      <div id="ingredientList" class="category-list" aria-label="Ingredients"></div>
+    </div>
+    <div class="results ingredient-results">
+      <div class="results-head"><div><h3 id="ingredientTitle">Ingredients</h3><p class="smallnote" id="ingredientRecipeCount" aria-live="polite"></p></div></div>
+      <div id="ingredientRecipes"></div>
+      <button class="button secondary" id="ingredientMore" type="button" hidden>Show more recipes</button>
+    </div>
+  </div>
+  <p class="smallnote ingredient-scope">Counts reflect ingredients named in the available culinary transcriptions, including optional ingredients and alternatives. Some entries contain more than one recipe. Related types may appear under both a general and a specific name. Water and ice, household preparations, and ingredients not named in the text are not indexed.</p>
 </section>
 <section class="section wrap" id="contributors">
   <div class="section-head"><div><p class="eyebrow">Remembering the people</p><h2>Contributor directory</h2></div><p>Browse contributors and their recipes.</p></div>
@@ -156,7 +198,7 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 <script src="archive-data.js"></script>
 <script src="advertisements.js"></script>
 <script src="scan-crops.js?v=2"></script>
-<script src="app.js?v=photo-gestures-3"></script>
+<script src="app.js?v=ingredients-1"></script>
 
 <script>
 (() => {
