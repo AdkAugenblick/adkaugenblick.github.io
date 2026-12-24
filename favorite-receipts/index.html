@@ -18,6 +18,11 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 .theme-toggle[hidden]{display:none}
 @media(max-width:900px){.theme-toggle{margin-left:0}}
 @media(max-width:680px){.navshell{grid-template-columns:minmax(0,1fr) 44px}.theme-toggle{grid-column:2;grid-row:1;justify-self:end}.brand{grid-column:1;grid-row:1}}
+.reader-stage{touch-action:pan-y pinch-zoom}
+.scan-page-turns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.scan-page-turns[hidden]{display:none}
+.swipe-hint{display:none}
+@media(pointer:coarse){.swipe-hint{display:inline}}
 </style>
 </head>
 <body>
@@ -49,7 +54,7 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
   <div><a href="#advertisements" class="stat-link"><strong id="adTotal">52</strong><span>Historical advertisements</span></a></div>
 </section>
 <section class="section wrap" id="book">
-  <div class="section-head"><div><p class="eyebrow">The photographic collection</p><h2>Turn the pages</h2></div><p>Read the book exactly as it survives, including its worn paper, advertisements and loose handwritten receipt.</p></div>
+  <div class="section-head"><div><p class="eyebrow">The photographic collection</p><h2>Turn the pages</h2></div><p>Read the book exactly as it survives, including its worn paper, advertisements and loose handwritten receipt.<span class="swipe-hint"> Swipe left or right to turn pages.</span></p></div>
   <div class="reader">
     <div class="reader-toolbar">
       <button id="prev" type="button" class="button secondary">Previous</button>
@@ -148,7 +153,7 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 <script src="archive-data.js"></script>
 <script src="advertisements.js"></script>
 <script src="scan-crops.js?v=2"></script>
-<script src="app.js?v=book-edges-2"></script>
+<script src="app.js?v=swipe-pages-1"></script>
 
 <script>
 (() => {
