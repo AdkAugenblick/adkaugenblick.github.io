@@ -332,6 +332,7 @@
     const normalizeIngredient=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
     const pageSize=30;
     let active=null,shown=0,buttons=new Map();
+    const featuredButtons=new Map();
     function showMoreIngredients(){
       if(!active)return;
       const next=active.items.slice(shown,shown+pageSize);
@@ -344,6 +345,7 @@
     function selectIngredient(entry){
       active=entry;shown=0;results.replaceChildren();
       for(const [name,button] of buttons){const isActive=entry?.name===name;button.classList.toggle('active',isActive);button.setAttribute('aria-pressed',String(isActive));}
+      for(const [name,button] of featuredButtons)button.setAttribute('aria-pressed',String(entry?.name===name));
       if(!entry){$('ingredientTitle').textContent='No matching ingredients';$('ingredientRecipeCount').textContent='';more.hidden=true;return;}
       $('ingredientTitle').textContent=entry.name;
       showMoreIngredients();
@@ -364,6 +366,24 @@
       root.scrollTop=0;
       selectIngredient(selected);
       if(selected&&sort.value==='count'&&!terms.length&&matches[0]!==selected){const b=buttons.get(selected.name);if(b)root.scrollTop=Math.max(0,b.offsetTop-root.offsetTop);}
+    }
+    const highlights=$('pantryHighlights'),highlightGrid=$('pantryHighlightsGrid');
+    if(highlights&&highlightGrid){
+      for(const name of ['Sugar','Butter','Molasses','Sour milk','Lard']){
+        const entry=entries.find(e=>e.name===name);if(!entry)continue;
+        const b=node('button','pantry-highlight');b.type='button';
+        b.append(node('strong','',String(entry.items.length)),node('span','',entry.name));
+        b.setAttribute('aria-label',entry.name+', '+entry.items.length+' catalog entries');
+        b.setAttribute('aria-pressed','false');
+        b.addEventListener('click',()=>{
+          search.value=entry.name;
+          active=entry;
+          renderIngredientList();
+          $('ingredientTitle').scrollIntoView({block:'start',behavior:'auto'});
+        });
+        featuredButtons.set(name,b);highlightGrid.append(b);
+      }
+      highlights.hidden=!featuredButtons.size;
     }
     search.addEventListener('input',renderIngredientList);
     sort.addEventListener('change',()=>{active=null;renderIngredientList()});
