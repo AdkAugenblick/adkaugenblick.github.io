@@ -120,9 +120,9 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 <section class="section wrap" id="downloads">
   <div class="section-head"><div><p class="eyebrow">Keep a copy</p><h2>Read, save and share</h2></div><p>Free reading editions and catalog files for families, libraries and local history enthusiasts.</p></div>
   <div class="download-grid">
-    <article class="download"><span class="format">PDF</span><h3>Photographic edition</h3><p>The complete book as photographed, with a cover and contents.</p><button class="button primary" type="button" data-book-download="Favorite_Receipts_Elizabethtown_Web.pdf">Download PDF</button><p class="smallnote" data-download-status role="status"></p></article>
-    <article class="download"><span class="format">EPUB</span><h3>Kindle &amp; e-readers</h3><p>Reading edition with chapter navigation. For Kindle, use Send to Kindle.</p><button class="button primary" type="button" data-book-download="Favorite_Receipts_Elizabethtown_Kindle.epub">Download EPUB</button><p class="smallnote" data-download-status role="status"></p><a class="textlink" href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Send to Kindle</a></article>
-    <article class="download"><span class="format">CSV / SQLite</span><h3>Categorized data</h3><p>Recipe titles, contributors, original page numbers and transcribed text. Open the CSV in a spreadsheet.</p><a class="button primary" href="downloads/Favorite_Receipts_Recipe_Catalog.csv" download>Download catalog</a><a class="textlink" href="downloads/Favorite_Receipts_Archive.sqlite3" download>Download database</a></article>
+    <article class="download"><span class="format">PDF</span><h3>Photographic edition</h3><p>The complete book as photographed, with a cover and contents.</p><a class="button primary" href="downloads/Favorite_Receipts_Elizabethtown_Web.pdf" download>Download PDF</a></article>
+    <article class="download"><span class="format">EPUB</span><h3>Kindle &amp; e-readers</h3><p>Reading edition with chapter navigation. For Kindle, use Send to Kindle.</p><a class="button primary" href="downloads/Favorite_Receipts_Elizabethtown_Kindle.epub" download>Download EPUB</a><a class="textlink" href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Send to Kindle</a></article>
+    <article class="download"><span class="format">CSV / SQLite</span><h3>Categorized data</h3><p>Recipe titles, contributors, original page numbers and transcribed text. Open the CSV in a spreadsheet.</p><a class="button primary" href="downloads/Favorite_Receipts_Recipe_Catalog.csv" download>Download catalog</a><a class="textlink" href="downloads/Favorite_Receipts_Archive.zip" download>Download database (ZIP)</a><a class="textlink" href="downloads/Favorite_Receipts_Archive.sqlite3" download>SQLite file</a></article>
   </div>
   <div class="share"><div><h3>Share with your community</h3><p>Pass this archive on to a neighbor, family member or the local library.</p></div><button class="button secondary" id="shareButton">Copy archive link</button><span id="shareStatus" aria-live="polite"></span></div>
 </section>
@@ -149,7 +149,7 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 <script src="advertisements.js"></script>
 <script src="scan-crops.js?v=2"></script>
 <script src="app.js?v=book-edges-2"></script>
-<script src="book-downloads.js?v=1"></script>
+
 <script>
 (() => {
   const root=document.documentElement,button=document.getElementById('themeToggle');
