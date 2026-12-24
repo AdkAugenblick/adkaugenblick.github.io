@@ -52,6 +52,8 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 .pantry-highlight span{font-size:calc(14px * var(--reading-scale));line-height:1.3;overflow-wrap:anywhere}
 .pantry-highlight:hover,.pantry-highlight[aria-pressed="true"]{background:var(--band);border-color:var(--accent)}
 @media(max-width:680px){.pantry-highlights-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pantry-highlight{min-height:66px;padding:9px 4px}.pantry-highlight strong{font-size:26px}}
+#ingredientClear{flex:none;white-space:nowrap}
+@media(max-width:680px){.ingredient-results .results-head{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -135,7 +137,7 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
       <div id="ingredientList" class="category-list" aria-label="Ingredients"></div>
     </div>
     <div class="results ingredient-results">
-      <div class="results-head"><div><h3 id="ingredientTitle">Ingredients</h3><p class="smallnote" id="ingredientRecipeCount" aria-live="polite"></p></div></div>
+      <div class="results-head"><div><h3 id="ingredientTitle">Ingredients</h3><p class="smallnote" id="ingredientRecipeCount" aria-live="polite"></p></div><button class="button secondary" id="ingredientClear" type="button">Clear filter</button></div>
       <div id="ingredientRecipes"></div>
       <button class="button secondary" id="ingredientMore" type="button" hidden>Show more recipes</button>
     </div>
@@ -213,7 +215,7 @@ try{const theme=localStorage.getItem('fav-receipts-theme');if(theme==='light'||t
 <script src="archive-data.js"></script>
 <script src="advertisements.js"></script>
 <script src="scan-crops.js?v=2"></script>
-<script src="app.js?v=ingredients-2"></script>
+<script src="app.js?v=ingredients-3"></script>
 
 <script>
 (() => {
