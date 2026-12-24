@@ -385,6 +385,13 @@
       }
       highlights.hidden=!featuredButtons.size;
     }
+    const clear=$('ingredientClear');
+    if(clear)clear.addEventListener('click',()=>{
+      search.value='';
+      active=null;
+      renderIngredientList();
+      $('ingredients').scrollIntoView({block:'start',behavior:'auto'});
+    });
     search.addEventListener('input',renderIngredientList);
     sort.addEventListener('change',()=>{active=null;renderIngredientList()});
     more.addEventListener('click',showMoreIngredients);
