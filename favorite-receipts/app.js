@@ -23,10 +23,13 @@
     },{passive:true});
     stage.addEventListener('touchmove',e=>{
       if(!start)return;
-      if(e.touches.length!==1){start=null;return;}
+      // Do not restrict native horizontal panning or pinch zoom on the photograph.
+      if(e.touches.length!==1||!enabled()||!atNormalScale()){start=null;return;}
       const t=e.touches[0],dx=Math.abs(t.clientX-start.x),dy=Math.abs(t.clientY-start.y);
-      if(dy>18&&dy>dx)start=null;
-    },{passive:true});
+      if(dy>10&&dy>dx){start=null;return;}
+      // Claim only intentional horizontal gestures at normal scale.
+      if(dx>10&&dx>1.4*dy&&e.cancelable)e.preventDefault();
+    },{passive:false});
     stage.addEventListener('touchcancel',()=>{start=null;},{passive:true});
     stage.addEventListener('touchend',e=>{
       const from=start;start=null;
@@ -59,7 +62,6 @@
     scanPageTurns.hidden=!book;
     scanPrev.disabled=!book||current===0;
     scanNext.disabled=!book||current===spreads.length-1;
-    scanStage.style.touchAction=book&&scanZoom===0?'pan-y pinch-zoom':'';
     scanStage.setAttribute('aria-label',book&&scanZoom===0?'Book photograph. Swipe left or right to turn pages.':'Photograph. Scroll to pan when zoomed.');
   }
   function syncScanCrop(){
