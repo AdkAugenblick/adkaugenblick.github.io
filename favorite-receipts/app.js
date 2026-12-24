@@ -12,41 +12,80 @@
     img.style.clipPath=outline||'';
     img.classList.toggle('book-cleaned',Boolean(outline));
   };
-  // A horizontal single-finger swipe turns one spread; taps, vertical scrolling and pinches are not page turns.
-  function bindPageSwipe(stage,enabled,turn){
-    let start=null;
-    const atNormalScale=()=>!window.visualViewport||window.visualViewport.scale<=1.01;
+  // Image-local gestures: one finger turns a spread at fit, two fingers zoom
+  // around their midpoint, and either one or two fingers pan an enlarged image.
+  const zoomLimit=4,clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  const browserAtFit=()=>!window.visualViewport||window.visualViewport.scale<=1.01;
+  const pair=touches=>{
+    const a=touches[0],b=touches[1];
+    return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+  };
+  function bindImageGestures(stage,options){
+    let gesture=null;
+    const prevent=e=>{if(e.cancelable)e.preventDefault();};
+    const usable=()=>options.active()&&browserAtFit();
+    const beginPinch=e=>{
+      const p=pair(e.touches);
+      gesture={kind:'pinch',distance:p.d,scale:options.zoom(),anchor:options.anchor(p.x,p.y),claimed:true};
+      prevent(e);
+    };
+    const beginSingle=(t,claimed=false)=>{
+      gesture={kind:options.zoom()>1.001||claimed?'pan':options.canTurn()?'swipe':'idle',
+        x:t.clientX,y:t.clientY,lastX:t.clientX,lastY:t.clientY,claimed};
+    };
     stage.addEventListener('touchstart',e=>{
-      if(e.touches.length!==1||!enabled()||!atNormalScale()){start=null;return;}
-      const t=e.touches[0];
-      start={id:t.identifier,x:t.clientX,y:t.clientY};
-    },{passive:true});
+      if(!usable()){gesture=null;return;}
+      if(e.touches.length>=2)beginPinch(e);
+      else if(e.touches.length===1)beginSingle(e.touches[0]);
+    },{passive:false});
     stage.addEventListener('touchmove',e=>{
-      if(!start)return;
-      // Do not restrict native horizontal panning or pinch zoom on the photograph.
-      if(e.touches.length!==1||!enabled()||!atNormalScale()){start=null;return;}
-      const t=e.touches[0],dx=Math.abs(t.clientX-start.x),dy=Math.abs(t.clientY-start.y);
-      if(dy>10&&dy>dx){start=null;return;}
-      // Claim only intentional horizontal gestures at normal scale.
-      if(dx>10&&dx>1.4*dy&&e.cancelable)e.preventDefault();
+      if(!usable()){gesture=null;return;}
+      if(e.touches.length>=2){
+        if(gesture?.kind!=='pinch')beginPinch(e);
+        const p=pair(e.touches);
+        options.zoomAt(clamp(gesture.scale*p.d/gesture.distance,1,zoomLimit),gesture.anchor,p.x,p.y);
+        prevent(e);return;
+      }
+      if(!gesture||e.touches.length!==1)return;
+      const t=e.touches[0],dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;
+      if(gesture.kind==='pan'){
+        if(Math.hypot(dx,dy)>5||gesture.claimed){
+          gesture.claimed=true;
+          options.pan(t.clientX-gesture.lastX,t.clientY-gesture.lastY);
+          prevent(e);
+        }
+        gesture.lastX=t.clientX;gesture.lastY=t.clientY;
+      }else if(gesture.kind==='swipe'){
+        if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){gesture.kind='idle';return;}
+        if(Math.abs(dx)>10&&Math.abs(dx)>1.4*Math.abs(dy)){gesture.claimed=true;prevent(e);}
+      }
     },{passive:false});
-    stage.addEventListener('touchcancel',()=>{start=null;},{passive:true});
     stage.addEventListener('touchend',e=>{
-      const from=start;start=null;
-      if(!from||e.touches.length||!enabled()||!atNormalScale())return;
-      const t=Array.from(e.changedTouches).find(t=>t.identifier===from.id);
-      if(!t)return;
-      const dx=t.clientX-from.x,dy=t.clientY-from.y;
-      if(Math.abs(dx)<45||Math.abs(dx)<1.4*Math.abs(dy))return;
-      if(e.cancelable)e.preventDefault();
-      turn(dx<0?1:-1);
+      const g=gesture;
+      if(!g||!usable()){gesture=null;return;}
+      if(e.touches.length>=2){beginPinch(e);return;}
+      if(e.touches.length===1){beginSingle(e.touches[0],true);prevent(e);return;}
+      gesture=null;
+      if(g.claimed)prevent(e);
+      if(g.kind!=='swipe'||options.zoom()>1.001||!options.canTurn())return;
+      const t=e.changedTouches[0];if(!t)return;
+      const dx=t.clientX-g.x,dy=t.clientY-g.y;
+      if(Math.abs(dx)>=45&&Math.abs(dx)>=1.4*Math.abs(dy)){prevent(e);options.turn(dx<0?1:-1);}
     },{passive:false});
+    stage.addEventListener('touchcancel',()=>{gesture=null;},{passive:true});
   }
+  function imageAnchor(img,x,y){
+    const r=img.getBoundingClientRect();
+    return {u:clamp((x-r.left)/Math.max(1,r.width),0,1),v:clamp((y-r.top)/Math.max(1,r.height),0,1)};
+  }
+  const syncNativeZoom=()=>document.documentElement.classList.toggle('native-page-zoom',!browserAtFit());
+  window.visualViewport?.addEventListener('resize',syncNativeZoom);
+  syncNativeZoom();
   // The same fit-to-window viewer serves book pages, recipe sources and advertisements.
   const scanDialog=$('scanDialog'), scanStage=$('scanStage'), scanImage=$('scanImage'), scanToggle=$('scanToggle');
   const zoomLevels=[1,1.5,2,3,4];
   const scanCrop=$('scanCrop');
-  let scanState=null, scanZoom=0, wholeSpread=false, returnFocus=null, cleanScan=true;
+  let scanState=null, scanZoom=1, wholeSpread=false, returnFocus=null, cleanScan=true;
   const scanPageTurns=node('div','scan-page-turns');
   scanPageTurns.setAttribute('role','group');
   scanPageTurns.setAttribute('aria-label','Book page navigation');
@@ -62,7 +101,7 @@
     scanPageTurns.hidden=!book;
     scanPrev.disabled=!book||current===0;
     scanNext.disabled=!book||current===spreads.length-1;
-    scanStage.setAttribute('aria-label',book&&scanZoom===0?'Book photograph. Swipe left or right to turn pages.':'Photograph. Scroll to pan when zoomed.');
+    scanStage.setAttribute('aria-label',book&&scanZoom===1?'Book photograph. Swipe to turn pages or pinch to zoom.':'Photograph. Pinch to zoom and drag to pan.');
   }
   function syncScanCrop(){
     const source=wholeSpread?scanState.spreadSrc:scanState.src;
@@ -77,15 +116,28 @@
     if(!scanImage.naturalWidth||!scanImage.naturalHeight)return;
     const w=Math.max(1,scanStage.clientWidth-24),h=Math.max(1,scanStage.clientHeight-24);
     const fit=Math.min(w/scanImage.naturalWidth,h/scanImage.naturalHeight,1);
-    scanImage.style.width=Math.max(1,Math.floor(scanImage.naturalWidth*fit*zoomLevels[scanZoom]))+'px';
+    scanImage.style.width=Math.max(1,Math.floor(scanImage.naturalWidth*fit*scanZoom))+'px';
     scanImage.style.height='auto';
-    $('scanZoomOut').disabled=scanZoom===0;
-    $('scanZoomIn').disabled=scanZoom===zoomLevels.length-1;
-    $('scanZoomStatus').textContent=scanZoom===0?'Fit':Math.round(zoomLevels[scanZoom]*100)+'% of fit';
-    if(scanZoom===0){scanStage.scrollTop=0;scanStage.scrollLeft=0;}
+    $('scanZoomOut').disabled=scanZoom===1;
+    $('scanZoomIn').disabled=scanZoom===zoomLimit;
+    $('scanZoomStatus').textContent=scanZoom===1?'Fit':Math.round(scanZoom*100)+'% of fit';
+    if(scanZoom===1){scanStage.scrollTop=0;scanStage.scrollLeft=0;}
+  }
+  function zoomScanAt(scale,anchor,x,y){
+    if(!scanImage.naturalWidth||!scanDialog.open)return;
+    scanZoom=clamp(scale,1,zoomLimit);
+    sizeScan();
+    if(scanZoom===1)return;
+    const r=scanImage.getBoundingClientRect();
+    scanStage.scrollLeft+=r.left+anchor.u*r.width-x;
+    scanStage.scrollTop+=r.top+anchor.v*r.height-y;
+  }
+  function zoomScanStep(scale){
+    const r=scanStage.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    zoomScanAt(scale,imageAnchor(scanImage,x,y),x,y);
   }
   function setScanMode(whole){
-    wholeSpread=whole;scanZoom=0;cleanScan=true;
+    wholeSpread=whole;scanZoom=1;cleanScan=true;
     syncScanPaging();
     const source=whole?scanState.spreadSrc:scanState.src;
     const caption=whole?scanState.spreadLabel:scanState.caption;
@@ -116,9 +168,9 @@
   }
   scanImage.addEventListener('load',()=>{sizeScan();scanImage.style.visibility='visible'});
   scanImage.addEventListener('error',()=>{scanImage.style.visibility='visible';scanImage.style.width='auto';$('scanCaption').textContent='Unable to load the photograph. Try reopening the viewer.'});
-  $('scanZoomIn').addEventListener('click',()=>{scanZoom=Math.min(zoomLevels.length-1,scanZoom+1);sizeScan()});
-  $('scanZoomOut').addEventListener('click',()=>{scanZoom=Math.max(0,scanZoom-1);sizeScan()});
-  $('scanFit').addEventListener('click',()=>{scanZoom=0;sizeScan()});
+  $('scanZoomIn').addEventListener('click',()=>zoomScanStep(zoomLevels.find(z=>z>scanZoom+0.001)||zoomLimit));
+  $('scanZoomOut').addEventListener('click',()=>zoomScanStep([...zoomLevels].reverse().find(z=>z<scanZoom-0.001)||1));
+  $('scanFit').addEventListener('click',()=>{scanZoom=1;sizeScan()});
   scanToggle.addEventListener('click',()=>setScanMode(!wholeSpread));
   scanCrop.addEventListener('click',()=>{cleanScan=!cleanScan;syncScanCrop()});
   $('scanClose').addEventListener('click',()=>scanDialog.close());
@@ -129,7 +181,27 @@
   const select=$('spreadSelect');
   spreads.forEach((s,i)=>{const o=node('option','',s.label);o.value=i;select.append(o)});
   let current=0;
+  const readerStage=document.querySelector('.reader-stage'),readerImage=$('readerImage');
+  let readerZoom=1,readerX=0,readerY=0;
+  function paintReader(){
+    if(readerZoom===1){readerX=0;readerY=0;}
+    const bx=Math.max(0,(readerImage.offsetWidth*readerZoom-readerStage.clientWidth)/2);
+    const by=Math.max(0,(readerImage.offsetHeight*readerZoom-readerStage.clientHeight)/2);
+    readerX=clamp(readerX,-bx,bx);readerY=clamp(readerY,-by,by);
+    readerStage.dataset.zoomed=String(readerZoom>1.001);
+    readerImage.style.transform=readerZoom===1?'':'translate('+readerX+'px,'+readerY+'px) scale('+readerZoom+')';
+  }
+  function resetReader(){readerZoom=1;readerX=readerY=0;paintReader();}
+  function zoomReaderAt(scale,anchor,x,y){
+    readerZoom=clamp(scale,1,zoomLimit);
+    const r=readerStage.getBoundingClientRect();
+    readerX=x-(r.left+r.width/2)-(anchor.u-0.5)*readerImage.offsetWidth*readerZoom;
+    readerY=y-(r.top+r.height/2)-(anchor.v-0.5)*readerImage.offsetHeight*readerZoom;
+    paintReader();
+  }
+  window.addEventListener('resize',paintReader);
   function showSpread(i,scroll=false){
+    resetReader();
     current=Math.max(0,Math.min(spreads.length-1,Number(i)));
     const s=spreads[current];
     select.value=String(current);
@@ -152,12 +224,20 @@
     setScanMode(false);
   }
   for(const id of ['fullImage','openFull'])bindScanLink($(id),bookScanOptions);
-  bindPageSwipe(document.querySelector('.reader-stage'),()=>!scanDialog.open,direction=>showSpread(current+direction));
-  bindPageSwipe(scanStage,()=>scanDialog.open&&Boolean(scanState?.book)&&scanZoom===0,turnScanPage);
+  bindImageGestures(readerStage,{
+    active:()=>!scanDialog.open,canTurn:()=>true,zoom:()=>readerZoom,
+    anchor:(x,y)=>imageAnchor(readerImage,x,y),zoomAt:zoomReaderAt,
+    pan:(dx,dy)=>{readerX+=dx;readerY+=dy;paintReader();},turn:direction=>showSpread(current+direction)
+  });
+  bindImageGestures(scanStage,{
+    active:()=>scanDialog.open,canTurn:()=>Boolean(scanState?.book),zoom:()=>scanZoom,
+    anchor:(x,y)=>imageAnchor(scanImage,x,y),zoomAt:zoomScanAt,
+    pan:(dx,dy)=>{scanStage.scrollLeft-=dx;scanStage.scrollTop-=dy;},turn:turnScanPage
+  });
   scanPrev.addEventListener('click',()=>turnScanPage(-1));
   scanNext.addEventListener('click',()=>turnScanPage(1));
   scanStage.addEventListener('keydown',e=>{
-    if(!scanState?.book||scanZoom!==0||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    if(!scanState?.book||scanZoom!==1||!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();turnScanPage(e.key==='ArrowRight'?1:-1);
   });
   $('prev').addEventListener('click',()=>showSpread(current-1));
