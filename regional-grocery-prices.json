@@ -1,0 +1,696 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-24",
+  "region": "Northeastern New York",
+  "offers": [
+    {
+      "id": "tops-0",
+      "storeId": "tops",
+      "names": [
+        "Egg",
+        "Eggs"
+      ],
+      "product": "Tops large eggs (dozen)",
+      "price": 1.49,
+      "size": 12,
+      "unit": "each",
+      "kind": "pack",
+      "terms": "Super coupon; limit 1 dozen.",
+      "confirm": true,
+      "maxGroups": 1,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 9
+    },
+    {
+      "id": "tops-1",
+      "storeId": "tops",
+      "names": [
+        "Pasta"
+      ],
+      "product": "Tops pasta, 12–16 oz",
+      "price": 0.88,
+      "size": 12,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "Select varieties; limit 2 boxes.",
+      "confirm": true,
+      "maxGroups": 2,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 3
+    },
+    {
+      "id": "tops-2",
+      "storeId": "tops",
+      "names": [
+        "Chicken breast"
+      ],
+      "product": "Tops boneless skinless chicken breast",
+      "price": 2.49,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 4
+    },
+    {
+      "id": "tops-3",
+      "storeId": "tops",
+      "names": [
+        "Chicken thighs",
+        "Chicken thigh"
+      ],
+      "product": "Tops boneless skinless chicken thighs",
+      "price": 3.49,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 4
+    },
+    {
+      "id": "tops-4",
+      "storeId": "tops",
+      "names": [
+        "Whole chicken"
+      ],
+      "product": "Tops whole chicken",
+      "price": 0.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 3
+    },
+    {
+      "id": "tops-5",
+      "storeId": "tops",
+      "names": [
+        "Broccoli"
+      ],
+      "product": "Fresh broccoli crowns",
+      "price": 1.77,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; purchase weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 3
+    },
+    {
+      "id": "tops-6",
+      "storeId": "tops",
+      "names": [
+        "Mayonnaise"
+      ],
+      "product": "Hellmann’s mayonnaise",
+      "price": 3.99,
+      "size": 30,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 3
+    },
+    {
+      "id": "tops-7",
+      "storeId": "tops",
+      "names": [
+        "Cream cheese"
+      ],
+      "product": "Tops cream cheese, two bars",
+      "price": 3.29,
+      "size": 16,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 6
+    },
+    {
+      "id": "tops-8",
+      "storeId": "tops",
+      "names": [
+        "Parmesan cheese",
+        "Parmesan"
+      ],
+      "product": "Tops Parmesan",
+      "price": 2.99,
+      "size": 6,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 6
+    },
+    {
+      "id": "tops-9",
+      "storeId": "tops",
+      "names": [
+        "Sugar",
+        "Granulated sugar"
+      ],
+      "product": "Tops granulated sugar",
+      "price": 3.49,
+      "size": 4,
+      "unit": "lb",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 9
+    },
+    {
+      "id": "tops-10",
+      "storeId": "tops",
+      "names": [
+        "Sour cream"
+      ],
+      "product": "Daisy sour cream",
+      "price": 1.99,
+      "size": 16,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 9
+    },
+    {
+      "id": "tops-11",
+      "storeId": "tops",
+      "names": [
+        "Canola oil",
+        "Vegetable oil",
+        "Cooking oil"
+      ],
+      "product": "Crisco canola or vegetable oil",
+      "price": 3.99,
+      "size": 40,
+      "unit": "fl oz",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 9
+    },
+    {
+      "id": "tops-12",
+      "storeId": "tops",
+      "names": [
+        "Canned tuna",
+        "Tuna"
+      ],
+      "product": "Tops chunk light tuna (5 oz can)",
+      "price": 1.19,
+      "size": 1,
+      "unit": "can",
+      "kind": "pack",
+      "terms": "Canned tuna only.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 9
+    },
+    {
+      "id": "tops-13",
+      "storeId": "tops",
+      "names": [
+        "Pineapple"
+      ],
+      "product": "Fresh pineapple",
+      "price": 1.99,
+      "size": 1,
+      "unit": "each",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 1
+    },
+    {
+      "id": "tops-14",
+      "storeId": "tops",
+      "names": [
+        "Salmon"
+      ],
+      "product": "Coho salmon fillets",
+      "price": 9.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/tops/853552881/",
+      "page": 4
+    },
+    {
+      "id": "hannaford-15",
+      "storeId": "hannaford",
+      "names": [
+        "Whole chicken"
+      ],
+      "product": "Hannaford whole chicken",
+      "price": 0.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 2
+    },
+    {
+      "id": "hannaford-16",
+      "storeId": "hannaford",
+      "names": [
+        "Sweet potato",
+        "Sweet potatoes"
+      ],
+      "product": "Gold sweet potatoes",
+      "price": 0.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; purchase weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 3
+    },
+    {
+      "id": "hannaford-17",
+      "storeId": "hannaford",
+      "names": [
+        "Lemon",
+        "Lemons"
+      ],
+      "product": "Fresh lemons (2 for $1)",
+      "price": 1,
+      "size": 2,
+      "unit": "each",
+      "kind": "pack",
+      "terms": "Advertised multibuy; confirm whether single-item pricing applies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 3
+    },
+    {
+      "id": "hannaford-18",
+      "storeId": "hannaford",
+      "names": [
+        "Pork chops"
+      ],
+      "product": "Assorted pork chops",
+      "price": 1.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 2
+    },
+    {
+      "id": "hannaford-19",
+      "storeId": "hannaford",
+      "names": [
+        "Ground pork"
+      ],
+      "product": "Nature’s Promise ground pork",
+      "price": 3.49,
+      "size": 16,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 2
+    },
+    {
+      "id": "hannaford-20",
+      "storeId": "hannaford",
+      "names": [
+        "Ground beef"
+      ],
+      "product": "Hannaford 90% lean ground beef",
+      "price": 6.49,
+      "size": 16,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 2
+    },
+    {
+      "id": "hannaford-21",
+      "storeId": "hannaford",
+      "names": [
+        "Shrimp"
+      ],
+      "product": "Hannaford medium raw shell-on shrimp",
+      "price": 5.99,
+      "size": 16,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "Shell-on shrimp; confirm recipe needs.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 2
+    },
+    {
+      "id": "hannaford-22",
+      "storeId": "hannaford",
+      "names": [
+        "Chicken breast"
+      ],
+      "product": "Nature’s Promise boneless skinless chicken breast",
+      "price": 3.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 2
+    },
+    {
+      "id": "hannaford-23",
+      "storeId": "hannaford",
+      "names": [
+        "Cream cheese"
+      ],
+      "product": "Philadelphia cream cheese (2 × 8 oz)",
+      "price": 5,
+      "size": 16,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "Advertised multibuy; confirm terms.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 8
+    },
+    {
+      "id": "hannaford-24",
+      "storeId": "hannaford",
+      "names": [
+        "Potato",
+        "Potatoes"
+      ],
+      "product": "Hannaford red or yellow potatoes (2 × 5 lb)",
+      "price": 4,
+      "size": 10,
+      "unit": "lb",
+      "kind": "pack",
+      "terms": "Advertised multibuy; confirm terms.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/",
+      "page": 1
+    },
+    {
+      "id": "market32-25",
+      "storeId": "market32",
+      "names": [
+        "Chicken breast"
+      ],
+      "product": "Market 32 boneless skinless chicken breast",
+      "price": 2.49,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; AdvantEdge as applicable; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 10
+    },
+    {
+      "id": "market32-26",
+      "storeId": "market32",
+      "names": [
+        "Chicken drumsticks"
+      ],
+      "product": "Market 32 bone-in drumsticks, thighs or leg quarters",
+      "price": 0.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Select cut; per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 9
+    },
+    {
+      "id": "market32-27",
+      "storeId": "market32",
+      "names": [
+        "Whole chicken"
+      ],
+      "product": "Market 32 whole chicken",
+      "price": 1.69,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 10
+    },
+    {
+      "id": "market32-28",
+      "storeId": "market32",
+      "names": [
+        "Potato",
+        "Potatoes"
+      ],
+      "product": "Market 32 white potatoes (5 lb)",
+      "price": 1.49,
+      "size": 5,
+      "unit": "lb",
+      "kind": "pack",
+      "terms": "Check AdvantEdge/coupon requirements.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 2
+    },
+    {
+      "id": "market32-29",
+      "storeId": "market32",
+      "names": [
+        "Pineapple"
+      ],
+      "product": "Fresh pineapple",
+      "price": 1.49,
+      "size": 1,
+      "unit": "each",
+      "kind": "pack",
+      "terms": "Check AdvantEdge/coupon requirements.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 1
+    },
+    {
+      "id": "market32-30",
+      "storeId": "market32",
+      "names": [
+        "Sweet potato",
+        "Sweet potatoes"
+      ],
+      "product": "Fresh sweet potatoes",
+      "price": 0.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 11
+    },
+    {
+      "id": "market32-31",
+      "storeId": "market32",
+      "names": [
+        "Butternut squash"
+      ],
+      "product": "Butternut squash",
+      "price": 0.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 11
+    },
+    {
+      "id": "market32-32",
+      "storeId": "market32",
+      "names": [
+        "Bell pepper",
+        "Bell peppers"
+      ],
+      "product": "Red, yellow or orange bell peppers (2 for $3)",
+      "price": 3,
+      "size": 2,
+      "unit": "each",
+      "kind": "pack",
+      "terms": "Advertised multibuy; confirm terms.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 11
+    },
+    {
+      "id": "market32-33",
+      "storeId": "market32",
+      "names": [
+        "Pork tenderloin"
+      ],
+      "product": "Market 32 fresh pork tenderloin",
+      "price": 3.99,
+      "size": 1,
+      "unit": "lb",
+      "kind": "weight",
+      "terms": "Per pound; package weight varies.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 10
+    },
+    {
+      "id": "market32-34",
+      "storeId": "market32",
+      "names": [
+        "Ground turkey"
+      ],
+      "product": "Butterball 93% lean ground turkey",
+      "price": 5,
+      "size": 16,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "Check AdvantEdge/coupon requirements.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
+      "page": 10
+    }
+  ],
+  "coverage": {
+    "tops": "Local circular, selected grocery offers",
+    "hannaford": "Local circular, selected grocery offers",
+    "market32": "Plattsburgh Price Chopper/Market 32 regional circular; confirm branch",
+    "aldi": "No verified grocery prices found in current ad",
+    "family-dollar": "Current ad primarily holiday gifts; no verified relevant grocery prices",
+    "sams": "No verified location-specific prices",
+    "commissary": "No verified location-specific prices",
+    "costco": "No verified warehouse grocery prices",
+    "hmart": "No verified location-specific prices"
+  }
+}
