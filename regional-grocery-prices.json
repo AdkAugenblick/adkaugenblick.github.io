@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-24",
+  "checkedAt": "2026-12-25",
   "region": "Northeastern New York",
   "offers": [
     {
@@ -128,7 +128,7 @@
       "product": "Hellmann’s mayonnaise",
       "price": 3.99,
       "size": 30,
-      "unit": "oz",
+      "unit": "fl oz",
       "kind": "pack",
       "terms": "",
       "confirm": false,
@@ -680,12 +680,84 @@
       "validThrough": "2026-12-26",
       "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/",
       "page": 10
+    },
+    {
+      "id": "hannaford-pasta-dec26",
+      "storeId": "hannaford",
+      "names": [
+        "Pasta"
+      ],
+      "product": "Hannaford pasta, 12–16 oz boxes (2 for $3)",
+      "price": 3,
+      "size": 24,
+      "unit": "oz",
+      "kind": "pack",
+      "terms": "Advertised 2-for-$3; choose two eligible boxes, confirm terms.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/"
+    },
+    {
+      "id": "hannaford-pineapple-dec26",
+      "storeId": "hannaford",
+      "names": [
+        "Pineapple"
+      ],
+      "product": "Fresh pineapple",
+      "price": 2.99,
+      "size": 1,
+      "unit": "each",
+      "kind": "pack",
+      "terms": "Check availability.",
+      "confirm": false,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/"
+    },
+    {
+      "id": "hannaford-mayo-dec26",
+      "storeId": "hannaford",
+      "names": [
+        "Mayonnaise"
+      ],
+      "product": "Hellmann’s mayonnaise, 20–30 oz jar",
+      "price": 4.99,
+      "size": 1,
+      "unit": "each",
+      "kind": "pack",
+      "terms": "Confirm eligible jar size and applicable conditions.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/hannaford-ny/36145986/"
+    },
+    {
+      "id": "market32-mayo-dec26",
+      "storeId": "market32",
+      "names": [
+        "Mayonnaise"
+      ],
+      "product": "Hellmann’s mayonnaise, 30 oz jar",
+      "price": 3.49,
+      "size": 1,
+      "unit": "each",
+      "kind": "pack",
+      "terms": "Check eligible package and AdvantEdge conditions.",
+      "confirm": true,
+      "maxGroups": 0,
+      "validFrom": "2026-12-20",
+      "validThrough": "2026-12-26",
+      "source": "https://dealhivemind.com/weekly-ads/price-chopper-ny/998628959/"
     }
   ],
   "coverage": {
-    "tops": "Local circular, selected grocery offers",
-    "hannaford": "Local circular, selected grocery offers",
-    "market32": "Plattsburgh Price Chopper/Market 32 regional circular; confirm branch",
+    "tops": "Local circular, selected grocery offers; checked again December 25",
+    "hannaford": "Local circular, selected grocery offers; checked again December 25",
+    "market32": "Plattsburgh Price Chopper/Market 32 regional circular; confirm branch; checked again December 25",
     "aldi": "No verified grocery prices found in current ad",
     "family-dollar": "Current ad primarily holiday gifts; no verified relevant grocery prices",
     "sams": "No verified location-specific prices",
