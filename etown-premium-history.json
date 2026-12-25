@@ -185,7 +185,7 @@
     }
   ],
   "methodology": {
-    "basis": "Use cheapest verified equivalent mainstream/store-brand product; identical specification and measurement basis. Regular local shelf prices (or explicitly equivalent pickup prices) only for primary series. Record verified advertised deals separately.",
+    "basis": "Default index: cheapest verified equivalent conventional mainstream or store-brand product; identical specification and measurement basis. Regular local shelf prices (or explicitly equivalent pickup prices) only for primary series. Record verified advertised deals separately. Never mix organic and conventional products in the default series.",
     "normalizedCost": "price / packageQuantity × basket quantity, where units are converted exactly; never imply a fraction of a retail pack can be purchased. Record sufficient whole-package checkout costs separately.",
     "premium": "100 × (Tops normalized cost - comparison normalized cost) / comparison normalized cost. Dollar premium is Tops cost minus comparison cost on exact matched items.",
     "headline": "Do not compute overall full-basket premium without at least 15 of 21 identical matched items shared across Tops, Market 32, Hannaford, and ALDI; report percentage and dollar difference relative to their equally weighted mean. Name included stores and items and coverage. Pairwise results require at least 10 matched items, label partial. Sam's Club is a separate bulk/member comparison. Family Dollar is compared only on the same pantry subset available at both stores, requiring at least 6 matches. Missing items are not zero. Do not combine promotions with regular prices. When coverage changes, calculate historical changes on the same matched items; otherwise do not infer a trend.",
@@ -203,7 +203,11 @@
       "locationEvidence",
       "conditions",
       "priceChannel",
-      "availability (if confirmed)"
+      "availability (if confirmed)",
+      "brand (actual label if verified)",
+      "brandType (store_brand, name_brand, unknown)",
+      "organicStatus (organic, conventional, unknown)",
+      "upc (optional verified identifier)"
     ],
     "weekFields": [
       "weekOf (Sunday local date)",
@@ -212,7 +216,22 @@
       "comparisons",
       "coverage",
       "notes"
-    ]
+    ],
+    "preferenceFilters": {
+      "brand": [
+        "any",
+        "store_brand",
+        "name_brand",
+        "specific verified brand"
+      ],
+      "organic": [
+        "any",
+        "organic",
+        "conventional"
+      ],
+      "defaultIndex": "any brand, conventional only",
+      "rules": "For specific name-brand comparisons prefer the same UPC and pack size, or clearly use unit-price normalized comparable packages. Organic claims must be verified on the product listing; natural/non-GMO does not establish organic. Unknown attributes are excluded from strict filters. Never silently substitute between selected categories; label missing comparison prices. Record multiple verified offers for different product attributes when available and avoid counting two alternatives as two basket items."
+    }
   },
   "weeks": []
 }
