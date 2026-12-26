@@ -1,26 +1,17 @@
 {
-  "updated_at": "2026-12-26T07:04:19.672259+00:00",
-  "observation_count": 1772,
+  "updated_at": "2026-12-26T07:19:16.137558+00:00",
+  "observation_count": 1773,
   "forecast_snapshot_count": 457,
   "source": "National Weather Service",
   "groups": {
     "commissioning": {
       "1": {
-        "n": 451,
-        "mae_f": 2.73,
-        "bias_f": 0.03,
+        "n": 452,
+        "mae_f": 2.74,
+        "bias_f": 0.02,
         "rmse_f": 3.32,
-        "within_2f_pct": 42.1,
+        "within_2f_pct": 42.0,
         "recent": [
-          {
-            "target": "2026-12-24T07:00:00+00:00",
-            "observed_at": "2026-12-24T07:00:00+00:00",
-            "forecast_retrieved_at": "2026-12-24T05:04:19.472248+00:00",
-            "lead_hours": 1.93,
-            "forecast_f": 50,
-            "actual_f": 45.1,
-            "error_f": 4.9
-          },
           {
             "target": "2026-12-24T08:00:00+00:00",
             "observed_at": "2026-12-24T08:00:00+00:00",
@@ -443,25 +434,25 @@
             "forecast_f": 27,
             "actual_f": 30.6,
             "error_f": -3.6
+          },
+          {
+            "target": "2026-12-26T07:00:00+00:00",
+            "observed_at": "2026-12-26T07:00:00+00:00",
+            "forecast_retrieved_at": "2026-12-26T05:04:17.603947+00:00",
+            "lead_hours": 1.93,
+            "forecast_f": 27,
+            "actual_f": 31.2,
+            "error_f": -4.2
           }
         ]
       },
       "6": {
-        "n": 446,
+        "n": 447,
         "mae_f": 2.85,
-        "bias_f": -0.12,
-        "rmse_f": 3.43,
-        "within_2f_pct": 40.6,
+        "bias_f": -0.13,
+        "rmse_f": 3.44,
+        "within_2f_pct": 40.5,
         "recent": [
-          {
-            "target": "2026-12-24T07:00:00+00:00",
-            "observed_at": "2026-12-24T07:00:00+00:00",
-            "forecast_retrieved_at": "2026-12-24T00:04:17.830924+00:00",
-            "lead_hours": 6.93,
-            "forecast_f": 50,
-            "actual_f": 45.1,
-            "error_f": 4.9
-          },
           {
             "target": "2026-12-24T08:00:00+00:00",
             "observed_at": "2026-12-24T08:00:00+00:00",
@@ -884,25 +875,25 @@
             "forecast_f": 26,
             "actual_f": 30.6,
             "error_f": -4.6
+          },
+          {
+            "target": "2026-12-26T07:00:00+00:00",
+            "observed_at": "2026-12-26T07:00:00+00:00",
+            "forecast_retrieved_at": "2026-12-26T00:04:17.278872+00:00",
+            "lead_hours": 6.93,
+            "forecast_f": 27,
+            "actual_f": 31.2,
+            "error_f": -4.2
           }
         ]
       },
       "12": {
-        "n": 446,
+        "n": 447,
         "mae_f": 2.82,
-        "bias_f": -0.12,
-        "rmse_f": 3.42,
-        "within_2f_pct": 39.2,
+        "bias_f": -0.13,
+        "rmse_f": 3.41,
+        "within_2f_pct": 39.1,
         "recent": [
-          {
-            "target": "2026-12-24T07:00:00+00:00",
-            "observed_at": "2026-12-24T07:00:00+00:00",
-            "forecast_retrieved_at": "2026-12-23T18:04:14.683291+00:00",
-            "lead_hours": 12.93,
-            "forecast_f": 48,
-            "actual_f": 45.1,
-            "error_f": 2.9
-          },
           {
             "target": "2026-12-24T08:00:00+00:00",
             "observed_at": "2026-12-24T08:00:00+00:00",
@@ -1325,25 +1316,25 @@
             "forecast_f": 28,
             "actual_f": 30.6,
             "error_f": -2.6
+          },
+          {
+            "target": "2026-12-26T07:00:00+00:00",
+            "observed_at": "2026-12-26T07:00:00+00:00",
+            "forecast_retrieved_at": "2026-12-25T18:04:17.396440+00:00",
+            "lead_hours": 12.93,
+            "forecast_f": 28,
+            "actual_f": 31.2,
+            "error_f": -3.2
           }
         ]
       },
       "24": {
-        "n": 435,
+        "n": 436,
         "mae_f": 3.0,
-        "bias_f": -0.06,
+        "bias_f": -0.07,
         "rmse_f": 3.66,
-        "within_2f_pct": 39.3,
+        "within_2f_pct": 39.2,
         "recent": [
-          {
-            "target": "2026-12-24T07:00:00+00:00",
-            "observed_at": "2026-12-24T07:00:00+00:00",
-            "forecast_retrieved_at": "2026-12-23T06:04:16.936491+00:00",
-            "lead_hours": 24.93,
-            "forecast_f": 50,
-            "actual_f": 45.1,
-            "error_f": 4.9
-          },
           {
             "target": "2026-12-24T08:00:00+00:00",
             "observed_at": "2026-12-24T08:00:00+00:00",
@@ -1766,6 +1757,15 @@
             "forecast_f": 27,
             "actual_f": 30.6,
             "error_f": -3.6
+          },
+          {
+            "target": "2026-12-26T07:00:00+00:00",
+            "observed_at": "2026-12-26T07:00:00+00:00",
+            "forecast_retrieved_at": "2026-12-25T06:04:18.659376+00:00",
+            "lead_hours": 24.93,
+            "forecast_f": 27,
+            "actual_f": 31.2,
+            "error_f": -4.2
           }
         ]
       }
@@ -1810,21 +1810,12 @@
     "commissioning": {
       "1": {
         "local": {
-          "n": 448,
+          "n": 449,
           "mae_f": 1.85,
           "bias_f": -0.01,
           "rmse_f": 2.47,
-          "within_2f_pct": 63.8,
+          "within_2f_pct": 63.9,
           "recent": [
-            {
-              "target": "2026-12-24T07:00:00+00:00",
-              "observed_at": "2026-12-24T07:00:00+00:00",
-              "forecast_retrieved_at": "2026-12-24T05:04:20.478651+00:00",
-              "lead_hours": 1.93,
-              "forecast_f": 46.06,
-              "actual_f": 45.1,
-              "error_f": 0.96
-            },
             {
               "target": "2026-12-24T08:00:00+00:00",
               "observed_at": "2026-12-24T08:00:00+00:00",
@@ -2247,25 +2238,25 @@
               "forecast_f": 29.56,
               "actual_f": 30.6,
               "error_f": -1.04
+            },
+            {
+              "target": "2026-12-26T07:00:00+00:00",
+              "observed_at": "2026-12-26T07:00:00+00:00",
+              "forecast_retrieved_at": "2026-12-26T05:04:18.575181+00:00",
+              "lead_hours": 1.93,
+              "forecast_f": 30.45,
+              "actual_f": 31.2,
+              "error_f": -0.75
             }
           ]
         },
         "nws": {
-          "n": 448,
+          "n": 449,
           "mae_f": 2.74,
-          "bias_f": 0.04,
-          "rmse_f": 3.32,
-          "within_2f_pct": 42.0,
+          "bias_f": 0.03,
+          "rmse_f": 3.33,
+          "within_2f_pct": 41.9,
           "recent": [
-            {
-              "target": "2026-12-24T07:00:00+00:00",
-              "observed_at": "2026-12-24T07:00:00+00:00",
-              "forecast_retrieved_at": "2026-12-24T05:04:20.478651+00:00",
-              "lead_hours": 1.93,
-              "forecast_f": 50,
-              "actual_f": 45.1,
-              "error_f": 4.9
-            },
             {
               "target": "2026-12-24T08:00:00+00:00",
               "observed_at": "2026-12-24T08:00:00+00:00",
@@ -2688,27 +2679,27 @@
               "forecast_f": 27,
               "actual_f": 30.6,
               "error_f": -3.6
+            },
+            {
+              "target": "2026-12-26T07:00:00+00:00",
+              "observed_at": "2026-12-26T07:00:00+00:00",
+              "forecast_retrieved_at": "2026-12-26T05:04:18.575181+00:00",
+              "lead_hours": 1.93,
+              "forecast_f": 27,
+              "actual_f": 31.2,
+              "error_f": -4.2
             }
           ]
         }
       },
       "6": {
         "local": {
-          "n": 445,
+          "n": 446,
           "mae_f": 4.27,
           "bias_f": -0.01,
-          "rmse_f": 5.52,
-          "within_2f_pct": 31.7,
+          "rmse_f": 5.51,
+          "within_2f_pct": 31.6,
           "recent": [
-            {
-              "target": "2026-12-24T07:00:00+00:00",
-              "observed_at": "2026-12-24T07:00:00+00:00",
-              "forecast_retrieved_at": "2026-12-24T00:04:18.641050+00:00",
-              "lead_hours": 6.93,
-              "forecast_f": 40.38,
-              "actual_f": 45.1,
-              "error_f": -4.72
-            },
             {
               "target": "2026-12-24T08:00:00+00:00",
               "observed_at": "2026-12-24T08:00:00+00:00",
@@ -3131,25 +3122,25 @@
               "forecast_f": 29.21,
               "actual_f": 30.6,
               "error_f": -1.39
+            },
+            {
+              "target": "2026-12-26T07:00:00+00:00",
+              "observed_at": "2026-12-26T07:00:00+00:00",
+              "forecast_retrieved_at": "2026-12-26T00:04:18.166032+00:00",
+              "lead_hours": 6.93,
+              "forecast_f": 29.05,
+              "actual_f": 31.2,
+              "error_f": -2.15
             }
           ]
         },
         "nws": {
-          "n": 445,
-          "mae_f": 2.85,
-          "bias_f": -0.13,
+          "n": 446,
+          "mae_f": 2.86,
+          "bias_f": -0.14,
           "rmse_f": 3.44,
           "within_2f_pct": 40.4,
           "recent": [
-            {
-              "target": "2026-12-24T07:00:00+00:00",
-              "observed_at": "2026-12-24T07:00:00+00:00",
-              "forecast_retrieved_at": "2026-12-24T00:04:18.641050+00:00",
-              "lead_hours": 6.93,
-              "forecast_f": 50,
-              "actual_f": 45.1,
-              "error_f": 4.9
-            },
             {
               "target": "2026-12-24T08:00:00+00:00",
               "observed_at": "2026-12-24T08:00:00+00:00",
@@ -3572,27 +3563,27 @@
               "forecast_f": 26,
               "actual_f": 30.6,
               "error_f": -4.6
+            },
+            {
+              "target": "2026-12-26T07:00:00+00:00",
+              "observed_at": "2026-12-26T07:00:00+00:00",
+              "forecast_retrieved_at": "2026-12-26T00:04:18.166032+00:00",
+              "lead_hours": 6.93,
+              "forecast_f": 27,
+              "actual_f": 31.2,
+              "error_f": -4.2
             }
           ]
         }
       },
       "12": {
         "local": {
-          "n": 443,
-          "mae_f": 6.66,
-          "bias_f": 0.03,
-          "rmse_f": 8.22,
-          "within_2f_pct": 19.0,
+          "n": 444,
+          "mae_f": 6.67,
+          "bias_f": 0.01,
+          "rmse_f": 8.23,
+          "within_2f_pct": 18.9,
           "recent": [
-            {
-              "target": "2026-12-24T07:00:00+00:00",
-              "observed_at": "2026-12-24T07:00:00+00:00",
-              "forecast_retrieved_at": "2026-12-23T18:04:18.388077+00:00",
-              "lead_hours": 12.93,
-              "forecast_f": 41.8,
-              "actual_f": 45.1,
-              "error_f": -3.3
-            },
             {
               "target": "2026-12-24T08:00:00+00:00",
               "observed_at": "2026-12-24T08:00:00+00:00",
@@ -4015,25 +4006,25 @@
               "forecast_f": 22.08,
               "actual_f": 30.6,
               "error_f": -8.52
+            },
+            {
+              "target": "2026-12-26T07:00:00+00:00",
+              "observed_at": "2026-12-26T07:00:00+00:00",
+              "forecast_retrieved_at": "2026-12-25T18:04:18.123337+00:00",
+              "lead_hours": 12.93,
+              "forecast_f": 21.36,
+              "actual_f": 31.2,
+              "error_f": -9.84
             }
           ]
         },
         "nws": {
-          "n": 443,
+          "n": 444,
           "mae_f": 2.81,
-          "bias_f": -0.15,
+          "bias_f": -0.16,
           "rmse_f": 3.39,
-          "within_2f_pct": 39.3,
+          "within_2f_pct": 39.2,
           "recent": [
-            {
-              "target": "2026-12-24T07:00:00+00:00",
-              "observed_at": "2026-12-24T07:00:00+00:00",
-              "forecast_retrieved_at": "2026-12-23T18:04:18.388077+00:00",
-              "lead_hours": 12.93,
-              "forecast_f": 48,
-              "actual_f": 45.1,
-              "error_f": 2.9
-            },
             {
               "target": "2026-12-24T08:00:00+00:00",
               "observed_at": "2026-12-24T08:00:00+00:00",
@@ -4456,27 +4447,27 @@
               "forecast_f": 28,
               "actual_f": 30.6,
               "error_f": -2.6
+            },
+            {
+              "target": "2026-12-26T07:00:00+00:00",
+              "observed_at": "2026-12-26T07:00:00+00:00",
+              "forecast_retrieved_at": "2026-12-25T18:04:18.123337+00:00",
+              "lead_hours": 12.93,
+              "forecast_f": 28,
+              "actual_f": 31.2,
+              "error_f": -3.2
             }
           ]
         }
       },
       "24": {
         "local": {
-          "n": 431,
+          "n": 432,
           "mae_f": 8.32,
-          "bias_f": -0.15,
-          "rmse_f": 10.09,
+          "bias_f": -0.14,
+          "rmse_f": 10.08,
           "within_2f_pct": 14.4,
           "recent": [
-            {
-              "target": "2026-12-24T07:00:00+00:00",
-              "observed_at": "2026-12-24T07:00:00+00:00",
-              "forecast_retrieved_at": "2026-12-23T06:04:18.332658+00:00",
-              "lead_hours": 24.93,
-              "forecast_f": 34.16,
-              "actual_f": 45.1,
-              "error_f": -10.94
-            },
             {
               "target": "2026-12-24T08:00:00+00:00",
               "observed_at": "2026-12-24T08:00:00+00:00",
@@ -4899,25 +4890,25 @@
               "forecast_f": 39.02,
               "actual_f": 30.6,
               "error_f": 8.42
+            },
+            {
+              "target": "2026-12-26T07:00:00+00:00",
+              "observed_at": "2026-12-26T07:00:00+00:00",
+              "forecast_retrieved_at": "2026-12-25T06:04:19.854556+00:00",
+              "lead_hours": 24.93,
+              "forecast_f": 37.43,
+              "actual_f": 31.2,
+              "error_f": 6.23
             }
           ]
         },
         "nws": {
-          "n": 431,
-          "mae_f": 3.0,
-          "bias_f": -0.04,
-          "rmse_f": 3.66,
-          "within_2f_pct": 39.2,
+          "n": 432,
+          "mae_f": 3.01,
+          "bias_f": -0.05,
+          "rmse_f": 3.67,
+          "within_2f_pct": 39.1,
           "recent": [
-            {
-              "target": "2026-12-24T07:00:00+00:00",
-              "observed_at": "2026-12-24T07:00:00+00:00",
-              "forecast_retrieved_at": "2026-12-23T06:04:18.332658+00:00",
-              "lead_hours": 24.93,
-              "forecast_f": 50,
-              "actual_f": 45.1,
-              "error_f": 4.9
-            },
             {
               "target": "2026-12-24T08:00:00+00:00",
               "observed_at": "2026-12-24T08:00:00+00:00",
@@ -5340,6 +5331,15 @@
               "forecast_f": 27,
               "actual_f": 30.6,
               "error_f": -3.6
+            },
+            {
+              "target": "2026-12-26T07:00:00+00:00",
+              "observed_at": "2026-12-26T07:00:00+00:00",
+              "forecast_retrieved_at": "2026-12-25T06:04:19.854556+00:00",
+              "lead_hours": 24.93,
+              "forecast_f": 27,
+              "actual_f": 31.2,
+              "error_f": -4.2
             }
           ]
         }
