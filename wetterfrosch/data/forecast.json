@@ -1,17 +1,9 @@
 {
   "source": "National Weather Service",
   "scope": "Regional forecast",
-  "retrieved_at": "2026-12-27T02:04:22.044571+00:00",
+  "retrieved_at": "2026-12-27T03:04:26.797868+00:00",
   "issued_at": "2026-12-26T18:31:43+00:00",
   "periods": [
-    {
-      "start": "2026-12-26T21:00:00-05:00",
-      "end": "2026-12-26T22:00:00-05:00",
-      "temperature": 34,
-      "unit": "F",
-      "precipitation_pct": 1,
-      "summary": "Mostly Cloudy"
-    },
     {
       "start": "2026-12-26T22:00:00-05:00",
       "end": "2026-12-26T23:00:00-05:00",
@@ -383,6 +375,14 @@
     {
       "start": "2026-12-28T20:00:00-05:00",
       "end": "2026-12-28T21:00:00-05:00",
+      "temperature": 31,
+      "unit": "F",
+      "precipitation_pct": 98,
+      "summary": "Light Snow"
+    },
+    {
+      "start": "2026-12-28T21:00:00-05:00",
+      "end": "2026-12-28T22:00:00-05:00",
       "temperature": 31,
       "unit": "F",
       "precipitation_pct": 98,
