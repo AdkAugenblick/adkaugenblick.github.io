@@ -15,26 +15,15 @@ tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 curl -fLsS "$base/receiver.py" -o "$tmp"
 python3 "$tmp" --self-test
+# The previous installation already verified five actual station packets.
+# Provision a scoped device login; no admin key, password prompt, or repeat RF test.
+install -m 600 "$tmp" "$dest/receiver.py"
+echo "Pairing the receiver automatically..."
+WF_PAIR_TOKEN="${2:-}" python3 "$dest/receiver.py" --pair --credential-file "$dest/station.password"
+chmod 600 "$dest/station.password"
 if systemctl is-active --quiet wetterfrosch-live.service; then
   sudo systemctl stop wetterfrosch-live.service
 fi
-echo "Verifying five actual station packets (up to three minutes, no upload)..."
-python3 "$tmp" --verify
-install -m 600 "$tmp" "$dest/receiver.py"
-if [ ! -s "$dest/relay.key" ]; then
-  echo
-  echo "Open https://supabase.com/dashboard/project/alrhbqwxvawmlvsetgch/settings/api-keys"
-  echo "Use ONLY the new wetterfrosch-live project's Secret key (sb_secret_...)."
-  echo "Paste it here (input hidden); never put it in GitHub or chat."
-  read -rsp "Secret key: " key
-  echo
-  if [[ "$key" != sb_secret_* ]]; then
-    echo "Expected a modern Supabase secret key starting sb_secret_." >&2; exit 1
-  fi
-  (umask 077; printf '%s\n' "$key" > "$dest/relay.key")
-  unset key
-fi
-chmod 600 "$dest/relay.key"
 service=$(mktemp)
 cat > "$service" <<UNIT
 [Unit]
@@ -46,7 +35,7 @@ Wants=network-online.target
 Type=simple
 User=$(id -un)
 WorkingDirectory=$dest
-ExecStart=/usr/bin/python3 -u $dest/receiver.py --key-file $dest/relay.key
+ExecStart=/usr/bin/python3 -u $dest/receiver.py --credential-file $dest/station.password
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
@@ -62,7 +51,12 @@ sudo install -m 644 "$service" /etc/systemd/system/wetterfrosch-live.service
 rm -f "$service"
 sudo systemctl daemon-reload
 sudo systemctl enable --now wetterfrosch-live.service
-echo "Receiver installed. Checking the service (only counts/status in logs):"
-sleep 3
+echo "Receiver installed. Waiting for its first live packet (up to 90 seconds)..."
+for i in $(seq 1 18); do
+  if sudo journalctl -u wetterfrosch-live.service --since "2 minutes ago" --no-pager | grep -q "First verified station broadcast accepted"; then
+    echo "SUCCESS: Live station broadcast accepted."; break
+  fi
+  sleep 5
+done
 sudo systemctl status wetterfrosch-live.service --no-pager
 echo "Use: sudo journalctl -u wetterfrosch-live -n 15 --no-pager"

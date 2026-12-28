@@ -5,10 +5,12 @@ US frequency order and RF settings informed by cmatteri/CC1101-Weather-Receiver
 (MIT, https://github.com/cmatteri/CC1101-Weather-Receiver) and verified on this Pi.
 """
 import argparse, binascii, datetime as dt, json, math, os, queue, random
-import signal, threading, time, urllib.request, urllib.error
+import signal, threading, time, urllib.request, urllib.error, secrets
 
 URL = "https://alrhbqwxvawmlvsetgch.supabase.co"
 TOPIC = "wetterfrosch-wind"
+PUBLIC_KEY = "sb_publishable_qsl3mDHMEZO1LGVuBkrTfQ_nJT56s4O"
+DEVICE_EMAIL = "station-1@wetterfrosch.example"
 PERIOD = 2.5625
 CHANNELS = [int(s, 16) for s in """
 230dec 22b4fe 2312db 237f8a 233082 22dc84
@@ -145,9 +147,55 @@ class Aggregate:
                 "peak_sample_mph":self.peak,"prevailing_direction_deg":direction,"sample_count":self.n,
                 "sensor_gust_max_mph":self.gust}
 
+class DeviceAuth:
+    """Local station credential, not a Supabase admin key. JWTs in memory only."""
+    def __init__(self,path):
+        self.path=path
+        self.token=None
+        self.expires=0.0
+        self.password=None
+        if os.path.exists(path):
+            with open(path) as f:
+                self.password=f.read().strip()
+    @staticmethod
+    def request(path,data,headers=None,timeout=15):
+        h={"apikey":PUBLIC_KEY,"Content-Type":"application/json"}
+        if headers:h.update(headers)
+        req=urllib.request.Request(URL+path,data=json.dumps(data,separators=(",",":")).encode(),headers=h,method="POST")
+        with urllib.request.urlopen(req,timeout=timeout) as response:
+            return response.status,response.read()
+    def login(self):
+        if not self.password:raise RuntimeError("Station has not been paired")
+        _,body=self.request("/auth/v1/token?grant_type=password",{"email":DEVICE_EMAIL,"password":self.password})
+        result=json.loads(body)
+        if result.get("user",{}).get("app_metadata",{}).get("wetterfrosch_device")!="station-1":
+            raise RuntimeError("Login is not authorized for this station")
+        self.token=result["access_token"]
+        self.expires=time.monotonic()+int(result.get("expires_in",3600))-90
+    def headers(self):
+        if self.token is None or time.monotonic()>=self.expires:self.login()
+        return {"apikey":PUBLIC_KEY,"Authorization":"Bearer "+self.token,"Content-Type":"application/json"}
+    def pair(self,pair_token):
+        if not self.password:
+            self.password=secrets.token_urlsafe(48)
+            fd=os.open(self.path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+            with os.fdopen(fd,"w") as f:f.write(self.password+"\n")
+        try:
+            self.login()
+        except urllib.error.HTTPError as e:
+            if e.code not in (400,401,403):raise
+            if not pair_token:raise RuntimeError("A one-time pairing token is required")
+            try:
+                self.request("/functions/v1/pair-wind-receiver",{"token":pair_token,"password":self.password})
+            except urllib.error.HTTPError as pair_error:
+                if pair_error.code!=409:raise
+            self.login()
+        status,_=self.request("/realtime/v1/api/broadcast/"+TOPIC+"/events/health?private=true",{"paired":True},self.headers())
+        print(f"Station authenticated and private broadcast accepted (HTTP {status}).",flush=True)
+
 class Relay:
-    def __init__(self,key):
-        self.key=key
+    def __init__(self,auth):
+        self.auth=auth
         self.latest=queue.Queue(1)
         self.summaries=queue.Queue(8)
         self.sent=0
@@ -163,9 +211,7 @@ class Relay:
         try:self.summaries.put_nowait(row)
         except queue.Full:print("Forecast summary queue full; interval dropped",flush=True)
     def post(self,path,data,extra=None):
-        headers={"apikey":self.key,"Content-Type":"application/json"}
-        if self.key.startswith("eyJ"):
-            headers["Authorization"]="Bearer "+self.key
+        headers=self.auth.headers()
         if extra:headers.update(extra)
         req=urllib.request.Request(URL+path,data=json.dumps(data,separators=(",",":")).encode(),headers=headers,method="POST")
         with urllib.request.urlopen(req,timeout=4) as response:
@@ -184,6 +230,7 @@ class Relay:
                 if time.time()-sample["timestamp_ms"]/1000<8:
                     self.post("/realtime/v1/api/broadcast/"+TOPIC+"/events/wind?private=true",sample)
                     self.sent+=1
+                    if self.sent==1:print("First verified station broadcast accepted.",flush=True)
             except queue.Empty:pass
             except Exception as e:
                 self.error(e)
@@ -205,7 +252,8 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--verify",action="store_true",help="Print five actual samples; do not upload.")
     p.add_argument("--self-test",action="store_true")
-    p.add_argument("--key-file",default=os.path.expanduser("~/wetterfrosch-live/relay.key"))
+    p.add_argument("--credential-file",default=os.path.expanduser("~/wetterfrosch-live/station.password"))
+    p.add_argument("--pair",action="store_true",help="Pair with the one-time token from the installer environment")
     args=p.parse_args()
     if args.self_test:
         test=decode(bytes.fromhex("200076be83806a59ffff"))
@@ -217,11 +265,17 @@ def main():
         assert a.row()["wind_mean_mph"]==15 and a.row()["prevailing_direction_deg"]==0 and a.row()["sample_count"]==2
         print("CRC, station, wind decoding and quarter-hour aggregation tests passed")
         return
+    if args.pair:
+        try:DeviceAuth(args.credential_file).pair(os.environ.pop("WF_PAIR_TOKEN",""))
+        except urllib.error.HTTPError as e:
+            print(f"Pairing failed: HTTP {e.code}. No credential information printed.",flush=True)
+            raise SystemExit(1)
+        return
     relay=None
     if not args.verify:
-        with open(args.key_file) as f:key=f.read().strip()
-        if not key.startswith(("sb_secret_","eyJ")):raise ValueError("A project server secret key is required")
-        relay=Relay(key)
+        auth=DeviceAuth(args.credential_file)
+        auth.login()
+        relay=Relay(auth)
     for sig in (signal.SIGINT,signal.SIGTERM):
         signal.signal(sig,lambda *unused:STOP.set())
     if args.verify:
