@@ -201,6 +201,37 @@ class MainActivity: Activity(){
     private var hourlyForecast=false
     private var refreshing=false
     private var active=false
+    private var locationOn=false
+    private var area: Boolean? = true
+    private var lastCoordinate: android.location.Location?=null
+    private var travel: JSONObject?=null
+    private var travelAt=0L
+    private var travelGeneration=0
+    private var travelBusy=false
+    private var lastTravelAttempt=0L
+    private var lastTravelLocation: android.location.Location?=null
+    private lateinit var areaLabel: TextView
+    private lateinit var areaButton: Button
+    private lateinit var currentHeading: TextView
+    private lateinit var forecastHeading: TextView
+    private lateinit var scoresHeading: TextView
+    private var liveLabel: TextView?=null
+    private var lastWidget=0L
+    private val liveRelay=PhoneWindRelay { sample ->
+        liveLabel?.text=if(sample==null) "💨 Live wind · awaiting station" else
+            "💨 LIVE · "+wind(this,sample.speed.toDouble())+" "+direction(sample.direction.toDouble())+" · Gust "+wind(this,sample.gust?.toDouble())
+        if(sample!=null && active && area==true && System.currentTimeMillis()-lastWidget>15000){
+            lastWidget=System.currentTimeMillis();widgetWind=sample;updateWidgets(this)
+        }
+    }
+    private val locationManager get()=getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+    private val locationListener=object:android.location.LocationListener{
+        override fun onLocationChanged(location:android.location.Location){acceptLocation(location)}
+        override fun onProviderEnabled(provider:String){}
+        override fun onProviderDisabled(provider:String){}
+        @Deprecated("Legacy location callback")
+        override fun onStatusChanged(provider:String?,status:Int,extras:Bundle?){}
+    }
     private val poll=object:Runnable{ override fun run(){ refresh(); if(active)handler.postDelayed(this,60000) } }
     private fun dp(x:Int)=(x*resources.displayMetrics.density).roundToInt()
     private fun label(s:String,size:Float=16f,color:Int=Color.WHITE)=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(0,dp(4),0,dp(4))}
@@ -208,7 +239,7 @@ class MainActivity: Activity(){
     private fun column()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
     private fun button(s:String,action:()->Unit)=Button(this).apply{text=s;setOnClickListener{action()}}
     private fun external(url:String){startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))}
-    override fun onCreate(b:Bundle?){super.onCreate(b);build();schedule(this)}
+    override fun onCreate(b:Bundle?){super.onCreate(b);locationOn=prefs(this).getBoolean("use_location",false);if(locationOn)area=null;build();schedule(this)}
     private fun build(){
         val scroll=ScrollView(this);body=column();body.setPadding(dp(20),dp(16),dp(20),dp(24));body.setBackgroundColor(Color.rgb(15,30,26));scroll.addView(body)
         scroll.setOnApplyWindowInsetsListener{v,i->v.setPadding(0,i.systemWindowInsetTop,0,i.systemWindowInsetBottom);i}
@@ -223,11 +254,15 @@ class MainActivity: Activity(){
         refreshButton=button(tr(this,"Refresh","Aktualisieren")){refresh()}
         controls.addView(refreshButton);body.addView(controls)
         check=label("",12f,Color.LTGRAY);body.addView(check)
+        areaLabel=label("",14f,Color.LTGRAY);body.addView(areaLabel)
+        areaButton=button(if(locationOn)"Use E-town weather" else "Use my location"){toggleLocation()};body.addView(areaButton)
+        body.addView(button("❄️ Snow Storm Tracker · NWS"){external(SITE+"app/snow-tracker.html")})
+        liveLabel=null
         reading=column();forecast=column();scores=column()
-        body.addView(section(tr(this,"Station observations","Stationsmessungen")));body.addView(reading)
+        currentHeading=section("");body.addView(currentHeading);body.addView(reading)
         body.addView(button(tr(this,"▶ Watch nature on YouTube","▶ Natur auf YouTube erleben")){external(YOUTUBE)})
-        body.addView(section(tr(this,"🐸 Wetterfrosch forecast","🐸 Wetterfrosch Prognose")));body.addView(forecast)
-        body.addView(section(tr(this,"🏆 Head-to-head accuracy","🏆 Prognosevergleich")));body.addView(scores)
+        forecastHeading=section("");body.addView(forecastHeading);body.addView(forecast)
+        scoresHeading=section(tr(this,"🏆 Head-to-head accuracy","🏆 Prognosevergleich"));body.addView(scoresHeading);body.addView(scores)
         body.addView(button(tr(this,"Open research archive","Forschungsarchiv öffnen")){external(SITE+"forecast/")})
         body.addView(button("Adirondack Augenblick"){external("https://adkaugenblick.github.io/")})
         body.addView(button(tr(this,"Privacy policy","Datenschutz")){external("https://adkaugenblick.github.io/privacy/")})
@@ -235,16 +270,26 @@ class MainActivity: Activity(){
         render();refreshButton.isEnabled=!refreshing
     }
     private fun render(){
+        areaLabel.text=when(area){true->if(locationOn)"Elizabethtown station · within 20 miles" else "Elizabethtown station · fixed location";false->"Your area · regional forecast";null->"Waiting for current location"}
+        areaButton.text=if(locationOn)"Use E-town weather" else "Use my location"
+        currentHeading.text=if(area==true)tr(this,"Station observations","Stationsmessungen")else "Current regional weather"
+        forecastHeading.text=if(area==true)tr(this,"🐸 Wetterfrosch forecast","🐸 Wetterfrosch Prognose")else "7-day regional outlook"
+        scoresHeading.visibility=if(area==true)View.VISIBLE else View.GONE
+        scores.visibility=if(area==true)View.VISIBLE else View.GONE
+        if(area!=true){renderTravel();return}
         val j=read(this,"latest.json")
         reading.removeAllViews()
         reading.addView(label("🌡️ "+temp(this,num(j,"temperature_f")),52f).apply{gravity=android.view.Gravity.CENTER})
         reading.addView(label(currentConditions(this),24f).apply{gravity=android.view.Gravity.CENTER})
         reading.addView(label(tr(this,"Regional conditions · Open-Meteo","Regionale Wetterlage · Open-Meteo"),13f,Color.LTGRAY).apply{gravity=android.view.Gravity.CENTER})
         reading.addView(label(status(this,j),13f,Color.LTGRAY))
+        val sample=liveRelay.current()
+        liveLabel=label(if(sample==null)"💨 Live wind · awaiting station" else "💨 LIVE · "+wind(this,sample.speed.toDouble())+" "+direction(sample.direction.toDouble())+" · Gust "+wind(this,sample.gust?.toDouble()),23f,Color.rgb(157,220,137))
+        reading.addView(liveLabel!!)
         val rows=listOf(
             tr(this,"Humidity","Luftfeuchte") to fmt(num(j,"humidity_pct"),1,"%"),
             tr(this,"Dew point","Taupunkt") to temp(this,num(j,"dew_point_f")),
-            "Wind" to (direction(num(j,"wind_direction_deg"))+" "+wind(this,num(j,"wind_mph"))),
+            "Archived wind" to (direction(num(j,"wind_direction_deg"))+" "+wind(this,num(j,"wind_mph"))),
             tr(this,"Pressure","Luftdruck") to pressure(this,num(j,"pressure_inhg")),
             tr(this,"Daily rain","Tagesregen") to rain(this,num(j,"rain_daily_in")),
             tr(this,"Rain rate","Regenrate") to (rain(this,num(j,"rain_rate_in_hr")).let{if(it=="—")it else it+"/h"})
@@ -326,6 +371,10 @@ class MainActivity: Activity(){
         }
     }
     private fun refresh(){
+        if(locationOn && lastCoordinate?.let{System.currentTimeMillis()-it.time>180000}!=false){
+            lastCoordinate=null;selectArea(null);if(active)startLocation()
+        }
+        if(area!=true){if(area==false)refreshTravel(true);return}
         if(refreshing)return;refreshing=true;refreshButton.isEnabled=false;check.text=tr(this,"Checking for readings…","Messungen werden geprüft…")
         executor.execute{
             val errors=mutableListOf<String>()
@@ -337,15 +386,96 @@ class MainActivity: Activity(){
             handler.post{if(isDestroyed)return@post;refreshing=false;refreshButton.isEnabled=true;render();updateWidgets(this);check.text=if(errors.isEmpty())tr(this,"Last checked ","Zuletzt geprüft ")+java.time.ZonedDateTime.now(zone).format(clock)else tr(this,"Connection issue · showing saved data where available","Verbindungsproblem · gespeicherte Daten, falls vorhanden")}
         }
     }
-    override fun onResume(){super.onResume();active=true;handler.removeCallbacks(poll);handler.post(poll)}
-    override fun onPause(){active=false;handler.removeCallbacks(poll);super.onPause()}
-    override fun onDestroy(){handler.removeCallbacksAndMessages(null);executor.shutdownNow();super.onDestroy()}
+    private fun permission()=checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED
+    private fun toggleLocation(){
+        if(locationOn){
+            locationOn=false;prefs(this).edit().putBoolean("use_location",false).apply()
+            locationManager.removeUpdates(locationListener);lastCoordinate=null;selectArea(true)
+        }else if(permission()){
+            locationOn=true;prefs(this).edit().putBoolean("use_location",true).apply();selectArea(null);startLocation()
+        }else requestPermissions(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION),412)
+    }
+    override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<out String>,grantResults:IntArray){
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults)
+        if(requestCode==412&&permission()){locationOn=true;prefs(this).edit().putBoolean("use_location",true).apply();selectArea(null);startLocation()}
+    }
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun startLocation(){
+        if(!active||!locationOn)return
+        if(!permission()){locationOn=false;prefs(this).edit().putBoolean("use_location",false).apply();selectArea(true);return}
+        runCatching{
+            locationManager.removeUpdates(locationListener)
+            val providers=locationManager.getProviders(true).filter{it=="network"||it=="gps"}
+            for(provider in providers){
+                runCatching{locationManager.requestLocationUpdates(provider,15000L,0f,locationListener,Looper.getMainLooper())}
+                runCatching{locationManager.getLastKnownLocation(provider)?.let{acceptLocation(it)}}
+            }
+        }
+    }
+    private fun acceptLocation(l:android.location.Location){
+        if(!active||!locationOn||System.currentTimeMillis()-l.time !in -30000L..180000L)return
+        lastCoordinate=l
+        val d=FloatArray(1);android.location.Location.distanceBetween(l.latitude,l.longitude,44.23,-73.59,d)
+        selectArea(d[0]<=32186.88)
+        if(area==false)refreshTravel(false)
+    }
+    private fun selectArea(next:Boolean?){
+        if(area==next)return
+        area=next;travelGeneration++;travelBusy=false;travel=null;travelAt=0;lastTravelAttempt=0;lastTravelLocation=null
+        if(next==true&&active)liveRelay.start()else{liveRelay.stop();widgetWind=null;updateWidgets(this)}
+        render()
+        if(next==true&&active)refresh()
+    }
+    private fun refreshTravel(force:Boolean){
+        val l=lastCoordinate?:return
+        if(!active||area!=false||travelBusy)return
+        val now=System.currentTimeMillis()
+        val moved=lastTravelLocation?.distanceTo(l)?.let{it>8046.72f}?:true
+        if(!force&&now-lastTravelAttempt<300000&&!(moved&&now-lastTravelAttempt>30000))return
+        travelBusy=true;lastTravelAttempt=now;lastTravelLocation=l
+        check.text="Checking regional weather…"
+        val generation=travelGeneration
+        val latitude=String.format(Locale.US,"%.2f",l.latitude)
+        val longitude=String.format(Locale.US,"%.2f",l.longitude)
+        executor.execute{
+            val result=runCatching{requestJson("https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7")}.getOrNull()
+            handler.post{
+                if(isDestroyed||!active||generation!=travelGeneration)return@post
+                travelBusy=false
+                if(result?.optJSONObject("current")!=null){travel=result;travelAt=System.currentTimeMillis()}
+                check.text=if(result!=null)"Regional weather · Open-Meteo" else "Regional weather connection unavailable"
+                render()
+            }
+        }
+    }
+    private fun renderTravel(){
+        liveLabel=null;reading.removeAllViews();forecast.removeAllViews()
+        val j=travel?.takeIf{System.currentTimeMillis()-travelAt<=900000L}
+        val c=j?.optJSONObject("current")
+        if(c==null){reading.addView(label(if(area==null)"Waiting for location. You can switch to E-town at any time." else "Regional weather unavailable"));return}
+        reading.addView(label("🌡️ "+temp(this,num(c,"temperature_2m")),48f))
+        reading.addView(label("Regional model estimate · not the Davis station",13f,Color.LTGRAY))
+        reading.addView(label("Humidity · "+fmt(num(c,"relative_humidity_2m"),0,"%")))
+        reading.addView(label("Wind · "+wind(this,num(c,"wind_speed_10m"))+" "+direction(num(c,"wind_direction_10m"))))
+        reading.addView(label("Gust · "+wind(this,num(c,"wind_gusts_10m"))))
+        val d=j?.optJSONObject("daily")?:return
+        val days=d.optJSONArray("time")?:return
+        fun value(key:String,i:Int)=d.optJSONArray(key)?.optDouble(i)?.takeIf{it.isFinite()}
+        for(i in 0 until days.length()){
+            forecast.addView(label(days.optString(i),15f,Color.LTGRAY))
+            forecast.addView(label(temp(this,value("temperature_2m_min",i))+" / "+temp(this,value("temperature_2m_max",i))+" · "+fmt(value("precipitation_probability_max",i),0,"%")+" precip.",18f))
+        }
+    }
+    override fun onResume(){super.onResume();active=true;if(locationOn){selectArea(null);startLocation()}else liveRelay.start();handler.removeCallbacks(poll);handler.post(poll)}
+    override fun onPause(){active=false;handler.removeCallbacks(poll);locationManager.removeUpdates(locationListener);lastCoordinate=null;travelGeneration++;travelBusy=false;travel=null;lastTravelAttempt=0;lastTravelLocation=null;liveRelay.stop();widgetWind=null;updateWidgets(this);super.onPause()}
+    override fun onDestroy(){liveRelay.destroy();handler.removeCallbacksAndMessages(null);executor.shutdownNow();super.onDestroy()}
 }
 private fun currentConditions(c: Context): String {
     val condition=regionalCondition(c)
     if(condition!=null) return condition.icon+" "+tr(c,condition.en,condition.de)
     return tr(c,"Conditions unavailable","Wetterlage nicht verfügbar")
 }
+@Volatile private var widgetWind:PhoneWind?=null
 private fun updateWidgets(c:Context){
     val manager=AppWidgetManager.getInstance(c)
     val j=read(c,"latest.json")
@@ -354,13 +484,14 @@ private fun updateWidgets(c:Context){
         val ids=manager.getAppWidgetIds(ComponentName(c,cls))
         val v=RemoteViews(c.packageName,if(compact)R.layout.compact_widget else R.layout.weather_widget)
         v.setTextViewText(R.id.temperature,"🌡️ "+temp(c,num(j,"temperature_f")))
-        v.setTextViewText(R.id.status,"🕒 "+status(c,j))
+        v.setTextViewText(R.id.status,"E-town · "+status(c,j))
         v.setTextViewText(R.id.current_condition,if(compact)currentConditions(c) else currentConditions(c)+" · Regional")
         if(!compact){
             v.setTextViewText(R.id.humidity,"💧 "+tr(c,"Humidity ","Feuchte ")+fmt(num(j,"humidity_pct"),0,"%"))
             v.setTextViewText(R.id.dewpoint,"🌫️ "+tr(c,"Dew ","Tau ")+temp(c,num(j,"dew_point_f")))
-            v.setTextViewText(R.id.windspeed,"💨 Wind "+wind(c,num(j,"wind_mph")))
-            v.setTextViewText(R.id.winddirection,"🧭 "+direction(num(j,"wind_direction_deg"))+" "+fmt(num(j,"wind_direction_deg"),0,"°"))
+            val sample=widgetWind?.takeIf{System.currentTimeMillis()-it.time in -1000L..30000L}
+            v.setTextViewText(R.id.windspeed,if(sample!=null)"💨 "+wind(c,sample.speed.toDouble())+" · "+java.time.Instant.ofEpochMilli(sample.time).atZone(zone).format(DateTimeFormatter.ofPattern("h:mm:ss a",Locale.US)) else "💨 Archived "+wind(c,num(j,"wind_mph")))
+            v.setTextViewText(R.id.winddirection,"🧭 "+direction(sample?.direction?.toDouble()?:num(j,"wind_direction_deg"))+" "+fmt(sample?.direction?.toDouble()?:num(j,"wind_direction_deg"),0,"°"))
             v.setTextViewText(R.id.pressure,"📊 "+pressure(c,num(j,"pressure_inhg")))
             v.setTextViewText(R.id.rainfall,"🌧️ "+tr(c,"Rain ","Regen ")+rain(c,num(j,"rain_daily_in")))
         }

@@ -171,7 +171,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         if(!hasPermission || !active || sensor!=null)return
         try{
             val s=context.getCarService(CarHardwareManager::class.java).carSensors
-            s.addCarHardwareLocationListener(CarSensors.UPDATE_RATE_NORMAL,context.mainExecutor,locationListener)
+            s.addCarHardwareLocationListener(CarSensors.UPDATE_RATE_NORMAL,java.util.concurrent.Executor { handler.post(it) },locationListener)
             sensor=s
         }catch(_:Exception){sensor=null}
         invalidate()
@@ -295,7 +295,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         if(!hasPermission)return MessageTemplate.Builder("Enable precise location while parked so Wetterfrosch can select weather for your current area.")
             .setTitle("Wetterfrosch").setHeaderAction(Action.APP_ICON)
             .addAction(Action.Builder().setTitle("Enable location").setOnClickListener(ParkedOnlyOnClickListener.create{
-                context.requestPermissions(permissionList,context.mainExecutor){ _,_->startLocation();invalidate() }
+                context.requestPermissions(permissionList,java.util.concurrent.Executor { handler.post(it) }){ _,_->startLocation();invalidate() }
             }).build()).build()
         val rows=ItemList.Builder()
         fun row(title:String,detail:String){rows.addItem(Row.Builder().setTitle(title).addText(detail).build())}
