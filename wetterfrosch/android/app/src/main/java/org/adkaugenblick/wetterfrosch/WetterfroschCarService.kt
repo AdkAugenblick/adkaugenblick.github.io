@@ -206,11 +206,13 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         if(!due)return
         inFlight=true;lastFetch=now;lastPoint=p
         val generation=sourceGen
+        val fetchHomeModel=isHome && (regional==null || System.currentTimeMillis()-regionalFetched>300000L)
         io.execute{
             val result=if(isHome){
                 val current=runCatching{getJson(BASE_CAR+"latest.json?t="+System.currentTimeMillis())}.getOrNull()
                 val forecast=runCatching{getJson(BASE_CAR+"local_forecast.json?t="+System.currentTimeMillis())}.getOrNull()
-                Triple(current,forecast,null)
+                val model=if(fetchHomeModel)runCatching{getJson("https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph&timezone=America%2FNew_York&timeformat=unixtime&forecast_days=1")}.getOrNull()else null
+                Triple(current,forecast,model)
             }else{
                 // Round to ~1 mile: regional forecast doesn't require exact GPS coordinates.
                 val lat=String.format(Locale.US,"%.2f",p.lat)
@@ -223,7 +225,8 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
                     inFlight=false
                     if(isHome){
                         result.first?.let{station=it};result.second?.let{localForecast=it}
-                    }else if(result.third!=null){
+                    }
+                    if(result.third!=null){
                         regional=result.third;regionalFetched=System.currentTimeMillis()
                     }
                     invalidate()
@@ -299,11 +302,21 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
             }).build()).build()
         val rows=ItemList.Builder()
         fun row(title:String,detail:String){rows.addItem(Row.Builder().setTitle(title).addText(detail).build())}
+        fun windRow(sample:WindDisplay?){
+            if(sample==null)return
+            val title=when(sample.source){
+                WindSource.LIVE->"Live wind"
+                WindSource.STATION->"Station wind · "+windClock(sample.time)
+                WindSource.REGIONAL->"Regional wind · Open-Meteo"
+            }
+            val dir=sample.direction?.roundToInt()?.let{" "+cardinal(it)}?:""
+            val gust=sample.gust?.let{" · Gust "+speed(it)}?:""
+            row(title,speed(sample.speed)+dir+gust)
+        }
         when(home){
             null->{
                 row("Location","Waiting for current car location")
                 row("Temperature","Unavailable")
-                row("Wind","Unavailable")
                 row("Forecast","Unavailable")
             }
             true->{
@@ -311,7 +324,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
                 row("Elizabethtown · station","Within 20 miles")
                 val current=station?.takeIf{it.freshTime("observed_at",1800)}
                 row("Temperature",temperature(current?.number("temperature_f")))
-                row("Wind",if(live!=null) "${speed(live.speed.toDouble())} ${cardinal(live.direction)} · Gust ${speed(live.gust?.toDouble())} · Live" else "Live signal unavailable")
+                windRow(chooseWind(true,live?.let{PhoneWind(it.speed,it.direction,it.gust,it.time)},station,regional,regionalFetched))
                 val f=localForecast?.takeIf{it.freshTime("retrieved_at",7200)}?.optJSONArray("periods")
                 val next=(0 until (f?.length()?:0)).mapNotNull{f?.optJSONObject(it)}.firstOrNull{
                     runCatching{Instant.parse(it.optString("end")).isAfter(Instant.now())}.getOrDefault(false)}
@@ -322,8 +335,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
                     ?.takeIf{System.currentTimeMillis()/1000-it.optLong("time",0) in -900L..3600L}
                 row("Your area · regional","Open-Meteo forecast")
                 row("Temperature",if(current!=null) temperature(current.number("temperature_2m"))+" · "+regionCode(current.optInt("weather_code",-1)) else "Unavailable")
-                val deg=current?.number("wind_direction_10m")?.roundToInt()
-                row("Wind",if(current!=null) "${speed(current.number("wind_speed_10m"))} ${deg?.let{cardinal(it)}?:""} · Gust ${speed(current.number("wind_gusts_10m"))}" else "Regional weather unavailable")
+                windRow(chooseWind(false,null,null,regional,regionalFetched))
                 val hourly=regional?.takeIf{current!=null}?.optJSONObject("hourly")
                 val times=hourly?.optJSONArray("time")
                 val now=System.currentTimeMillis()/1000

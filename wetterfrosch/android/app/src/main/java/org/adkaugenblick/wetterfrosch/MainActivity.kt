@@ -82,14 +82,14 @@ private fun fetch(c: Context, file: String): JSONObject {
 private val cacheLock = Any()
 
 private const val REGIONAL = "regional_weather.json"
-private const val REGIONAL_URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=weather_code,is_day&hourly=snowfall,snow_depth&daily=snowfall_sum&timezone=America%2FNew_York&past_days=2&forecast_days=7&timeformat=unixtime"
+private const val REGIONAL_URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph&hourly=snowfall,snow_depth&daily=snowfall_sum&timezone=America%2FNew_York&past_days=2&forecast_days=7&timeformat=unixtime"
 private val regionalLock = Any()
 private var lastRegionalAttempt = 0L
 private fun refreshRegional(c: Context) = synchronized(regionalLock) {
     val now = System.currentTimeMillis()
     val saved = read(c,REGIONAL)
     val age = now - (saved?.optLong("fetchedAt",0) ?: 0)
-    if (saved != null && age in 0 until 900000L) return@synchronized
+    if (saved != null && age in 0 until 900000L && modelWind(saved.optJSONObject("payload"),saved.optLong("fetchedAt",0),now)!=null) return@synchronized
     if (now - lastRegionalAttempt in 0 until 300000L) return@synchronized
     lastRegionalAttempt=now
     val payload=requestJson(REGIONAL_URL)
@@ -218,11 +218,27 @@ class MainActivity: Activity(){
     private var liveLabel: TextView?=null
     private var lastWidget=0L
     private val liveRelay=PhoneWindRelay { sample ->
-        liveLabel?.text=if(sample==null) "💨 Live wind · awaiting station" else
-            "💨 LIVE · "+wind(this,sample.speed.toDouble())+" "+direction(sample.direction.toDouble())+" · Gust "+wind(this,sample.gust?.toDouble())
-        if(sample!=null && active && area==true && System.currentTimeMillis()-lastWidget>15000){
+        showWind(sample)
+        if(active && area==true && ((sample!=null && System.currentTimeMillis()-lastWidget>15000)||(sample==null && widgetWind!=null))){
             lastWidget=System.currentTimeMillis();widgetWind=sample;updateWidgets(this)
         }
+    }
+    private fun showWind(sample:PhoneWind?){
+        val view=liveLabel?:return
+        val saved=if(area==true && sample==null)read(this,REGIONAL) else null
+        val selected=when(area){
+            true->chooseWind(true,sample,if(sample==null)read(this,"latest.json") else null,saved?.optJSONObject("payload"),saved?.optLong("fetchedAt",0)?:0L)
+            false->chooseWind(false,null,null,travel,travelAt)
+            null->null
+        }
+        view.visibility=if(selected==null)View.GONE else View.VISIBLE
+        if(selected==null)return
+        val title=when(selected.source){
+            WindSource.LIVE->"💨 LIVE WIND"
+            WindSource.STATION->"💨 STATION WIND · "+windClock(selected.time)
+            WindSource.REGIONAL->"💨 REGIONAL WIND · Open-Meteo"
+        }
+        view.text=title+"\n"+wind(this,selected.speed)+(selected.direction?.let{" "+direction(it)}?:"")+(selected.gust?.let{" · Gust "+wind(this,it)}?:"")
     }
     private val locationManager get()=getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
     private val locationListener=object:android.location.LocationListener{
@@ -257,7 +273,8 @@ class MainActivity: Activity(){
         areaLabel=label("",14f,Color.LTGRAY);body.addView(areaLabel)
         areaButton=button(if(locationOn)"Use E-town weather" else "Use my location"){toggleLocation()};body.addView(areaButton)
         body.addView(button("❄️ Snow Storm Tracker · NWS"){external(SITE+"app/snow-tracker.html")})
-        liveLabel=null
+        liveLabel=label("",23f,Color.rgb(157,220,137)).apply{visibility=View.GONE;setPadding(dp(12),dp(12),dp(12),dp(12));setBackgroundColor(Color.rgb(22,47,35))}
+        body.addView(liveLabel!!)
         reading=column();forecast=column();scores=column()
         currentHeading=section("");body.addView(currentHeading);body.addView(reading)
         body.addView(button(tr(this,"▶ Watch nature on YouTube","▶ Natur auf YouTube erleben")){external(YOUTUBE)})
@@ -276,6 +293,7 @@ class MainActivity: Activity(){
         forecastHeading.text=if(area==true)tr(this,"🐸 Wetterfrosch forecast","🐸 Wetterfrosch Prognose")else "7-day regional outlook"
         scoresHeading.visibility=if(area==true)View.VISIBLE else View.GONE
         scores.visibility=if(area==true)View.VISIBLE else View.GONE
+        showWind(liveRelay.current())
         if(area!=true){renderTravel();return}
         val j=read(this,"latest.json")
         reading.removeAllViews()
@@ -283,13 +301,9 @@ class MainActivity: Activity(){
         reading.addView(label(currentConditions(this),24f).apply{gravity=android.view.Gravity.CENTER})
         reading.addView(label(tr(this,"Regional conditions · Open-Meteo","Regionale Wetterlage · Open-Meteo"),13f,Color.LTGRAY).apply{gravity=android.view.Gravity.CENTER})
         reading.addView(label(status(this,j),13f,Color.LTGRAY))
-        val sample=liveRelay.current()
-        liveLabel=label(if(sample==null)"💨 Live wind · awaiting station" else "💨 LIVE · "+wind(this,sample.speed.toDouble())+" "+direction(sample.direction.toDouble())+" · Gust "+wind(this,sample.gust?.toDouble()),23f,Color.rgb(157,220,137))
-        reading.addView(liveLabel!!)
         val rows=listOf(
             tr(this,"Humidity","Luftfeuchte") to fmt(num(j,"humidity_pct"),1,"%"),
             tr(this,"Dew point","Taupunkt") to temp(this,num(j,"dew_point_f")),
-            "Archived wind" to (direction(num(j,"wind_direction_deg"))+" "+wind(this,num(j,"wind_mph"))),
             tr(this,"Pressure","Luftdruck") to pressure(this,num(j,"pressure_inhg")),
             tr(this,"Daily rain","Tagesregen") to rain(this,num(j,"rain_daily_in")),
             tr(this,"Rain rate","Regenrate") to (rain(this,num(j,"rain_rate_in_hr")).let{if(it=="—")it else it+"/h"})
@@ -449,15 +463,13 @@ class MainActivity: Activity(){
         }
     }
     private fun renderTravel(){
-        liveLabel=null;reading.removeAllViews();forecast.removeAllViews()
+        reading.removeAllViews();forecast.removeAllViews()
         val j=travel?.takeIf{System.currentTimeMillis()-travelAt<=900000L}
         val c=j?.optJSONObject("current")
         if(c==null){reading.addView(label(if(area==null)"Waiting for location. You can switch to E-town at any time." else "Regional weather unavailable"));return}
         reading.addView(label("🌡️ "+temp(this,num(c,"temperature_2m")),48f))
         reading.addView(label("Regional model estimate · not the Davis station",13f,Color.LTGRAY))
         reading.addView(label("Humidity · "+fmt(num(c,"relative_humidity_2m"),0,"%")))
-        reading.addView(label("Wind · "+wind(this,num(c,"wind_speed_10m"))+" "+direction(num(c,"wind_direction_10m"))))
-        reading.addView(label("Gust · "+wind(this,num(c,"wind_gusts_10m"))))
         val d=j?.optJSONObject("daily")?:return
         val days=d.optJSONArray("time")?:return
         fun value(key:String,i:Int)=d.optJSONArray(key)?.optDouble(i)?.takeIf{it.isFinite()}
@@ -489,9 +501,15 @@ private fun updateWidgets(c:Context){
         if(!compact){
             v.setTextViewText(R.id.humidity,"💧 "+tr(c,"Humidity ","Feuchte ")+fmt(num(j,"humidity_pct"),0,"%"))
             v.setTextViewText(R.id.dewpoint,"🌫️ "+tr(c,"Dew ","Tau ")+temp(c,num(j,"dew_point_f")))
-            val sample=widgetWind?.takeIf{System.currentTimeMillis()-it.time in -1000L..30000L}
-            v.setTextViewText(R.id.windspeed,if(sample!=null)"💨 "+wind(c,sample.speed.toDouble())+" · "+java.time.Instant.ofEpochMilli(sample.time).atZone(zone).format(DateTimeFormatter.ofPattern("h:mm:ss a",Locale.US)) else "💨 Archived "+wind(c,num(j,"wind_mph")))
-            v.setTextViewText(R.id.winddirection,"🧭 "+direction(sample?.direction?.toDouble()?:num(j,"wind_direction_deg"))+" "+fmt(sample?.direction?.toDouble()?:num(j,"wind_direction_deg"),0,"°"))
+            val saved=read(c,REGIONAL)
+            val sample=chooseWind(true,widgetWind,j,saved?.optJSONObject("payload"),saved?.optLong("fetchedAt",0)?:0L)
+            v.setViewVisibility(R.id.windspeed,if(sample==null)View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.winddirection,if(sample?.direction==null)View.GONE else View.VISIBLE)
+            if(sample!=null){
+                val source=if(sample.source==WindSource.REGIONAL)"Regional" else "Station "+windClock(sample.time)
+                v.setTextViewText(R.id.windspeed,"💨 "+wind(c,sample.speed)+" · "+source)
+                v.setTextViewText(R.id.winddirection,"🧭 "+direction(sample.direction)+" "+fmt(sample.direction,0,"°"))
+            }
             v.setTextViewText(R.id.pressure,"📊 "+pressure(c,num(j,"pressure_inhg")))
             v.setTextViewText(R.id.rainfall,"🌧️ "+tr(c,"Rain ","Regen ")+rain(c,num(j,"rain_daily_in")))
         }
