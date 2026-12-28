@@ -12,7 +12,7 @@
   const fmt=(v,d,u)=>Number.isFinite(v)?v.toFixed(d)+u:"—";
   const compass=v=>Number.isFinite(v)?["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(v/22.5)%16]+" "+Math.round(v)%360+"°":"—";
   const add=(tag,text,parent,cls)=>{const e=document.createElement(tag);if(text!==null)e.textContent=text;if(cls)e.className=cls;if(parent)parent.append(e);return e;};
-  let mode="home",watch=null,position=null,locationTime=0,lastPoint=null,lastFetch=0,lastData=null,requestId=0,activeRequest=false;
+  let mode="home",watch=null,position=null,locationTime=0,lastPoint=null,lastFetch=0,lastData=null,requestId=0,activeRequest=false,locating=false,locationGeneration=0;
   const label=$("area-label"), button=$("area-location");
   if(!label||!button)return;
   function select(next){
@@ -82,32 +82,48 @@
     }
     $("region-forecast-note").textContent="Regional forecast · Open-Meteo · "+tz.replaceAll("_"," ");
   }
+  const options={enableHighAccuracy:false,maximumAge:30000,timeout:15000};
+  function accept(pos){
+    position={lat:pos.coords.latitude,lon:pos.coords.longitude};locationTime=pos.timestamp||Date.now();
+    const next=miles(position,HOME)>RADIUS?"regional":"home";
+    if(next!==mode)select(next);
+    if(next==="home")$("area-note").textContent="Within Elizabethtown's 20-mile station area.";
+    else refresh();
+    button.textContent="Use E-town";
+  }
+  function endWatch(message){
+    if(watch!==null)navigator.geolocation.clearWatch(watch);
+    watch=null;locationGeneration++;locating=false;loseLocation(message);button.textContent="Use my location";
+  }
+  function freshLocation(){
+    if(watch===null||locating||document.hidden)return;
+    locating=true;const gen=locationGeneration;
+    navigator.geolocation.getCurrentPosition(pos=>{if(gen!==locationGeneration)return;locating=false;accept(pos)},error=>{
+      if(gen!==locationGeneration)return;locating=false;
+      if(error.code===1)endWatch("Location permission denied.");
+      else if(Date.now()-locationTime>120000)loseLocation("Current location unavailable. Retrying.");
+    },options);
+  }
   function begin(){
     if(!navigator.geolocation){$("area-note").textContent="Location not supported; showing Elizabethtown.";return;}
     if(watch!==null)navigator.geolocation.clearWatch(watch);
+    locationGeneration++;const gen=locationGeneration;
     $("area-note").textContent="Locating your current area…";
-    watch=navigator.geolocation.watchPosition(pos=>{
-      position={lat:pos.coords.latitude,lon:pos.coords.longitude};
-      locationTime=Date.now();
-      const next=miles(position,HOME)>RADIUS?"regional":"home";
-      if(next!==mode)select(next);
-      if(next==="home")$("area-note").textContent="Within Elizabethtown's 20-mile station area.";
-      else refresh();
-      button.textContent="Use E-town";
-    },()=>{
-      if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;
-      loseLocation("Location is unavailable or permission denied.");
-      button.textContent="Use my location";
-    },{enableHighAccuracy:false,maximumAge:60000,timeout:15000});
+    watch=navigator.geolocation.watchPosition(pos=>{if(gen===locationGeneration)accept(pos)},error=>{
+      if(gen!==locationGeneration)return;
+      if(error.code===1)endWatch("Location permission denied.");
+      else if(Date.now()-locationTime>120000)loseLocation("Current location unavailable. Retrying.");
+    },options);
+    button.textContent="Use E-town";
   }
   button.addEventListener("click",()=>{
     if(watch!==null){
-      navigator.geolocation.clearWatch(watch);watch=null;position=null;select("home");button.textContent="Use my location";
+      navigator.geolocation.clearWatch(watch);watch=null;locationGeneration++;locating=false;position=null;select("home");button.textContent="Use my location";
     }else begin();
   });
   $("refresh-region").addEventListener("click",()=>refresh(true));
   select("home");
   if(navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(p=>{if(p.state==="granted")begin();}).catch(()=>{});
-  setInterval(()=>{if(!document.hidden&&mode==="regional"){if(position&&Date.now()-locationTime>120000)loseLocation("Location is no longer current.");else refresh();}},30000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+  setInterval(()=>{if(!document.hidden){freshLocation();if(mode==="regional"){if(position&&Date.now()-locationTime>120000)loseLocation("Location is no longer current.");else refresh();}}},30000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){freshLocation();refresh();}});
 })();
