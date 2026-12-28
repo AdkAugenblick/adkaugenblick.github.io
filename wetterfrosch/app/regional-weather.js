@@ -16,7 +16,7 @@
   const label=$("area-label"), button=$("area-location");
   if(!label||!button)return;
   function select(next){
-    if(next!==mode){mode=next;requestId++;activeRequest=false;lastPoint=null;lastFetch=0;lastData=null;}
+    if(next!==mode){mode=next;requestId++;activeRequest=false;lastPoint=null;lastFetch=0;lastData=null;window.WetterfroschWind?.setRegional(null);}
     const outside=mode==="regional";
     $("home-now-body").hidden=outside;$("region-now").hidden=!outside;
     $("home-forecast-body").hidden=outside;$("region-forecast").hidden=!outside;
@@ -34,7 +34,7 @@
     position=null;locationTime=0;requestId++;activeRequest=false;
     if(mode==="regional"){
       // Do not present E-town as the user's current location after losing permission/GPS.
-      lastData=null;$("region-temp").textContent="—";$("region-condition").textContent="Location unavailable";
+      lastData=null;window.WetterfroschWind?.setRegional(null);$("region-temp").textContent="—";$("region-condition").textContent="Location unavailable";
       $("region-tiles").replaceChildren();$("region-days").replaceChildren();
       $("region-status").textContent=message;
     }else $("area-note").textContent=message+" Showing Elizabethtown.";
@@ -42,7 +42,7 @@
   async function refresh(force=false){
     if(mode!=="regional"||!position||Date.now()-locationTime>120000||activeRequest)return;
     const at=Date.now(),p=position;
-    const moved=lastPoint&&miles(p,lastPoint)>5;
+    const moved=lastPoint&&miles(p,lastPoint)>5;if(moved){lastData=null;window.WetterfroschWind?.setRegional(null);}
     if(!force&&lastFetch&&at-lastFetch<5*60000&&!(moved&&at-lastFetch>30000))return;
     lastPoint=p;lastFetch=at;activeRequest=true;const gen=++requestId;
     if(!lastData)$("region-status").textContent="Checking regional forecast…";
@@ -55,7 +55,7 @@
       const d=await response.json();
       if(mode!=="regional"||gen!==requestId)return;
       if(!d.current||!d.daily)throw Error("Incomplete regional forecast");
-      lastData={d,fetched:Date.now()};render();
+      lastData={d,fetched:Date.now()};window.WetterfroschWind?.setRegional(lastData);render();
     }catch{
       if(gen===requestId){$("region-status").textContent=lastData?"Regional refresh failed — last forecast shown":"Regional forecast unavailable";if(!lastData)$("region-temp").textContent="—";}
     }finally{if(gen===requestId)activeRequest=false;}
@@ -69,7 +69,7 @@
     $("region-condition").textContent=code(c.weather_code);
     $("region-status").textContent="Open-Meteo regional estimate · "+t(c.time,{weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"})+" · "+(Date.now()-fetched>15*60000?"Refresh overdue":"Current forecast");
     const tiles=$("region-tiles");tiles.replaceChildren();
-    for(const [name,value] of [["Wind",fmt(c.wind_speed_10m,1," mph")+" "+compass(c.wind_direction_10m)],["Gust",fmt(c.wind_gusts_10m,1," mph")],["Humidity",fmt(c.relative_humidity_2m,0,"%")],["Precipitation",fmt(c.precipitation,2," in")]]){
+    for(const [name,value] of [["Humidity",fmt(c.relative_humidity_2m,0,"%")],["Precipitation",fmt(c.precipitation,2," in")]]){
       const tile=add("div",null,tiles,"tile");add("div",name,tile,"muted");add("div",value,tile,"value");
     }
     const list=$("region-days");list.replaceChildren();

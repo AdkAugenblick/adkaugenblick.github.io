@@ -1,8 +1,8 @@
 /* Regional weather estimates + local Wetterfrosch forecast presentation. Station observations remain separate. */
 (() => {
   "use strict";
-  const URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=weather_code,is_day&hourly=temperature_2m,weather_code,is_day,precipitation_probability,rain,showers,snowfall,snow_depth,cloud_cover&daily=snowfall_sum&temperature_unit=fahrenheit&timezone=America%2FNew_York&past_days=2&forecast_days=8&timeformat=unixtime";
-  const KEY = "wetterfrosch:snow:v3", FRESH = 15 * 60e3, MAX_AGE = 6 * 3600e3;
+  const URL = "https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,weather_code,is_day,precipitation_probability,rain,showers,snowfall,snow_depth,cloud_cover&daily=snowfall_sum&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York&past_days=2&forecast_days=8&timeformat=unixtime";
+  const KEY = "wetterfrosch:snow:v4", FRESH = 15 * 60e3, MAX_AGE = 6 * 3600e3;
   const TZ = "America/New_York";
   const dateKey = ms => new Intl.DateTimeFormat("en-CA", {timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(ms);
   const localTime = ms => new Intl.DateTimeFormat("en-US", {timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"}).format(ms);
@@ -221,7 +221,7 @@
   window.WetterfroschForecast={setLocal(value){localForecast=value;renderForecast();}};
   function render(snapshot, message) {
     const now = Date.now(), age = snapshot ? now - snapshot.fetchedAt : Infinity;
-    activeSnapshot=snapshot;renderForecast();
+    activeSnapshot=snapshot;window.wetterfroschHomeWind=snapshot;window.WetterfroschWind?.refresh();renderForecast();
     if (regional) { regional.replaceChildren(); renderConditions(snapshot,message,now); }
     let s = null;
     if (snapshot && age >= 0 && age <= MAX_AGE) {
