@@ -7,12 +7,12 @@
   const panel = $("live-wind");
   if (!panel) return;
   let socket=null, retry=null, heartbeat=null, latest=null, joined=false, generation=0, ref=1, backoff=1, lastHeartbeat=0;
-  const wanted=()=>!document.hidden && !$("now").hidden;
+  const wanted=()=>!document.hidden && !$("now").hidden && !$("home-now-body").hidden;
   const cardinal=d=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(d/22.5)%16];
   function render(){
     const age=latest ? Math.max(0,(Date.now()-latest.timestamp_ms)/1000) : Infinity;
     const fresh=joined && age<=10;
-    $("live-wind-status").textContent=fresh?"● LIVE · "+Math.floor(age)+"s ago":joined?"Waiting for fresh station packets…":"Connecting to station…";
+    $("live-wind-status").textContent=fresh?"● LIVE":joined?"Waiting for fresh station packets…":"Connecting to station…";
     panel.classList.toggle("wind-active",fresh);
     $("live-wind-speed").textContent=fresh ? latest.speed_mph : "—";
     $("live-wind-direction").textContent=fresh ? cardinal(latest.direction_deg)+" "+latest.direction_deg+"°" : "—";
@@ -78,6 +78,7 @@
   }
   function activity(){if(wanted())connect();else stop();}
   new MutationObserver(activity).observe($("now"),{attributes:true,attributeFilter:["hidden"]});
+  new MutationObserver(activity).observe($("home-now-body"),{attributes:true,attributeFilter:["hidden"]});
   document.addEventListener("visibilitychange",activity);
   window.addEventListener("online",activity);
   window.addEventListener("pagehide",stop);
