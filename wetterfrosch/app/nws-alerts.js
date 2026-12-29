@@ -3,9 +3,9 @@
   "use strict";
   const root = document.getElementById("nws-alerts");
   if (!root) return;
-  const URL = "https://api.weather.gov/alerts/active?point=44.23,-73.59";
-  const SOURCE = "https://forecast.weather.gov/MapClick.php?lat=44.23&lon=-73.59";
-  const KEY = "wetterfrosch:nws-alerts:elizabethtown:v1";
+  const URL = "https://api.weather.gov/alerts/active?point=44.2289,-73.6236";
+  const SOURCE = "https://forecast.weather.gov/MapClick.php?lat=44.2289&lon=-73.6236";
+  const KEY = "wetterfrosch:nws-alerts:elizabethtown:v2";
   const POLL = 60_000, FRESH = 3 * POLL;
   const TZ = "America/New_York";
   const date = s => Number.isFinite(typeof s === "number" ? s : Date.parse(s)) ? new Date(s).toLocaleString("en-US", {
@@ -44,7 +44,7 @@
   document.head.append(style);
   const header = el("div", "", "nws-top");
   const heading = el("h2", "Official NWS alerts", "nws-heading");
-  const link = el("a", "NWS local forecast", "nws-meta");
+  const link = el("a", "Elizabethtown forecast", "nws-meta");
   link.href = SOURCE;
   header.append(heading, link);
   const status = el("p", "Checking Elizabethtown alerts…", "nws-meta");
@@ -125,7 +125,7 @@
       if (a.headline) details.append(el("p",a.headline));
       if (a.description) details.append(el("p",a.description));
       if (a.instruction) details.append(el("p",a.instruction));
-      if (a.senderName) details.append(el("p",a.senderName));
+      if (a.senderName) details.append(el("p","Issuing forecast office: "+a.senderName+". Alert location: Elizabethtown, NY."));
       card.append(details);
       list.append(card);
     }
