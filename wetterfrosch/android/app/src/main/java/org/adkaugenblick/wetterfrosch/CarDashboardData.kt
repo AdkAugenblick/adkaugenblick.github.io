@@ -128,3 +128,29 @@ internal fun dashboardTiles(home:Boolean?,live:PhoneWind?,station:JSONObject?,fo
         WeatherTile(WeatherTileKind.VISIBILITY,visibility(vis,metric),label("Visibility",if(vis!=null)"model"else""))
     )
 }
+
+internal fun weatherCondition(code:Int,day:Int?):String=when(code){
+    0->if(day==1)"Sunny" else "Clear"
+    1->if(day==1)"Mostly sunny" else "Mostly clear"
+    2->"Partly cloudy"
+    3->"Cloudy"
+    45,48->"Fog"
+    51,53,55->"Drizzle"
+    56,57->"Freezing drizzle"
+    61,63,65->"Rain"
+    66,67->"Freezing rain"
+    71,73,75,77->"Snow"
+    80,81,82->"Rain showers"
+    85,86->"Snow showers"
+    95->"Thunderstorms"
+    96,99->"Thunderstorms with hail"
+    else->"Conditions unavailable"
+}
+internal fun currentCondition(model:JSONObject?,fetched:Long,now:Long):String {
+    val current=model?.takeIf{now-fetched in -60000L..900000L}?.optJSONObject("current")
+        ?.takeIf{now/1000-it.optLong("time",0) in -900L..3600L}
+        ?:return "Conditions unavailable"
+    return weatherCondition(current.optInt("weather_code",-1),current.optInt("is_day",-1).takeIf{it in 0..1})
+}
+internal fun weatherHeading(town:String?,condition:String):String =
+    "${town?.trim()?.takeIf{it.isNotEmpty()}?:"Current area"} · $condition"

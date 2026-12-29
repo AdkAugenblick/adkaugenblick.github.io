@@ -80,14 +80,29 @@ class CarDashboardTest {
             assertTrue(result.sections[0] is GridSection)
             assertTrue(result.sections[1] is RowSection)
         }
-        assertEquals(2,sectionedDashboard(context,data,alert,false,false).sections.size)
-        val old=fallbackDashboard(context,data,alert,7)
+        assertEquals(3,sectionedDashboard(context,data,alert,false,false,"Elizabethtown · Snow").sections.size)
+        val old=fallbackDashboard(context,data,alert,7,"Elizabethtown · Snow",true)
         assertEquals(7,old.singleList!!.items.size)
         assertTrue((old.singleList!!.items.last() as Row).title.toString().contains("NWS"))
-        val limited=fallbackDashboard(context,data,alert,4)
+        val limited=fallbackDashboard(context,data,alert,4,"Elizabethtown · Snow",true)
         assertEquals(4,limited.singleList!!.items.size)
         assertTrue((limited.singleList!!.items.first() as Row).title.toString().contains("NWS"))
         for(tone in AlertTone.entries)assertEquals(1,alertRow(AlertLine(tone,"Test alert")).texts.size)
+    }
+    @Test fun locationAndConditionHeaderTracksCurrentModel(){
+        assertEquals("Sunny",weatherCondition(0,1))
+        assertEquals("Clear",weatherCondition(0,0))
+        assertEquals("Partly cloudy",weatherCondition(2,1))
+        assertEquals("Cloudy",weatherCondition(3,1))
+        assertEquals("Rain",weatherCondition(63,1))
+        assertEquals("Freezing rain",weatherCondition(66,0))
+        assertEquals("Snow",weatherCondition(73,0))
+        assertEquals("Thunderstorms with hail",weatherCondition(99,1))
+        val m=model()
+        m.getJSONObject("current").put("weather_code",73).put("is_day",0)
+        assertEquals("Elizabethtown · Snow",weatherHeading("Elizabethtown",currentCondition(m,now,now)))
+        assertEquals("Current area · Conditions unavailable",weatherHeading(null,currentCondition(m,now-1000000L,now)))
+        assertEquals("Conditions unavailable",currentCondition(model(),now,now))
     }
     @Test fun phonePermissionOnceAndExistingChoiceRespected(){
         assertTrue(shouldRequestPhoneLocation(LocationGrant.NONE,false))

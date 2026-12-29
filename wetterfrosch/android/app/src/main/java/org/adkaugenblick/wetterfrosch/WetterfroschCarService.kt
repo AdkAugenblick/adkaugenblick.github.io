@@ -6,6 +6,7 @@ import android.content.Context
 import android.location.LocationManager
 import android.location.LocationListener
 import android.location.Location
+import android.location.Geocoder
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -67,6 +68,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
     private val handler=Handler(Looper.getMainLooper())
     private val io=Executors.newSingleThreadExecutor()
     private val alertsIo=Executors.newSingleThreadExecutor()
+    private val placeIo=Executors.newSingleThreadExecutor()
     private val http=OkHttpClient.Builder().connectTimeout(8,TimeUnit.SECONDS).readTimeout(10,TimeUnit.SECONDS).build()
     private var active=false
     private var sensor:CarSensors?=null
@@ -82,6 +84,12 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
     private var regional:JSONObject?=null
     private var regionalFetched=0L
     private var modelPoint:Point?=null
+    private var town:String?=null
+    private var townPoint:Point?=null
+    private var placeAttemptPoint:Point?=null
+    private var placeAttemptAt=0L
+    private var placePending=false
+    private var placeGen=0
     private var alertSnapshot:NwsSnapshot?=null
     private var alertInFlight=false
     private var alertLastAttempt=0L
@@ -214,6 +222,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
                     }
                 }
                 refreshIfNeeded()
+                refreshPlace(now)
                 refreshAlerts(now)
                 invalidate()
             }
@@ -232,7 +241,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         stopLocation()
         activeGrant=LocationGrant.NONE;shownPrompt=null
         point=null;home=null;sourceGen++;station=null;localForecast=null;regional=null;lastPoint=null;lastFetch=0;inFlight=false
-        resetAlerts();modelPoint=null
+        resetAlerts();modelPoint=null;resetPlace()
         closeWind()
     }
     override fun onDestroy(owner:LifecycleOwner){
@@ -241,6 +250,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         http.dispatcher.cancelAll()
         io.shutdownNow()
         alertsIo.shutdownNow()
+        placeIo.shutdownNow()
     }
     private fun selectSource(next:Boolean?){
         if(next==home)return
@@ -251,6 +261,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         inFlight=false
         regional=null;station=null;localForecast=null;modelPoint=null
         resetAlerts()
+        resetPlace()
         closeWind()
         if(next==true){retryAt=0;openWind()}
         refreshIfNeeded()
@@ -305,6 +316,33 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
             }
         }
     }
+    private fun resetPlace(){
+        placeGen++;town=null;townPoint=null;placeAttemptPoint=null;placeAttemptAt=0L;placePending=false
+    }
+    @Suppress("DEPRECATION")
+    private fun refreshPlace(now:Long){
+        val p=point?:return
+        if(!active||placePending)return
+        val moved=placeAttemptPoint?.let{distance(it,p)>1500}?:true
+        if(placeAttemptAt!=0L&&(now-placeAttemptAt<30000L||(!moved&&now-placeAttemptAt<300000L)))return
+        placePending=true;placeAttemptAt=now;placeAttemptPoint=p
+        val gen=placeGen
+        // Resolve only rounded area coordinates, never a street address; no effect on alerts/weather.
+        val key=roundedWeatherPoint(p.lat,p.lon).split(',')
+        placeIo.execute{
+            val label=runCatching{
+                if(!Geocoder.isPresent())null else Geocoder(context).getFromLocation(key[0].toDouble(),key[1].toDouble(),1)
+                    ?.firstOrNull()?.let{it.locality?.trim()?.takeIf{v->v.isNotEmpty()}?:it.subLocality?.trim()?.takeIf{v->v.isNotEmpty()}}
+            }.getOrNull()
+            handler.post{
+                if(active&&gen==placeGen){
+                    placePending=false
+                    if(label!=null){town=label;townPoint=p}
+                    invalidate()
+                }
+            }
+        }
+    }
     private fun refreshIfNeeded(){
         val p=point?:return
         val isHome=home?:return
@@ -318,7 +356,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         val fetchModel=modelMoved||regional==null||System.currentTimeMillis()-regionalFetched>300000L
         if(modelMoved){regional=null;regionalFetched=0L}
         val key=roundedWeatherPoint(p.lat,p.lon).split(',')
-        val url="https://api.open-meteo.com/v1/forecast?latitude=${key[0]}&longitude=${key[1]}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=precipitation_probability,visibility&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&timeformat=unixtime"
+        val url="https://api.open-meteo.com/v1/forecast?latitude=${key[0]}&longitude=${key[1]}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,is_day&hourly=precipitation_probability,visibility&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&timeformat=unixtime"
         io.execute{
             val model=if(fetchModel)runCatching{getJson(url)}.getOrNull()else null
             val current=if(isHome)runCatching{getJson(BASE_CAR+"latest.json?t="+System.currentTimeMillis())}.getOrNull()else null
@@ -413,15 +451,18 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         val tiles=dashboardTiles(home,live,station,localForecast,regional,regionalFetched,metric,now)
         val pointKey=point?.let{roundedWeatherPoint(it.lat,it.lon)}
         val alert=nwsAlertLine(alertSnapshot,pointKey,now,alertFailureKey==pointKey&&pointKey!=null)
+        val p=point
+        val actualTown=town?.takeIf{p!=null&&townPoint?.let{distance(it,p)<=3000}==true}
+        val heading=weatherHeading(actualTown?:if(home==true)"Near Elizabethtown" else null,currentCondition(regional,regionalFetched,now))
         val api=context.carAppApiLevel
         val manager=runCatching{context.getCarService(ConstraintManager::class.java)}.getOrNull()
         val gridLimit=runCatching{manager?.getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID)?:6}.getOrDefault(6)
         val listLimit=runCatching{manager?.getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)?:7}.getOrDefault(7)
-        if(api>=8&&dashboardLayout(api,gridLimit,listLimit)){
+        val appDriven=runCatching{manager?.isAppDrivenRefreshEnabled==true}.getOrDefault(false)
+        if(api>=8&&dashboardLayout(api,gridLimit,listLimit)&& (appDriven||listLimit>=2)){
             // Host lays out the grid; choose larger items only for wider car configurations.
-            val appDriven=runCatching{manager?.isAppDrivenRefreshEnabled==true}.getOrDefault(false)
-            return sectionedDashboard(context,tiles,alert,context.resources.configuration.screenWidthDp>=720,appDriven)
+            return sectionedDashboard(context,tiles,alert,context.resources.configuration.screenWidthDp>=720,appDriven,heading)
         }
-        return fallbackDashboard(context,tiles,alert,listLimit.coerceAtLeast(1))
+        return fallbackDashboard(context,tiles,alert,listLimit.coerceAtLeast(1),heading,appDriven)
     }
 }

@@ -56,7 +56,7 @@ internal fun alertRow(alert:AlertLine):Row{
 
 @RequiresCarApi(8)
 @androidx.annotation.OptIn(androidx.car.app.annotations.ExperimentalCarApi::class)
-internal fun sectionedDashboard(context:Context,tiles:List<WeatherTile>,alert:AlertLine,wide:Boolean,appDrivenRefresh:Boolean=true):SectionedItemTemplate {
+internal fun sectionedDashboard(context:Context,tiles:List<WeatherTile>,alert:AlertLine,wide:Boolean,appDrivenRefresh:Boolean=true,heading:String="Current area · Conditions unavailable"):SectionedItemTemplate {
     val grid=GridSection.Builder().setItemSize(if(wide)GridSection.ITEM_SIZE_LARGE else GridSection.ITEM_SIZE_MEDIUM)
     // Data is read-only; the host owns layout, scaling, theme and driving restrictions.
     tiles.forEach{tile->
@@ -65,28 +65,32 @@ internal fun sectionedDashboard(context:Context,tiles:List<WeatherTile>,alert:Al
             .setText(if(appDrivenRefresh)tile.label else detail(tile)).build())
     }
     val alerts=RowSection.Builder().addItem(alertRow(alert)).build()
+    val summary=RowSection.Builder().addItem(Row.Builder().setTitle("Current weather").addText(heading).build()).build()
     return SectionedItemTemplate.Builder()
-        .setHeader(Header.Builder().setTitle("Wetterfrosch").setStartHeaderAction(Action.APP_ICON).build())
-        .setSections(listOf(grid.build(),alerts)).build()
+        .setHeader(Header.Builder().setTitle(if(appDrivenRefresh)heading else "Wetterfrosch").setStartHeaderAction(Action.APP_ICON).build())
+        .setSections(if(appDrivenRefresh)listOf(grid.build(),alerts)else listOf(summary,grid.build(),alerts)).build()
 }
 
-internal fun fallbackDashboard(context:Context,tiles:List<WeatherTile>,alert:AlertLine,limit:Int):ListTemplate {
+internal fun fallbackDashboard(context:Context,tiles:List<WeatherTile>,alert:AlertLine,limit:Int,heading:String="Current area · Conditions unavailable",appDrivenRefresh:Boolean=false):ListTemplate {
     val rows=ItemList.Builder()
-    if(limit>=7){
+    val summaryRows=if(!appDrivenRefresh&&limit>=2)1 else 0
+    if(summaryRows==1)rows.addItem(Row.Builder().setTitle("Current weather").addText(heading).build())
+    val capacity=limit-summaryRows
+    if(capacity>=7){
         tiles.forEach{t->rows.addItem(Row.Builder().setTitle(tileName(t.kind)).addText(detail(t))
             .setImage(icon(context,iconResource(t.kind)),Row.IMAGE_TYPE_SMALL).build())}
         rows.addItem(alertRow(alert))
     }else{
         // A constrained older host must not hide alerts or silently omit a measurement.
         rows.addItem(alertRow(alert))
-        val available=(limit-1).coerceAtLeast(1)
+        val available=(capacity-1).coerceAtLeast(1)
         val chunk=(tiles.size+available-1)/available
-        tiles.chunked(chunk.coerceAtLeast(1)).take((limit-1).coerceAtLeast(0)).forEach{group->
+        tiles.chunked(chunk.coerceAtLeast(1)).take((capacity-1).coerceAtLeast(0)).forEach{group->
             val row=Row.Builder().setTitle(group.joinToString(" / "){tileName(it.kind)})
                 .addText(group.joinToString(" / "){detail(it)})
             rows.addItem(row.build())
         }
     }
-    return ListTemplate.Builder().setTitle("Wetterfrosch").setHeaderAction(Action.APP_ICON)
+    return ListTemplate.Builder().setTitle(if(appDrivenRefresh)heading else "Wetterfrosch").setHeaderAction(Action.APP_ICON)
         .setSingleList(rows.build()).build()
 }
