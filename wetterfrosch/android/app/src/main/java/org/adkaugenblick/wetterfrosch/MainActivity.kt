@@ -204,6 +204,7 @@ class MainActivity: Activity(){
     private var locationOn=false
     private var pendingLocationSettings=false
     private var locationDenied=false
+    private var requestingLocation=false
     private var area: Boolean? = true
     private var lastCoordinate: android.location.Location?=null
     private var travel: JSONObject?=null
@@ -414,6 +415,15 @@ class MainActivity: Activity(){
         locationOn=true;prefs(this).edit().putBoolean("use_location",true).apply()
         selectArea(null);render();startLocation()
     }
+    private fun launchLocationPrompt(){
+        if(requestingLocation||!active||permission())return
+        requestingLocation=true
+        prefs(this).edit().putBoolean("location_prompted",true).apply()
+        runCatching{requestPermissions(weatherPermissions.toTypedArray(),412)}.onFailure{
+            requestingLocation=false;locationDenied=true;render()
+            check.text="Location request unavailable. Tap Enable location to open app settings."
+        }
+    }
     private fun toggleLocation(){
         if(locationOn){
             locationOn=false;prefs(this).edit().putBoolean("use_location",false).apply()
@@ -431,13 +441,13 @@ class MainActivity: Activity(){
                         .onFailure{pendingLocationSettings=false;check.text="Open Android Settings → Apps → Adirondack Augenblick → Permissions → Location."}
                 }.setNegativeButton("Not now",null).show()
         }else{
-            prefs(this).edit().putBoolean("location_prompted",true).apply()
-            requestPermissions(weatherPermissions.toTypedArray(),412)
+            launchLocationPrompt()
         }
     }
     override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<out String>,grantResults:IntArray){
         super.onRequestPermissionsResult(requestCode,permissions,grantResults)
         if(requestCode==412){
+            requestingLocation=false
             if(permission())enableLocation()
             else{locationDenied=true;render();check.text="Location not granted. E-town weather is still available. Tap Enable location to try again."}
         }
@@ -511,8 +521,14 @@ class MainActivity: Activity(){
     override fun onResume(){
         super.onResume();active=true
         if(pendingLocationSettings){pendingLocationSettings=false;if(permission())enableLocation()}
+        val grant=locationGrant(this)
+        if(shouldUseGrantedLocation(grant,prefs(this).contains("use_location")))enableLocation()
         if(locationOn){selectArea(null);startLocation()}else liveRelay.start()
         render();handler.removeCallbacks(poll);handler.post(poll)
+        if(shouldRequestPhoneLocation(grant,prefs(this).getBoolean("location_prompted",false))){
+            // Request only after the foreground activity and explanation are visible.
+            handler.post{if(active&&shouldRequestPhoneLocation(locationGrant(this),prefs(this).getBoolean("location_prompted",false)))launchLocationPrompt()}
+        }
     }
     override fun onPause(){active=false;handler.removeCallbacks(poll);locationManager.removeUpdates(locationListener);lastCoordinate=null;travelGeneration++;travelBusy=false;travel=null;lastTravelAttempt=0;lastTravelLocation=null;liveRelay.stop();widgetWind=null;updateWidgets(this);super.onPause()}
     override fun onDestroy(){liveRelay.destroy();handler.removeCallbacksAndMessages(null);executor.shutdownNow();super.onDestroy()}

@@ -34,6 +34,17 @@ jobs:
       - name: Build and lint app bundle
         working-directory: wetterfrosch/android
         run: gradle --no-daemon :app:bundleRelease :app:assembleRelease :app:lintRelease :app:testReleaseUnitTest
+      - name: Report unit tests
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as E
+          roots=[E.parse(p).getroot() for p in pathlib.Path("wetterfrosch/android/app/build/test-results/testReleaseUnitTest").glob("TEST-*.xml")]
+          total=sum(int(r.get("tests","0")) for r in roots)
+          failures=sum(int(r.get("failures","0"))+int(r.get("errors","0")) for r in roots)
+          print(f"Unit tests: {total}; failures/errors: {failures}")
+          assert total >= 9 and failures == 0, "Expected dashboard and permission tests to execute and pass"
+          PY
       - name: Sign Play upload bundle
         env:
           SIGNING_SECRET: ${{ secrets.WETTERFROSCH_SIGNING }}

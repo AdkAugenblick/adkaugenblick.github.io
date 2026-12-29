@@ -20,11 +20,9 @@ import androidx.car.app.hardware.common.OnCarDataAvailableListener
 import androidx.car.app.hardware.info.CarHardwareLocation
 import androidx.car.app.hardware.info.CarSensors
 import androidx.car.app.model.Action
-import androidx.car.app.model.ItemList
-import androidx.car.app.model.ListTemplate
+import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.ParkedOnlyOnClickListener
-import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.car.app.validation.HostValidator
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -36,11 +34,8 @@ import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.Instant
-import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
-import kotlin.math.roundToInt
 
 // Center is the public Wetterfrosch forecast point, not a private address.
 private const val HOME_LAT=44.23
@@ -62,34 +57,16 @@ class WetterfroschCarService:CarAppService() {
 
 private data class Wind(val speed:Int,val direction:Int,val gust:Int?,val time:Long)
 private data class Point(val lat:Double,val lon:Double)
-private fun cardinal(degrees:Int):String = listOf("N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW")[
-    ((degrees / 22.5).roundToInt()+16)%16]
-private fun JSONObject.number(key:String):Double?=optDouble(key).takeIf{it.isFinite()}
-private fun JSONObject.freshTime(key:String,seconds:Long):Boolean = runCatching {
-    val age=Instant.now().epochSecond-Instant.parse(getString(key)).epochSecond
-    age in -60L..seconds
-}.getOrDefault(false)
 private fun distance(a:Point,b:Point):Float {
     val d=FloatArray(1)
     Location.distanceBetween(a.lat,a.lon,b.lat,b.lon,d)
     return d[0]
 }
-private fun regionCode(code:Int):String=when(code){
-    0->"Clear"
-    1,2->"Partly cloudy"
-    3->"Overcast"
-    45,48->"Fog"
-    51,53,55->"Drizzle"
-    56,57,66,67->"Freezing precipitation"
-    61,63,65,80,81,82->"Rain"
-    71,73,75,77,85,86->"Snow"
-    95,96,99->"Thunderstorms"
-    else->"Conditions unavailable"
-}
 
 private class WeatherCarScreen(private val context:CarContext):Screen(context),DefaultLifecycleObserver{
     private val handler=Handler(Looper.getMainLooper())
     private val io=Executors.newSingleThreadExecutor()
+    private val alertsIo=Executors.newSingleThreadExecutor()
     private val http=OkHttpClient.Builder().connectTimeout(8,TimeUnit.SECONDS).readTimeout(10,TimeUnit.SECONDS).build()
     private var active=false
     private var sensor:CarSensors?=null
@@ -104,6 +81,15 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
     private var localForecast:JSONObject?=null
     private var regional:JSONObject?=null
     private var regionalFetched=0L
+    private var modelPoint:Point?=null
+    private var alertSnapshot:NwsSnapshot?=null
+    private var alertInFlight=false
+    private var alertLastAttempt=0L
+    private var alertAttemptKey:String?=null
+    private var alertFailureKey:String?=null
+    private var alertGen=0
+    private var nwsCoverageKey:String?=null
+    private var nwsCoverageAt=0L
     private var wind:Wind?=null
     private var socket:WebSocket?=null
     private var joined=false
@@ -228,6 +214,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
                     }
                 }
                 refreshIfNeeded()
+                refreshAlerts(now)
                 invalidate()
             }
             handler.postDelayed(this,3000)
@@ -245,6 +232,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         stopLocation()
         activeGrant=LocationGrant.NONE;shownPrompt=null
         point=null;home=null;sourceGen++;station=null;localForecast=null;regional=null;lastPoint=null;lastFetch=0;inFlight=false
+        resetAlerts();modelPoint=null
         closeWind()
     }
     override fun onDestroy(owner:LifecycleOwner){
@@ -252,6 +240,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         handler.removeCallbacksAndMessages(null)
         http.dispatcher.cancelAll()
         io.shutdownNow()
+        alertsIo.shutdownNow()
     }
     private fun selectSource(next:Boolean?){
         if(next==home)return
@@ -260,17 +249,60 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         lastFetch=0
         lastPoint=null
         inFlight=false
-        regional=null;station=null;localForecast=null
+        regional=null;station=null;localForecast=null;modelPoint=null
+        resetAlerts()
         closeWind()
         if(next==true){retryAt=0;openWind()}
         refreshIfNeeded()
         invalidate()
     }
     private fun getJson(url:String):JSONObject{
-        val request=Request.Builder().url(url).header("Cache-Control","no-cache").build()
+        val builder=Request.Builder().url(url).header("Cache-Control","no-cache")
+        if(url.startsWith("https://api.weather.gov/"))builder
+            .header("User-Agent","Wetterfrosch/0.5.3 (https://adkaugenblick.github.io/wetterfrosch/app/)")
+            .header("Accept","application/geo+json")
+        val request=builder.build()
         http.newCall(request).execute().use{response->
             if(!response.isSuccessful)throw IllegalStateException("Weather HTTP "+response.code)
             return JSONObject(response.body?.string()?:throw IllegalStateException("Missing body"))
+        }
+    }
+    private fun resetAlerts(){
+        alertGen++;alertSnapshot=null;alertInFlight=false;alertLastAttempt=0L
+        alertAttemptKey=null;alertFailureKey=null
+    }
+    private fun refreshAlerts(now:Long){
+        val p=point?:return
+        if(!active||home==null||alertInFlight)return
+        // Only use the same rounded area coordinates already used for regional weather.
+        val key=roundedWeatherPoint(p.lat,p.lon)
+        if(alertLastAttempt!=0L&&now-alertLastAttempt<(if(key==alertAttemptKey)60000L else 15000L))return
+        alertLastAttempt=now;alertAttemptKey=key;alertInFlight=true
+        val generation=alertGen
+        val coverageKnown=nwsCoverageKey==key&&System.currentTimeMillis()-nwsCoverageAt in 0L..21600000L
+        alertsIo.execute{
+            var verifiedCoverage=coverageKnown
+            val result=runCatching{
+                val data=getJson("https://api.weather.gov/alerts/active?point="+key)
+                val notices=parseNwsNotices(data,System.currentTimeMillis())
+                    ?:throw IllegalStateException("Invalid NWS alert response")
+                // A geographically unsupported point can never show green simply because the alert list is empty.
+                if(notices.isEmpty()&&!verifiedCoverage){
+                    val location=getJson("https://api.weather.gov/points/"+key).optJSONObject("properties")
+                    verifiedCoverage=location?.optString("forecast")?.startsWith("https://api.weather.gov/") == true
+                    if(!verifiedCoverage)throw IllegalStateException("NWS coverage unavailable")
+                }
+                NwsSnapshot(key,System.currentTimeMillis(),notices)
+            }.getOrNull()
+            handler.post{
+                if(active&&generation==alertGen){
+                    alertInFlight=false
+                    if(verifiedCoverage){nwsCoverageKey=key;nwsCoverageAt=System.currentTimeMillis()}
+                    if(result!=null){alertSnapshot=result;alertFailureKey=null}
+                    else{alertFailureKey=key}
+                    invalidate()
+                }
+            }
         }
     }
     private fun refreshIfNeeded(){
@@ -278,34 +310,24 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         val isHome=home?:return
         val now=SystemClock.elapsedRealtime()
         if(inFlight)return
-        val moved=lastPoint?.let{distance(it,p)>8046.72}?:true
-        val due=lastFetch==0L || now-lastFetch>(if(isHome)60000 else 300000) || (!isHome && moved && now-lastFetch>30000)
+        val modelMoved=modelPoint?.let{distance(it,p)>8046.72}?:true
+        val due=lastFetch==0L || now-lastFetch>(if(isHome)60000 else 300000) || (modelMoved && now-lastFetch>30000)
         if(!due)return
         inFlight=true;lastFetch=now;lastPoint=p
         val generation=sourceGen
-        val fetchHomeModel=isHome && (regional==null || System.currentTimeMillis()-regionalFetched>300000L)
+        val fetchModel=modelMoved||regional==null||System.currentTimeMillis()-regionalFetched>300000L
+        if(modelMoved){regional=null;regionalFetched=0L}
+        val key=roundedWeatherPoint(p.lat,p.lon).split(',')
+        val url="https://api.open-meteo.com/v1/forecast?latitude=${key[0]}&longitude=${key[1]}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=precipitation_probability,visibility&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&timeformat=unixtime"
         io.execute{
-            val result=if(isHome){
-                val current=runCatching{getJson(BASE_CAR+"latest.json?t="+System.currentTimeMillis())}.getOrNull()
-                val forecast=runCatching{getJson(BASE_CAR+"local_forecast.json?t="+System.currentTimeMillis())}.getOrNull()
-                val model=if(fetchHomeModel)runCatching{getJson("https://api.open-meteo.com/v1/forecast?latitude=44.2&longitude=-73.6&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph&timezone=America%2FNew_York&timeformat=unixtime&forecast_days=1")}.getOrNull()else null
-                Triple(current,forecast,model)
-            }else{
-                // Round to ~1 mile: regional forecast doesn't require exact GPS coordinates.
-                val lat=String.format(Locale.US,"%.2f",p.lat)
-                val lon=String.format(Locale.US,"%.2f",p.lon)
-                val url="https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=precipitation_probability,snowfall&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&timeformat=unixtime"
-                Triple(null,null,runCatching{getJson(url)}.getOrNull())
-            }
+            val model=if(fetchModel)runCatching{getJson(url)}.getOrNull()else null
+            val current=if(isHome)runCatching{getJson(BASE_CAR+"latest.json?t="+System.currentTimeMillis())}.getOrNull()else null
+            val forecast=if(isHome)runCatching{getJson(BASE_CAR+"local_forecast.json?t="+System.currentTimeMillis())}.getOrNull()else null
             handler.post{
                 if(active && sourceGen==generation){
                     inFlight=false
-                    if(isHome){
-                        result.first?.let{station=it};result.second?.let{localForecast=it}
-                    }
-                    if(result.third!=null){
-                        regional=result.third;regionalFetched=System.currentTimeMillis()
-                    }
+                    current?.let{station=it};forecast?.let{localForecast=it}
+                    if(model!=null){regional=model;regionalFetched=System.currentTimeMillis();modelPoint=p}
                     invalidate()
                 }
             }
@@ -369,8 +391,6 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         }
     }
     private val metric get()=context.getSharedPreferences("weather",0).getBoolean("metric",false)
-    private fun temperature(f:Double?):String = if(f==null)"Unavailable" else if(metric)"${((f-32)*5/9).roundToInt()} °C" else "${f.roundToInt()} °F"
-    private fun speed(mph:Double?):String = if(mph==null)"Unavailable" else if(metric)"${(mph*1.609344).roundToInt()} km/h" else "${mph.roundToInt()} mph"
     override fun onGetTemplate():Template{
         val grant=locationGrant(context)
         if(grant==LocationGrant.NONE){
@@ -386,50 +406,21 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
                 .setOnClickListener(ParkedOnlyOnClickListener.create{requestLocation()}).build())
             return template.build()
         }
-        val rows=ItemList.Builder()
-        fun row(title:String,detail:String){rows.addItem(Row.Builder().setTitle(title).addText(detail).build())}
-        fun windRow(sample:WindDisplay?){
-            if(sample==null)return
-            val title=when(sample.source){
-                WindSource.LIVE->"Live wind"
-                WindSource.STATION->"Station wind · "+windClock(sample.time)
-                WindSource.REGIONAL->"Regional wind · Open-Meteo"
-            }
-            val dir=sample.direction?.roundToInt()?.let{" "+cardinal(it)}?:""
-            val gust=sample.gust?.let{" · Gust "+speed(it)}?:""
-            row(title,speed(sample.speed)+dir+gust)
+        val now=System.currentTimeMillis()
+        val live=wind?.takeIf{joined&&now-it.time in -1000L..10000L}
+            ?.let{PhoneWind(it.speed,it.direction,it.gust,it.time)}
+        val tiles=dashboardTiles(home,live,station,localForecast,regional,regionalFetched,metric,now)
+        val pointKey=point?.let{roundedWeatherPoint(it.lat,it.lon)}
+        val alert=nwsAlertLine(alertSnapshot,pointKey,now,alertFailureKey==pointKey&&pointKey!=null)
+        val api=context.carAppApiLevel
+        val manager=runCatching{context.getCarService(ConstraintManager::class.java)}.getOrNull()
+        val gridLimit=runCatching{manager?.getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID)?:6}.getOrDefault(6)
+        val listLimit=runCatching{manager?.getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)?:7}.getOrDefault(7)
+        if(api>=8&&dashboardLayout(api,gridLimit,listLimit)){
+            // Host lays out the grid; choose larger items only for wider car configurations.
+            val appDriven=runCatching{manager?.isAppDrivenRefreshEnabled==true}.getOrDefault(false)
+            return sectionedDashboard(context,tiles,alert,context.resources.configuration.screenWidthDp>=720,appDriven)
         }
-        when(home){
-            null->{
-                row("Location","Waiting for vehicle or phone location")
-                row("Temperature","Unavailable")
-                row("Forecast","Unavailable")
-            }
-            true->{
-                val live=wind?.takeIf{joined&&System.currentTimeMillis()-it.time in -1000L..10000L}
-                row("Elizabethtown · station","Within 20 miles")
-                val current=station?.takeIf{it.freshTime("observed_at",1800)}
-                row("Temperature",temperature(current?.number("temperature_f")))
-                windRow(chooseWind(true,live?.let{PhoneWind(it.speed,it.direction,it.gust,it.time)},station,regional,regionalFetched))
-                val f=localForecast?.takeIf{it.freshTime("retrieved_at",7200)}?.optJSONArray("periods")
-                val next=(0 until (f?.length()?:0)).mapNotNull{f?.optJSONObject(it)}.firstOrNull{
-                    runCatching{Instant.parse(it.optString("end")).isAfter(Instant.now())}.getOrDefault(false)}
-                row("Local forecast",if(next!=null) "${temperature(next.number("temperature"))} · ${next.optString("summary","")}" else "Forecast unavailable")
-            }
-            false->{
-                val current=regional?.takeIf{System.currentTimeMillis()-regionalFetched<900000}?.optJSONObject("current")
-                    ?.takeIf{System.currentTimeMillis()/1000-it.optLong("time",0) in -900L..3600L}
-                row("Your area · regional","Open-Meteo forecast")
-                row("Temperature",if(current!=null) temperature(current.number("temperature_2m"))+" · "+regionCode(current.optInt("weather_code",-1)) else "Unavailable")
-                windRow(chooseWind(false,null,null,regional,regionalFetched))
-                val hourly=regional?.takeIf{current!=null}?.optJSONObject("hourly")
-                val times=hourly?.optJSONArray("time")
-                val now=System.currentTimeMillis()/1000
-                val future=(0 until (times?.length()?:0)).filter{ i -> (times?.optLong(i,0)?:0L) in now..(now+21600) }
-                val chance=future.mapNotNull{hourly?.optJSONArray("precipitation_probability")?.optDouble(it)?.takeIf{v->v.isFinite()}}.maxOrNull()
-                row("Next 6 hours",if(chance!=null) "${chance.roundToInt()}% peak precipitation chance" else "Forecast unavailable")
-            }
-        }
-        return ListTemplate.Builder().setTitle("Wetterfrosch").setHeaderAction(Action.APP_ICON).setSingleList(rows.build()).build()
+        return fallbackDashboard(context,tiles,alert,listLimit.coerceAtLeast(1))
     }
 }

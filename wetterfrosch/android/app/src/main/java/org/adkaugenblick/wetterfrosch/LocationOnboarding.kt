@@ -32,3 +32,10 @@ internal class LocationOnboarding(private val timeoutMs:Long=15000L){
         else -> PermissionPrompt.FIRST
     }
 }
+
+/** Ask once on the first foreground phone launch, never every time the user returns. */
+internal fun shouldRequestPhoneLocation(grant:LocationGrant,alreadyPrompted:Boolean)=
+    grant==LocationGrant.NONE&&!alreadyPrompted
+
+internal fun shouldUseGrantedLocation(grant:LocationGrant,hasUserChoice:Boolean)=
+    grant!=LocationGrant.NONE&&!hasUserChoice
