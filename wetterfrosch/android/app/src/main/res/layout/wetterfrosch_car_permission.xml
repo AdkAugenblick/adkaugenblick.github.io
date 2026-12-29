@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="32dp"
+    android:background="#0F1E1A">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/car_location_title" android:textColor="#A4DC91"
+        android:textSize="26sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:gravity="center"
+        android:text="@string/car_location_intro" android:textColor="#E6EEE8" android:textSize="17sp"/>
+</LinearLayout>

@@ -202,6 +202,8 @@ class MainActivity: Activity(){
     private var refreshing=false
     private var active=false
     private var locationOn=false
+    private var pendingLocationSettings=false
+    private var locationDenied=false
     private var area: Boolean? = true
     private var lastCoordinate: android.location.Location?=null
     private var travel: JSONObject?=null
@@ -271,7 +273,8 @@ class MainActivity: Activity(){
         controls.addView(refreshButton);body.addView(controls)
         check=label("",12f,Color.LTGRAY);body.addView(check)
         areaLabel=label("",14f,Color.LTGRAY);body.addView(areaLabel)
-        areaButton=button(if(locationOn)"Use E-town weather" else "Use my location"){toggleLocation()};body.addView(areaButton)
+        areaButton=button(locationButtonTitle()){toggleLocation()};body.addView(areaButton)
+        body.addView(label("Optional location enables weather for your area on this phone and Android Auto. Precise location supports vehicle GPS; approximate location also works.",13f,Color.LTGRAY))
         body.addView(button("❄️ Snow Storm Tracker · NWS"){external(SITE+"app/snow-tracker.html")})
         liveLabel=label("",23f,Color.rgb(157,220,137)).apply{visibility=View.GONE;setPadding(dp(12),dp(12),dp(12),dp(12));setBackgroundColor(Color.rgb(22,47,35))}
         body.addView(liveLabel!!)
@@ -287,8 +290,8 @@ class MainActivity: Activity(){
         render();refreshButton.isEnabled=!refreshing
     }
     private fun render(){
-        areaLabel.text=when(area){true->if(locationOn)"Elizabethtown station · within 20 miles" else "Elizabethtown station · fixed location";false->"Your area · regional forecast";null->"Waiting for current location"}
-        areaButton.text=if(locationOn)"Use E-town weather" else "Use my location"
+        areaLabel.text=when(area){true->if(locationOn)"Elizabethtown station · within 20 miles" else if(locationDenied)"E-town station · location permission not granted" else "Elizabethtown station · fixed location";false->"Your area · regional forecast";null->"Waiting for current location"}
+        areaButton.text=locationButtonTitle()
         currentHeading.text=if(area==true)tr(this,"Station observations","Stationsmessungen")else "Current regional weather"
         forecastHeading.text=if(area==true)tr(this,"🐸 Wetterfrosch forecast","🐸 Wetterfrosch Prognose")else "7-day regional outlook"
         scoresHeading.visibility=if(area==true)View.VISIBLE else View.GONE
@@ -400,26 +403,53 @@ class MainActivity: Activity(){
             handler.post{if(isDestroyed)return@post;refreshing=false;refreshButton.isEnabled=true;render();updateWidgets(this);check.text=if(errors.isEmpty())tr(this,"Last checked ","Zuletzt geprüft ")+java.time.ZonedDateTime.now(zone).format(clock)else tr(this,"Connection issue · showing saved data where available","Verbindungsproblem · gespeicherte Daten, falls vorhanden")}
         }
     }
-    private fun permission()=checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED
+    private fun permission()=locationGrant(this)!=LocationGrant.NONE
+    private fun locationButtonTitle()=when {
+        locationOn -> "Use E-town weather"
+        permission() -> "Use my location"
+        else -> "Enable location · phone & car"
+    }
+    private fun enableLocation(){
+        locationDenied=false
+        locationOn=true;prefs(this).edit().putBoolean("use_location",true).apply()
+        selectArea(null);render();startLocation()
+    }
     private fun toggleLocation(){
         if(locationOn){
             locationOn=false;prefs(this).edit().putBoolean("use_location",false).apply()
-            locationManager.removeUpdates(locationListener);lastCoordinate=null;selectArea(true)
+            locationManager.removeUpdates(locationListener);lastCoordinate=null;selectArea(true);render()
         }else if(permission()){
-            locationOn=true;prefs(this).edit().putBoolean("use_location",true).apply();selectArea(null);startLocation()
-        }else requestPermissions(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION),412)
+            enableLocation()
+        }else if(prefs(this).getBoolean("location_prompted",false) &&
+            !shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_COARSE_LOCATION) &&
+            !shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION)){
+            android.app.AlertDialog.Builder(this).setTitle("Enable location")
+                .setMessage("Allow location in Android app settings to use weather near you. This is optional; E-town weather remains available without it.")
+                .setPositiveButton("App settings"){_,_->
+                    pendingLocationSettings=true
+                    runCatching{startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+packageName)))}
+                        .onFailure{pendingLocationSettings=false;check.text="Open Android Settings → Apps → Adirondack Augenblick → Permissions → Location."}
+                }.setNegativeButton("Not now",null).show()
+        }else{
+            prefs(this).edit().putBoolean("location_prompted",true).apply()
+            requestPermissions(weatherPermissions.toTypedArray(),412)
+        }
     }
     override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<out String>,grantResults:IntArray){
         super.onRequestPermissionsResult(requestCode,permissions,grantResults)
-        if(requestCode==412&&permission()){locationOn=true;prefs(this).edit().putBoolean("use_location",true).apply();selectArea(null);startLocation()}
+        if(requestCode==412){
+            if(permission())enableLocation()
+            else{locationDenied=true;render();check.text="Location not granted. E-town weather is still available. Tap Enable location to try again."}
+        }
     }
     @android.annotation.SuppressLint("MissingPermission")
     private fun startLocation(){
         if(!active||!locationOn)return
-        if(!permission()){locationOn=false;prefs(this).edit().putBoolean("use_location",false).apply();selectArea(true);return}
+        if(!permission()){locationOn=false;prefs(this).edit().putBoolean("use_location",false).apply();selectArea(true);render();return}
         runCatching{
             locationManager.removeUpdates(locationListener)
-            val providers=locationManager.getProviders(true).filter{it=="network"||it=="gps"}
+            val providers=locationManager.getProviders(true).filter{it=="network"||(it=="gps"&&locationGrant(this)==LocationGrant.PRECISE)}
+            if(providers.isEmpty())check.text="Location is unavailable. Enable phone Location in Android Settings."
             for(provider in providers){
                 runCatching{locationManager.requestLocationUpdates(provider,15000L,0f,locationListener,Looper.getMainLooper())}
                 runCatching{locationManager.getLastKnownLocation(provider)?.let{acceptLocation(it)}}
@@ -478,7 +508,12 @@ class MainActivity: Activity(){
             forecast.addView(label(temp(this,value("temperature_2m_min",i))+" / "+temp(this,value("temperature_2m_max",i))+" · "+fmt(value("precipitation_probability_max",i),0,"%")+" precip.",18f))
         }
     }
-    override fun onResume(){super.onResume();active=true;if(locationOn){selectArea(null);startLocation()}else liveRelay.start();handler.removeCallbacks(poll);handler.post(poll)}
+    override fun onResume(){
+        super.onResume();active=true
+        if(pendingLocationSettings){pendingLocationSettings=false;if(permission())enableLocation()}
+        if(locationOn){selectArea(null);startLocation()}else liveRelay.start()
+        render();handler.removeCallbacks(poll);handler.post(poll)
+    }
     override fun onPause(){active=false;handler.removeCallbacks(poll);locationManager.removeUpdates(locationListener);lastCoordinate=null;travelGeneration++;travelBusy=false;travel=null;lastTravelAttempt=0;lastTravelLocation=null;liveRelay.stop();widgetWind=null;updateWidgets(this);super.onPause()}
     override fun onDestroy(){liveRelay.destroy();handler.removeCallbacksAndMessages(null);executor.shutdownNow();super.onDestroy()}
 }

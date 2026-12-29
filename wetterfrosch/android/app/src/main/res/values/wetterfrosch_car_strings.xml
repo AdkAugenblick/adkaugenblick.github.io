@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_location_title">Wetterfrosch · Local weather</string>
+    <string name="car_location_intro">While parked, allow location to show weather for your current area. Precise location enables vehicle GPS; approximate location can use your phone. Location is optional and is not used for advertising.</string>
+</resources>

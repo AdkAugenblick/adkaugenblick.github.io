@@ -33,7 +33,7 @@ jobs:
           test -f "$ANDROID_HOME/platforms/android-36/android.jar"
       - name: Build and lint app bundle
         working-directory: wetterfrosch/android
-        run: gradle --no-daemon :app:bundleRelease :app:assembleRelease :app:lintRelease
+        run: gradle --no-daemon :app:bundleRelease :app:assembleRelease :app:lintRelease :app:testReleaseUnitTest
       - name: Sign Play upload bundle
         env:
           SIGNING_SECRET: ${{ secrets.WETTERFROSCH_SIGNING }}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="WetterfroschCarTheme">
+        <item name="carPermissionActivityLayout">@layout/wetterfrosch_car_permission</item>
+    </style>
+</resources>

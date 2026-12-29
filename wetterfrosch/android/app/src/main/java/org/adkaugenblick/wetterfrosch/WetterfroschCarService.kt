@@ -1,15 +1,17 @@
 package org.adkaugenblick.wetterfrosch
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.content.Context
+import android.location.LocationManager
+import android.location.LocationListener
 import android.location.Location
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.car.app.CarAppService
 import androidx.car.app.CarContext
+import androidx.car.app.CarToast
 import androidx.car.app.Screen
 import androidx.car.app.Session
 import androidx.car.app.hardware.CarHardwareManager
@@ -110,71 +112,146 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
     private var retryAt=0L
     private var lastBeat=0L
     private var beatReply=0L
-    private val permissionList=listOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
-    private val hasPermission get()=context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
+    private val onboarding=LocationOnboarding()
+    private var activeGrant=LocationGrant.NONE
+    private var shownPrompt:PermissionPrompt?=null
+    private var nextSensorAttempt=0L
+    private var nextPhoneAttempt=0L
+    private var lastCarFix=0L
+    private var phoneListening=false
+    private val phoneLocation get()=context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    private fun acceptLocation(l:Location,fromCar:Boolean){
+        if(!active || locationGrant(context)==LocationGrant.NONE)return
+        if(!l.latitude.isFinite()||!l.longitude.isFinite()||l.latitude !in -90.0..90.0||l.longitude !in -180.0..180.0||
+            l.time<=0L||System.currentTimeMillis()-l.time !in -30000L..120000L)return
+        val now=SystemClock.elapsedRealtime()
+        if(fromCar){
+            if(locationGrant(context)!=LocationGrant.PRECISE)return
+            lastCarFix=now
+            stopPhoneLocation()
+        }else if(lastCarFix>0L && now-lastCarFix<30000L)return
+        lastLocation=now
+        val next=Point(l.latitude,l.longitude)
+        point=next
+        val within=distance(next,Point(HOME_LAT,HOME_LON))<=HOME_RADIUS_M
+        if(home!=within)selectSource(within)
+    }
+    private val phoneListener=object:LocationListener{
+        override fun onLocationChanged(location:Location){acceptLocation(location,false)}
+        override fun onProviderEnabled(provider:String){}
+        override fun onProviderDisabled(provider:String){}
+        @Deprecated("Legacy location callback")
+        override fun onStatusChanged(provider:String?,status:Int,extras:android.os.Bundle?){}
+    }
     private val locationListener=OnCarDataAvailableListener<CarHardwareLocation>{ data ->
         val value=data.location
-        if(active && value.status==CarValue.STATUS_SUCCESS){
-            value.value?.let{l->
-                if(l.latitude in -90.0..90.0 && l.longitude in -180.0..180.0 &&
-                   l.time>0L && System.currentTimeMillis()-l.time in -30000L..120000L){
-                    lastLocation=SystemClock.elapsedRealtime()
-                    val next=Point(l.latitude,l.longitude)
-                    point=next
-                    val within=distance(next,Point(HOME_LAT,HOME_LON))<=HOME_RADIUS_M
-                    if(home!=within){
-                        selectSource(within)
+        if(value.status==CarValue.STATUS_SUCCESS)value.value?.let{acceptLocation(it,true)}
+    }
+    private fun stopPhoneLocation(){
+        if(phoneListening)runCatching{phoneLocation.removeUpdates(phoneListener)}
+        phoneListening=false
+    }
+    private fun stopLocation(){
+        sensor?.let{runCatching{it.removeCarHardwareLocationListener(locationListener)}}
+        sensor=null;stopPhoneLocation();lastCarFix=0L;nextSensorAttempt=0L;nextPhoneAttempt=0L
+    }
+    @SuppressLint("MissingPermission")
+    private fun startLocation(now:Long){
+        if(!active||activeGrant==LocationGrant.NONE)return
+        // The vehicle API needs precise permission; approximate grants can use phone location.
+        if(activeGrant==LocationGrant.PRECISE && sensor==null && now>=nextSensorAttempt){
+            nextSensorAttempt=now+15000L
+            try{
+                val s=context.getCarService(CarHardwareManager::class.java).carSensors
+                s.addCarHardwareLocationListener(CarSensors.UPDATE_RATE_NORMAL,java.util.concurrent.Executor { handler.post(it) },locationListener)
+                sensor=s
+            }catch(_:Exception){sensor=null}
+        }
+        if((lastCarFix==0L||now-lastCarFix>=30000L)&&!phoneListening&&now>=nextPhoneAttempt){
+            nextPhoneAttempt=now+15000L
+            runCatching{
+                val providers=phoneLocation.getProviders(true).filter{it=="network"||(it=="gps"&&activeGrant==LocationGrant.PRECISE)}
+                for(provider in providers){
+                    runCatching{
+                        phoneLocation.requestLocationUpdates(provider,15000L,0f,phoneListener,Looper.getMainLooper())
+                        phoneListening=true
                     }
+                    runCatching{phoneLocation.getLastKnownLocation(provider)?.let{acceptLocation(it,false)}}
                 }
             }
+        }
+    }
+    private fun syncPermission(now:Long){
+        val grant=locationGrant(context)
+        if(grant!=activeGrant){
+            stopLocation()
+            activeGrant=grant
+            point=null;selectSource(null)
+            if(grant!=LocationGrant.NONE)onboarding.finished()
+            invalidate()
+        }
+        if(grant!=LocationGrant.NONE)startLocation(now)
+        val status=onboarding.status(grant,now)
+        if(status!=shownPrompt){shownPrompt=status;invalidate()}
+    }
+    private fun requestLocation(){
+        if(!active)return
+        val now=SystemClock.elapsedRealtime()
+        if(locationGrant(context)!=LocationGrant.NONE){syncPermission(now);return}
+        if(!onboarding.begin(now))return
+        // The host presents Android's permission dialogue on the phone, not the head unit.
+        CarToast.makeText(context,"While parked, check your phone for the location prompt.",CarToast.LENGTH_LONG).show()
+        invalidate()
+        try{
+            context.requestPermissions(weatherPermissions,java.util.concurrent.Executor { handler.post(it) }){ _,_->
+                onboarding.finished()
+                if(active){syncPermission(SystemClock.elapsedRealtime());invalidate()}
+            }
+        }catch(_:Exception){
+            onboarding.finished();invalidate()
         }
     }
     private val tick=object:Runnable{
         override fun run(){
             if(!active)return
             val now=SystemClock.elapsedRealtime()
-            if(point!=null && now-lastLocation>120000){
-                point=null;selectSource(null)
-            }
-            if(home==true){
-                if(socket==null && now>=retryAt)openWind()
-                if(joined && now-lastBeat>=20000){
-                    if(now-beatReply>45000){closeWind();retryAt=now+3000}
-                    else {send("phoenix","heartbeat",JSONObject(),null);lastBeat=now}
+            syncPermission(now)
+            if(activeGrant!=LocationGrant.NONE){
+                if(point!=null && now-lastLocation>120000){
+                    point=null;selectSource(null)
                 }
+                if(home==true){
+                    if(socket==null && now>=retryAt)openWind()
+                    if(joined && now-lastBeat>=20000){
+                        if(now-beatReply>45000){closeWind();retryAt=now+3000}
+                        else {send("phoenix","heartbeat",JSONObject(),null);lastBeat=now}
+                    }
+                }
+                refreshIfNeeded()
+                invalidate()
             }
-            refreshIfNeeded()
-            invalidate()
             handler.postDelayed(this,3000)
         }
     }
     init{lifecycle.addObserver(this)}
     override fun onStart(owner:LifecycleOwner){
         active=true
-        startLocation()
+        handler.removeCallbacks(tick)
         handler.post(tick)
     }
     override fun onStop(owner:LifecycleOwner){
         active=false
         handler.removeCallbacks(tick)
-        sensor?.removeCarHardwareLocationListener(locationListener)
-        sensor=null
-        point=null;home=null;sourceGen++;station=null;localForecast=null;regional=null;lastPoint=null;lastFetch=0
+        stopLocation()
+        activeGrant=LocationGrant.NONE;shownPrompt=null
+        point=null;home=null;sourceGen++;station=null;localForecast=null;regional=null;lastPoint=null;lastFetch=0;inFlight=false
         closeWind()
     }
     override fun onDestroy(owner:LifecycleOwner){
+        stopLocation()
+        handler.removeCallbacksAndMessages(null)
         http.dispatcher.cancelAll()
         io.shutdownNow()
-    }
-    @SuppressLint("MissingPermission")
-    private fun startLocation(){
-        if(!hasPermission || !active || sensor!=null)return
-        try{
-            val s=context.getCarService(CarHardwareManager::class.java).carSensors
-            s.addCarHardwareLocationListener(CarSensors.UPDATE_RATE_NORMAL,java.util.concurrent.Executor { handler.post(it) },locationListener)
-            sensor=s
-        }catch(_:Exception){sensor=null}
-        invalidate()
     }
     private fun selectSource(next:Boolean?){
         if(next==home)return
@@ -295,11 +372,20 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
     private fun temperature(f:Double?):String = if(f==null)"Unavailable" else if(metric)"${((f-32)*5/9).roundToInt()} °C" else "${f.roundToInt()} °F"
     private fun speed(mph:Double?):String = if(mph==null)"Unavailable" else if(metric)"${(mph*1.609344).roundToInt()} km/h" else "${mph.roundToInt()} mph"
     override fun onGetTemplate():Template{
-        if(!hasPermission)return MessageTemplate.Builder("Enable precise location while parked so Wetterfrosch can select weather for your current area.")
-            .setTitle("Wetterfrosch").setHeaderAction(Action.APP_ICON)
-            .addAction(Action.Builder().setTitle("Enable location").setOnClickListener(ParkedOnlyOnClickListener.create{
-                context.requestPermissions(permissionList,java.util.concurrent.Executor { handler.post(it) }){ _,_->startLocation();invalidate() }
-            }).build()).build()
+        val grant=locationGrant(context)
+        if(grant==LocationGrant.NONE){
+            val state=onboarding.status(grant,SystemClock.elapsedRealtime())
+            val message=when(state){
+                PermissionPrompt.WAITING->"Check your unlocked phone while parked for the Android location prompt."
+                PermissionPrompt.PHONE_SETUP->"While parked, open Adirondack Augenblick on your phone and tap Enable location. If needed, allow Location in Android Settings. Weather will appear here automatically."
+                else->"Enable location while parked. Android will show the permission request on your phone. If no prompt appears, open Adirondack Augenblick on your phone and tap Enable location."
+            }
+            val template=MessageTemplate.Builder(message).setTitle("Wetterfrosch").setHeaderAction(Action.APP_ICON)
+            if(state!=PermissionPrompt.WAITING)template.addAction(Action.Builder()
+                .setTitle(if(state==PermissionPrompt.PHONE_SETUP)"Try again" else "Enable location")
+                .setOnClickListener(ParkedOnlyOnClickListener.create{requestLocation()}).build())
+            return template.build()
+        }
         val rows=ItemList.Builder()
         fun row(title:String,detail:String){rows.addItem(Row.Builder().setTitle(title).addText(detail).build())}
         fun windRow(sample:WindDisplay?){
@@ -315,7 +401,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         }
         when(home){
             null->{
-                row("Location","Waiting for current car location")
+                row("Location","Waiting for vehicle or phone location")
                 row("Temperature","Unavailable")
                 row("Forecast","Unavailable")
             }
