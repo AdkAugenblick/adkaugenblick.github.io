@@ -104,6 +104,13 @@ class CarDashboardTest {
         assertEquals("Current area · Conditions unavailable",weatherHeading(null,currentCondition(m,now-1000000L,now)))
         assertEquals("Conditions unavailable",currentCondition(model(),now,now))
     }
+    @Test fun welcomeOnlyBeforeFirstRealDashboard(){
+        assertTrue(shouldShowWelcome(false,false))
+        assertFalse(shouldShowWelcome(true,false))
+        assertFalse(shouldShowWelcome(false,true))
+        assertFalse(shouldShowWelcome(true,true))
+        assertTrue(weatherWelcomeTemplate().message.toString().contains("Froschkönig der Autobahn"))
+    }
     @Test fun phonePermissionOnceAndExistingChoiceRespected(){
         assertTrue(shouldRequestPhoneLocation(LocationGrant.NONE,false))
         assertFalse(shouldRequestPhoneLocation(LocationGrant.NONE,true))

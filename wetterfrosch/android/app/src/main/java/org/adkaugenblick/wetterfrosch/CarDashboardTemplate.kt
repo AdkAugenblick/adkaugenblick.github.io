@@ -13,6 +13,7 @@ import androidx.car.app.model.GridSection
 import androidx.car.app.model.Header
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
+import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.RowSection
 import androidx.car.app.model.SectionedItemTemplate
@@ -94,3 +95,7 @@ internal fun fallbackDashboard(context:Context,tiles:List<WeatherTile>,alert:Ale
     return ListTemplate.Builder().setTitle(if(appDrivenRefresh)heading else "Wetterfrosch").setHeaderAction(Action.APP_ICON)
         .setSingleList(rows.build()).build()
 }
+
+internal fun shouldShowWelcome(hasLocation:Boolean,shownDashboard:Boolean)=!hasLocation&&!shownDashboard
+internal fun weatherWelcomeTemplate():MessageTemplate=MessageTemplate.Builder("Der Froschkönig der Autobahn\nFinding your location…")
+    .setTitle("Wetterfrosch").setHeaderAction(Action.APP_ICON).build()

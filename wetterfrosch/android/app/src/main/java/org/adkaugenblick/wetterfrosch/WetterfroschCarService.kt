@@ -71,6 +71,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
     private val placeIo=Executors.newSingleThreadExecutor()
     private val http=OkHttpClient.Builder().connectTimeout(8,TimeUnit.SECONDS).readTimeout(10,TimeUnit.SECONDS).build()
     private var active=false
+    private var shownDashboard=false
     private var sensor:CarSensors?=null
     private var point:Point?=null
     private var lastLocation=0L
@@ -445,6 +446,8 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
                 .setOnClickListener(ParkedOnlyOnClickListener.create{requestLocation()}).build())
             return template.build()
         }
+        if(shouldShowWelcome(point!=null,shownDashboard))return weatherWelcomeTemplate()
+        if(point!=null)shownDashboard=true
         val now=System.currentTimeMillis()
         val live=wind?.takeIf{joined&&now-it.time in -1000L..10000L}
             ?.let{PhoneWind(it.speed,it.direction,it.gust,it.time)}
