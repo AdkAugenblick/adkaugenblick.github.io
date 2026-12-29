@@ -55,6 +55,7 @@ internal fun alertRow(alert:AlertLine):Row{
 }
 
 @RequiresCarApi(8)
+@androidx.annotation.OptIn(androidx.car.app.annotations.ExperimentalCarApi::class)
 internal fun sectionedDashboard(context:Context,tiles:List<WeatherTile>,alert:AlertLine,wide:Boolean,appDrivenRefresh:Boolean=true):SectionedItemTemplate {
     val grid=GridSection.Builder().setItemSize(if(wide)GridSection.ITEM_SIZE_LARGE else GridSection.ITEM_SIZE_MEDIUM)
     // Data is read-only; the host owns layout, scaling, theme and driving restrictions.

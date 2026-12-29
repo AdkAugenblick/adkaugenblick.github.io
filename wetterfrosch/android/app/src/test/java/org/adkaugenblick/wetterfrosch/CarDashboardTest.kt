@@ -66,6 +66,7 @@ class CarDashboardTest {
         assertTrue(alert.text.contains("+1"))
         assertNull(parseNwsNotices(JSONObject("""{"features":[{}]}"""),now))
     }
+    @androidx.annotation.OptIn(androidx.car.app.annotations.ExperimentalCarApi::class)
     @Test fun actualAndroidTemplatesBuildForNewAndOldHosts(){
         val context=RuntimeEnvironment.getApplication()
         val data=tiles(true,PhoneWind(8,270,15,now))
@@ -79,6 +80,7 @@ class CarDashboardTest {
             assertTrue(result.sections[0] is GridSection)
             assertTrue(result.sections[1] is RowSection)
         }
+        assertEquals(2,sectionedDashboard(context,data,alert,false,false).sections.size)
         val old=fallbackDashboard(context,data,alert,7)
         assertEquals(7,old.singleList!!.items.size)
         assertTrue((old.singleList!!.items.last() as Row).title.toString().contains("NWS"))

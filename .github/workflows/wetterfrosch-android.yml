@@ -37,6 +37,8 @@ jobs:
       - name: Report unit tests
         if: always()
         run: |
+          lint=wetterfrosch/android/app/build/reports/lint-results-release.txt
+          if [ -f "$lint" ]; then grep -F 'Error:' "$lint" || true; fi
           python3 - <<'PY'
           import pathlib, xml.etree.ElementTree as E
           roots=[E.parse(p).getroot() for p in pathlib.Path("wetterfrosch/android/app/build/test-results/testReleaseUnitTest").glob("TEST-*.xml")]

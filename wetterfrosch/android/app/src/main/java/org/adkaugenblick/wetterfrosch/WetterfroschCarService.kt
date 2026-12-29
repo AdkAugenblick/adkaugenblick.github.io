@@ -186,7 +186,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         if(locationGrant(context)!=LocationGrant.NONE){syncPermission(now);return}
         if(!onboarding.begin(now))return
         // The host presents Android's permission dialogue on the phone, not the head unit.
-        CarToast.makeText(context,"While parked, check your phone for the location prompt.",CarToast.LENGTH_LONG).show()
+        runCatching{CarToast.makeText(context,"While parked, check your phone for the location prompt.",CarToast.LENGTH_LONG).show()}
         invalidate()
         try{
             context.requestPermissions(weatherPermissions,java.util.concurrent.Executor { handler.post(it) }){ _,_->
@@ -391,6 +391,7 @@ private class WeatherCarScreen(private val context:CarContext):Screen(context),D
         }
     }
     private val metric get()=context.getSharedPreferences("weather",0).getBoolean("metric",false)
+    @androidx.annotation.OptIn(androidx.car.app.annotations.ExperimentalCarApi::class)
     override fun onGetTemplate():Template{
         val grant=locationGrant(context)
         if(grant==LocationGrant.NONE){
