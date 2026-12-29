@@ -1,7 +1,8 @@
 (() => {
   "use strict";
   const $=id=>document.getElementById(id);
-  const HOME={latitude:44.23,longitude:-73.59}, ZONE="America/New_York";
+  // Public Elizabethtown village point: NWS MapClick forecast, rounded to API precision.
+  const HOME={latitude:44.2289,longitude:-73.6236}, ZONE="America/New_York";
   const H=3600000, now=()=>Date.now();
   const date=t=>new Intl.DateTimeFormat("en-US",{timeZone:ZONE,weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(t);
   const hour=t=>new Intl.DateTimeFormat("en-US",{timeZone:ZONE,weekday:"short",hour:"numeric",minute:"2-digit"}).format(t);
@@ -98,7 +99,7 @@
     }
     const updated=snapshot.hourly?.properties?.updateTime||snapshot.hourly?.properties?.generatedAt||snapshot.hourly?.issued_at;
     const issued=Date.parse(updated||"");
-    $("snow-source").textContent=(snapshot.fallback?"NWS hourly forecast via Wetterfrosch's collector":"National Weather Service")+(Number.isFinite(issued)?" · Issued "+date(issued):"")+" · Retrieved "+date(snapshot.fetched);
+    $("snow-source").textContent="Elizabethtown, NY — NWS point forecast"+(Number.isFinite(issued)?" · Issued "+date(issued):"")+" · Retrieved "+date(snapshot.fetched);
   }
   async function refresh(){
     if(busy)return;
@@ -108,20 +109,16 @@
       const p=point.properties||{};
       const [hourly,grid]=await Promise.allSettled([get(p.forecastHourly),get(p.forecastGridData)]);
       if(hourly.status!=="fulfilled")throw Error("NWS hourly forecast unavailable");
-      snapshot={hourly:hourly.value,grid:grid.status==="fulfilled"?grid.value:null,fetched:now(),fallback:false};
+      snapshot={hourly:hourly.value,grid:grid.status==="fulfilled"?grid.value:null,fetched:now()};
       $("snow-error").textContent=grid.status==="fulfilled"?"":"NWS snowfall grid unavailable; the tracker is showing hourly timing only.";
       render();
     }catch{
-      try{
-        const data=await get("https://raw.githubusercontent.com/AdkAugenblick/adkaugenblick.github.io/main/wetterfrosch/data/forecast.json?t="+now());
-        if(now()-Date.parse(data.retrieved_at)>90*60000||!hourlyPeriods(data).length)throw Error("Stale forecast");
-        snapshot={hourly:data,grid:null,fetched:Date.parse(data.retrieved_at),fallback:true};
-        $("snow-error").textContent="Live NWS API unavailable; showing the freshest collected NWS hourly forecast. Snowfall amounts unavailable.";
-        render();
-      }catch{
-        $("snow-error").textContent="NWS forecast unavailable. Check the official forecast directly.";
-        if(snapshot){$("snow-error").textContent="Unable to refresh NWS. Displayed forecast may be stale.";render();}
-      }
+      // Never substitute the collector's regional forecast (which has no point metadata).
+      // Keep only a previously fetched forecast for this exact NWS point, clearly labeled stale.
+      $("snow-error").textContent=snapshot
+        ?"Unable to refresh the Elizabethtown NWS point forecast. Displayed forecast may be stale."
+        :"Elizabethtown NWS forecast unavailable. Check the official forecast directly.";
+      if(snapshot)render();
     }finally{busy=false;$("refresh-snow").disabled=false;$("refresh-snow").textContent="Refresh NWS forecast";}
   }
   if(typeof module!=="undefined"&&module.exports){module.exports={periodDuration,snowIntervals,accumulation,hourlyPeriods,stormWindow};return;}
