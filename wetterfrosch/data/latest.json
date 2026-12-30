@@ -1,8 +1,8 @@
 {
-  "observed_at": "2026-12-30T04:30:00+00:00",
-  "temperature_f": 29.3,
-  "humidity_pct": 91.6,
-  "dew_point_f": 27.2,
+  "observed_at": "2026-12-30T04:45:00+00:00",
+  "temperature_f": 29.2,
+  "humidity_pct": 91.8,
+  "dew_point_f": 27.1,
   "wind_mph": 0,
   "wind_direction_deg": 186,
   "rain_daily_in": 0,
