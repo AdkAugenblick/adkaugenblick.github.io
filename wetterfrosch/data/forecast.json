@@ -1,29 +1,21 @@
 {
   "source": "National Weather Service",
   "scope": "Regional forecast",
-  "retrieved_at": "2026-12-31T21:04:17.045760+00:00",
-  "issued_at": "2026-12-31T18:28:43+00:00",
+  "retrieved_at": "2026-12-31T22:19:14.006236+00:00",
+  "issued_at": "2026-12-31T21:32:04+00:00",
   "periods": [
-    {
-      "start": "2026-12-31T16:00:00-05:00",
-      "end": "2026-12-31T17:00:00-05:00",
-      "temperature": 27,
-      "unit": "F",
-      "precipitation_pct": 1,
-      "summary": "Mostly Cloudy"
-    },
     {
       "start": "2026-12-31T17:00:00-05:00",
       "end": "2026-12-31T18:00:00-05:00",
-      "temperature": 25,
+      "temperature": 23,
       "unit": "F",
       "precipitation_pct": 1,
-      "summary": "Mostly Cloudy"
+      "summary": "Partly Sunny"
     },
     {
       "start": "2026-12-31T18:00:00-05:00",
       "end": "2026-12-31T19:00:00-05:00",
-      "temperature": 23,
+      "temperature": 21,
       "unit": "F",
       "precipitation_pct": 1,
       "summary": "Mostly Cloudy"
@@ -31,7 +23,7 @@
     {
       "start": "2026-12-31T19:00:00-05:00",
       "end": "2026-12-31T20:00:00-05:00",
-      "temperature": 23,
+      "temperature": 18,
       "unit": "F",
       "precipitation_pct": 0,
       "summary": "Mostly Cloudy"
@@ -39,7 +31,7 @@
     {
       "start": "2026-12-31T20:00:00-05:00",
       "end": "2026-12-31T21:00:00-05:00",
-      "temperature": 22,
+      "temperature": 19,
       "unit": "F",
       "precipitation_pct": 0,
       "summary": "Partly Cloudy"
@@ -47,7 +39,7 @@
     {
       "start": "2026-12-31T21:00:00-05:00",
       "end": "2026-12-31T22:00:00-05:00",
-      "temperature": 21,
+      "temperature": 19,
       "unit": "F",
       "precipitation_pct": 0,
       "summary": "Partly Cloudy"
@@ -55,7 +47,7 @@
     {
       "start": "2026-12-31T22:00:00-05:00",
       "end": "2026-12-31T23:00:00-05:00",
-      "temperature": 20,
+      "temperature": 18,
       "unit": "F",
       "precipitation_pct": 0,
       "summary": "Partly Cloudy"
@@ -66,7 +58,7 @@
       "temperature": 19,
       "unit": "F",
       "precipitation_pct": 0,
-      "summary": "Mostly Cloudy"
+      "summary": "Partly Cloudy"
     },
     {
       "start": "2027-01-01T00:00:00-05:00",
@@ -384,6 +376,14 @@
       "start": "2027-01-02T15:00:00-05:00",
       "end": "2027-01-02T16:00:00-05:00",
       "temperature": 27,
+      "unit": "F",
+      "precipitation_pct": 0,
+      "summary": "Mostly Sunny"
+    },
+    {
+      "start": "2027-01-02T16:00:00-05:00",
+      "end": "2027-01-02T17:00:00-05:00",
+      "temperature": 25,
       "unit": "F",
       "precipitation_pct": 0,
       "summary": "Mostly Sunny"
