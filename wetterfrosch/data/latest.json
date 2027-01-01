@@ -1,12 +1,12 @@
 {
-  "observed_at": "2027-01-01T18:30:00+00:00",
+  "observed_at": "2027-01-01T18:45:00+00:00",
   "temperature_f": 27.3,
-  "humidity_pct": 87.2,
-  "dew_point_f": 24,
+  "humidity_pct": 88,
+  "dew_point_f": 24.2,
   "wind_mph": 0,
   "wind_direction_deg": 181,
   "rain_daily_in": 0,
   "rain_rate_in_hr": 0,
-  "pressure_inhg": 30.217,
+  "pressure_inhg": 30.213,
   "quality": "unreviewed"
 }
