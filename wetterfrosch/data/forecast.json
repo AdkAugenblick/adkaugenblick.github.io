@@ -1,17 +1,9 @@
 {
   "source": "National Weather Service",
   "scope": "Regional forecast",
-  "retrieved_at": "2027-01-01T03:04:12.864307+00:00",
+  "retrieved_at": "2027-01-01T04:04:13.266331+00:00",
   "issued_at": "2026-12-31T21:32:04+00:00",
   "periods": [
-    {
-      "start": "2026-12-31T22:00:00-05:00",
-      "end": "2026-12-31T23:00:00-05:00",
-      "temperature": 18,
-      "unit": "F",
-      "precipitation_pct": 0,
-      "summary": "Partly Cloudy"
-    },
     {
       "start": "2026-12-31T23:00:00-05:00",
       "end": "2027-01-01T00:00:00-05:00",
@@ -383,6 +375,14 @@
     {
       "start": "2027-01-02T21:00:00-05:00",
       "end": "2027-01-02T22:00:00-05:00",
+      "temperature": 17,
+      "unit": "F",
+      "precipitation_pct": 0,
+      "summary": "Partly Cloudy"
+    },
+    {
+      "start": "2027-01-02T22:00:00-05:00",
+      "end": "2027-01-02T23:00:00-05:00",
       "temperature": 17,
       "unit": "F",
       "precipitation_pct": 0,
