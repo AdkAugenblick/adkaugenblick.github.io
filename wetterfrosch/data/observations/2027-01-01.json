@@ -538,5 +538,17 @@
     "rain_rate_in_hr": 0,
     "pressure_inhg": 30.277,
     "quality": "unreviewed"
+  },
+  {
+    "observed_at": "2027-01-01T16:15:00+00:00",
+    "temperature_f": 23.5,
+    "humidity_pct": 84.1,
+    "dew_point_f": 19.4,
+    "wind_mph": 0,
+    "wind_direction_deg": 161,
+    "rain_daily_in": 0,
+    "rain_rate_in_hr": 0,
+    "pressure_inhg": 30.269,
+    "quality": "unreviewed"
   }
 ]
